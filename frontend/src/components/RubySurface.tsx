@@ -31,16 +31,6 @@ export function RubySurface({
             className={`furi${group.reading && showFurigana ? "" : " blank"}${
               highlight ? ` ${highlight}` : ""
             }`}
-            style={
-              highlight
-                ? {
-                    color:
-                      highlight === "active"
-                        ? "var(--coral)"
-                        : "var(--coral-deep)",
-                  }
-                : undefined
-            }
           >
             {group.reading ?? ""}
           </span>

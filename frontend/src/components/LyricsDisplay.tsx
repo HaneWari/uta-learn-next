@@ -123,24 +123,7 @@ function WordView({
         }}
       />
       {showRomaji && (
-        <span
-          className={`romaji${
-            rubyState === "active" &&
-            syncState.activeWordIndex === wordIndex
-              ? " hot"
-              : ""
-          }`}
-          style={
-            rubyState
-              ? {
-                  color:
-                    rubyState === "active"
-                      ? "var(--coral)"
-                      : "var(--coral-deep)",
-                }
-              : undefined
-          }
-        >
+        <span className={`romaji${rubyState ? ` ${rubyState}` : ""}`}>
           {romaji}
         </span>
       )}
@@ -152,18 +135,15 @@ function WordView({
 function NextLine({
   segment,
   showFurigana = true,
-  cue = null,
 }: {
   segment: Segment;
   showFurigana?: boolean;
-  cue?: number | null;
 }) {
   // an edited line previews its *override* words, not the stale source tokens —
   // otherwise the upcoming lyric still shows the text the user just corrected
   const words = effectiveWords(segment);
   return (
     <span className="next-line" lang="ja">
-      {cue !== null && <CueBox windowStart={cue} />}
       {words.map((w, i) => (
         <span className="wordbox" key={i}>
           <RubySurface word={w} showFurigana={showFurigana} renderChar={(ch, ci) => (
@@ -182,10 +162,10 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
   const { showFurigana = true, showRomaji = true, showNext = true } =
     layers ?? {};
   const activeRef = useRef<HTMLSpanElement | null>(null);
+  const lineRef = useRef<HTMLDivElement | null>(null);
   const cur = segments[syncState.displayIndex];
   const next = segments[syncState.displayIndex + 1] ?? null;
   const curCue = cueWindowStart(segments, syncState.displayIndex);
-  const nextCue = cueWindowStart(segments, syncState.displayIndex + 1);
   // one word list for both the render and the highlight index
   const lineWords = effectiveWords(cur);
   /* ---- lyric editing: double-click to fix the line, right-click to hide it.
@@ -214,7 +194,8 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
     const ak = syncState.activeKanaIndex;
     if (!el || !cur || aw === null || ak === null) return;
 
-    const ch = effectiveWords(cur)[aw]?.chars?.[ak];
+    const word = effectiveWords(cur)[aw];
+    const ch = word?.chars?.[ak];
     if (!ch) return;
 
     let raf = 0;
@@ -223,11 +204,15 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
     // Without this the wipe finished in one frame — "高亮变成瞬发".
     const shift = cur.line_offset ?? 0;
     const span = Math.max(0.001, ch.end - ch.start);
+    const wordSpan = Math.max(0.001, word.end - word.start);
     const loop = () => {
       // no audio element (lyrics-only dataset): follow the synthetic clock
       const now = (audio ? audio.currentTime - offset : clockRef.current ?? 0) - shift;
       const p = Math.min(1, Math.max(0, (now - ch.start) / span));
       el.style.setProperty("--p", p.toFixed(3));
+      // 注音/罗马音按整词进度从左向右扫过,和卡拉OK的锋面一致。
+      const wp = Math.min(1, Math.max(0, (now - word.start) / wordSpan));
+      lineRef.current?.style.setProperty("--ruby-p", wp.toFixed(3));
       raf = requestAnimationFrame(loop);
     };
     loop();
@@ -258,7 +243,6 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
               <NextLine
                 segment={next}
                 showFurigana={showFurigana}
-                cue={nextCue}
               />
             ) : (
               <span className="next-line" lang="ja">{shownText(next)}</span>
@@ -305,7 +289,7 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
                 </span>
               )
             ) : (
-              <div className="cur-line" lang="ja">
+              <div className="cur-line" lang="ja" ref={lineRef}>
                 {curCue !== null && (
                   <CueBox
                     windowStart={curCue}

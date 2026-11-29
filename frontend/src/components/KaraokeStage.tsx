@@ -45,6 +45,9 @@ type SlotContent = Omit<SlotSpec, "opacity">;
 const stripSlot = (s: SlotSpec | null): SlotContent | null =>
   s ? { index: s.index, part: s.part, active: s.active } : null;
 
+/** 与 CSS 的 .karaoke-text-row padding-inline 保持一致;给描边留出左右空间。 */
+const ROW_PAD_EM = 0.15;
+
 export function KaraokeStage({
   segments,
   syncState,
@@ -130,7 +133,9 @@ export function KaraokeStage({
         const budget = Math.max(
           4,
           Math.floor(
-            (viewportWidth * 0.88 - (lead !== null ? lyricPx * 1.5 : 0)) /
+            (viewportWidth * 0.88 -
+              lyricPx * ROW_PAD_EM * 2 -
+              (lead !== null ? lyricPx * 1.5 : 0)) /
               (lyricPx * 1.08),
           ),
         );
@@ -366,6 +371,7 @@ export function KaraokeStage({
         settings.karaoke_ruby_effects ? " ruby-effects" : ""
       }`}
       data-color={color}
+      data-colors={settings.karaoke_custom_colors ? "custom" : "preset"}
       style={theme}
       onContextMenu={onContextMenu}
       onDoubleClick={() => {
@@ -590,7 +596,14 @@ function KaraokeLine({
         const box = boxes[pos.index] ?? first;
         x = box.left + (box.right - box.left) * pos.frac;
       }
-      if (now >= glyphs[glyphs.length - 1].end) x = last.right;
+      const glyphScale = Math.max(
+        0.45,
+        Math.min(2.4, (first.height || 96) / 108),
+      );
+      // 收尾时把锋面推过描边半径,否则 after 层会在最后一个字的描边处
+      // 被裁掉,露出下面 before 层的黑色轮廓,看起来像一条竖线。
+      const edge = Math.max(2, palette.strokeWidth * glyphScale * 0.75);
+      if (now >= glyphs[glyphs.length - 1].end) x = last.right + edge;
       if (now <= glyphs[0].start) x = first.left;
 
       const width = before.clientWidth;
@@ -603,9 +616,8 @@ function KaraokeLine({
       if (!moving || !palette.scanline) {
         scan.style.opacity = "0";
       } else {
-        const scale = Math.max(0.45, Math.min(2.4, (first.height || 96) / 108));
-        const half = (palette.scanlineWidth * scale) / 2;
-        const feather = Math.min(half * 0.75, 8 * scale);
+        const half = (palette.scanlineWidth * glyphScale) / 2;
+        const feather = Math.min(half * 0.75, 8 * glyphScale);
         scan.style.opacity = "1";
         scan.style.setProperty("--sweep-l", `${(x - half).toFixed(2)}px`);
         scan.style.setProperty(
@@ -635,6 +647,7 @@ function KaraokeLine({
     offset,
     palette.scanline,
     palette.scanlineWidth,
+    palette.strokeWidth,
     hasClock,
   ]);
 
