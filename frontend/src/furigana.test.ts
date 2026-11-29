@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isKanji, rubyGroups } from "./furigana";
+import { isKanji, rubyGroupTiming, rubyGroups } from "./furigana";
 
 describe("isKanji", () => {
   it("accepts CJK ideographs and the iteration marks that act like them", () => {
@@ -61,5 +61,27 @@ describe("rubyGroups", () => {
       ],
     });
     expect(groups[0].chars.map((c) => c.start)).toEqual([1, 1.5]);
+  });
+});
+
+describe("rubyGroupTiming", () => {
+  it("uses the group's own first/last glyph times, not the whole word", () => {
+    const word = {
+      start: 2,
+      end: 3.4,
+      chars: [
+        { ch: "逃", start: 2.1, end: 2.7 },
+        { ch: "げ", start: 2.7, end: 3.2 },
+      ],
+    };
+    const groups = rubyGroups({ text: "逃げ", kana: "にげ", chars: word.chars });
+    expect(rubyGroupTiming(groups[0], word)).toEqual({ start: 2.1, end: 2.7 });
+    expect(rubyGroupTiming(groups[1], word)).toEqual({ start: 2.7, end: 3.2 });
+  });
+
+  it("falls back to the word span when the group has no timings", () => {
+    const word = { start: 5, end: 7 };
+    const groups = rubyGroups({ text: "東京" });
+    expect(rubyGroupTiming(groups[0], word)).toEqual({ start: 5, end: 7 });
   });
 });

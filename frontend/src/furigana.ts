@@ -12,6 +12,24 @@ export interface RubyGroup {
   chars: KanaChar[];
 }
 
+/**
+ * 一个注音组真正被唱到的区间。
+ *
+ * 默认样式给注音单独扫色时,不能拿整个词的时间来推进:一个词可能被拆成
+ * 多个 ruby 组,先唱完的组会继续被整词进度拖着走,出现“主歌词已经唱完、
+ * 注音还没结束”。组内首末字的对齐时间才是它自己的时值。
+ */
+export function rubyGroupTiming(
+  group: RubyGroup,
+  word: { start: number; end: number },
+): { start: number; end: number } {
+  const first = group.chars[0];
+  const last = group.chars[group.chars.length - 1];
+  const start = first?.start ?? word.start;
+  const end = last?.end ?? word.end;
+  return end > start ? { start, end } : { start: word.start, end: word.end };
+}
+
 interface WordLike {
   text: string;
   kana?: string;

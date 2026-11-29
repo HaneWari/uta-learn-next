@@ -86,6 +86,12 @@ export default function App() {
       .catch(() => setWhisperReady(false));
   }, []);
 
+  // 启动时静默检查更新;后端会读取「自动检查更新」开关,关闭时不联网。
+  useEffect(() => {
+    if (renderMode) return;
+    void api.updateCheck(false).catch(() => undefined);
+  }, [renderMode]);
+
   // first visit: open the reference song, or whatever is available
   useEffect(() => {
     if (song || !songs.length) return;

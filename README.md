@@ -375,6 +375,8 @@ Development Group，CC BY-SA）。该数据文件同样按 **CC BY-SA 4.0** 分�
 本项目在[utalearn](https://github.com/rafaelanobre/utalearn)基础上开发而来。
 日语形态素分析使用 [fugashi](https://github.com/polm/fugashi) + UniDic。
 语音识别使用 [faster-whisper](https://github.com/SYSTRAN/faster-whisper)。
+界面与中文翻译使用随包分发的 [霞鹜文楷 Lite](https://github.com/lxgw/LxgwWenKai-Lite)
+(SIL Open Font License 1.1),许可证全文见 `frontend/public/fonts/OFL.txt`。
 
 歌词内容来自 QQ 音乐、酷狗、Lrclib，仅用于个人学习，请遵守各来源的服务条款；
 分发由本工具生成的、包含受版权保护歌词的数据集可能构成侵权。

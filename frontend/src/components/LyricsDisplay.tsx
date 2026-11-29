@@ -205,14 +205,28 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
     const shift = cur.line_offset ?? 0;
     const span = Math.max(0.001, ch.end - ch.start);
     const wordSpan = Math.max(0.001, word.end - word.start);
+    // 每个注音组有自己的一组首末字时间;只按整词进度推,会让词内先唱完
+    // 的那组注音一直停在半亮。这里一次取好,每帧只写 CSS 变量。
+    const rubies = lineRef.current
+      ? Array.from(
+          lineRef.current.querySelectorAll<HTMLElement>(".furi[data-rs]"),
+        )
+      : [];
     const loop = () => {
       // no audio element (lyrics-only dataset): follow the synthetic clock
       const now = (audio ? audio.currentTime - offset : clockRef.current ?? 0) - shift;
       const p = Math.min(1, Math.max(0, (now - ch.start) / span));
       el.style.setProperty("--p", p.toFixed(3));
-      // 注音/罗马音按整词进度从左向右扫过,和卡拉OK的锋面一致。
+      // 罗马音按整词进度从左向右扫过,和卡拉OK的锋面一致。
       const wp = Math.min(1, Math.max(0, (now - word.start) / wordSpan));
       lineRef.current?.style.setProperty("--ruby-p", wp.toFixed(3));
+      for (const furi of rubies) {
+        const gs = Number(furi.dataset.rs);
+        const ge = Number(furi.dataset.re);
+        if (!Number.isFinite(gs) || !Number.isFinite(ge) || ge <= gs) continue;
+        const gp = Math.min(1, Math.max(0, (now - gs) / (ge - gs)));
+        furi.style.setProperty("--rp", gp.toFixed(3));
+      }
       raf = requestAnimationFrame(loop);
     };
     loop();

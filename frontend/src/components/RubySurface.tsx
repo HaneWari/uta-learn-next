@@ -1,5 +1,5 @@
 import type { WordTiming } from "../types";
-import { rubyGroups } from "../furigana";
+import { rubyGroupTiming, rubyGroups } from "../furigana";
 
 /** Furigana sits above a kanji run only; kana runs reserve the same height. */
 export function RubySurface({
@@ -25,20 +25,26 @@ export function RubySurface({
   );
   return (
     <span className={`surface${showFurigana ? "" : " no-furi"}`}>
-      {groups.map((group, gi) => (
-        <span className="ruby-group" key={gi}>
-          <span
-            className={`furi${group.reading && showFurigana ? "" : " blank"}${
-              highlight ? ` ${highlight}` : ""
-            }`}
-          >
-            {group.reading ?? ""}
+      {groups.map((group, gi) => {
+        const readable = Boolean(group.reading && showFurigana);
+        const timing = rubyGroupTiming(group, word);
+        return (
+          <span className="ruby-group" key={gi}>
+            <span
+              className={`furi${readable ? "" : " blank"}${
+                highlight ? ` ${highlight}` : ""
+              }`}
+              data-rs={readable ? timing.start.toFixed(3) : undefined}
+              data-re={readable ? timing.end.toFixed(3) : undefined}
+            >
+              {group.reading ?? ""}
+            </span>
+            <span className="ruby-chars">
+              {group.chars.map((c, k) => renderChar(c.ch, offsets[gi] + k))}
+            </span>
           </span>
-          <span className="ruby-chars">
-            {group.chars.map((c, k) => renderChar(c.ch, offsets[gi] + k))}
-          </span>
-        </span>
-      ))}
+        );
+      })}
     </span>
   );
 }

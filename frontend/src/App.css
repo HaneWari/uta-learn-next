@@ -1,5 +1,16 @@
 /* UtaLearn — warm paper theme, coral karaoke */
 
+/* 中文正文统一使用随包分发的霞鹜文楷 Lite(OFL-1.1),避免不同 Windows
+   机器落到雅黑/宋体造成界面与歌词翻译的字体不一致。字体文件较大,
+   font-display: swap 让首屏先用系统字体,下载完成后再替换。 */
+@font-face {
+  font-family: "LXGW WenKai Lite";
+  src: url("/fonts/LXGWWenKaiLite-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --paper: #f7f0e3;
   --paper-2: #fdf8ee;
@@ -33,14 +44,16 @@
   --coral-soft: rgba(255, 138, 61, 0.14);
   --coral-glow: rgba(255, 138, 61, 0.3);
 
-  /* 一套字体走到底:拉丁优先 Inter / Segoe UI,中文 Microsoft YaHei UI /
-     PingFang SC,日文 Yu Gothic UI / Hiragino。页面 lang 是 zh-CN,日文歌词
-     另用 lang="ja" 标记,浏览器才会挑正确的字形。 */
+  /* 一套字体走到底:拉丁优先 Inter / Segoe UI,中文统一走随包的霞鹜文楷,
+     日文 Yu Gothic UI / Hiragino。页面 lang 是 zh-CN,日文歌词另用
+     lang="ja" 标记,浏览器才会挑正确的字形。 */
   --serif: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Noto Serif JP",
-    "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+    "LXGW WenKai Lite", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC",
+    "SimSun", serif;
   --sans: "Inter", "Segoe UI Variable Text", "Segoe UI", "Helvetica Neue",
-    "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans",
-    "Yu Gothic UI", "Yu Gothic", "Noto Sans SC", system-ui, sans-serif;
+    "LXGW WenKai Lite", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC",
+    "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans SC", system-ui,
+    sans-serif;
 
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
 
@@ -571,7 +584,7 @@ html[data-theme="dark"] .cue-dot {
   background: transparent;
 }
 
-/* 纸感底色上的字幕改用主题墨色;自定义配色时尊重用户设的走字前颜色。 */
+/* 纸感底色上的翻译改用主题墨色;自定义配色时尊重用户设的走字前颜色。 */
 .app.karaoke-style[data-bg="default"] .karaoke-zh {
   --trans-before: var(--ink);
   --trans-stroke-before: transparent;
@@ -582,14 +595,9 @@ html[data-theme="dark"] .cue-dot {
   color: var(--ink);
 }
 
-.app.karaoke-style[data-bg="default"] .karaoke-stage[data-colors="preset"]
-  .karaoke-layer {
-  --k-before: var(--ink);
-  --k-before-stroke: transparent;
-  --k-shadow: none;
-  --k-shadow-sm: none;
-  --k-furi-shadow: none;
-}
+/* 纸感底色只改背景与翻译,字幕正文继续使用卡拉OK自己的走字前颜色/描边。
+   预告句没有 .karaoke-layer 这一层,若只覆盖当前句就会在起唱瞬间出现
+   「淡入是白字黑边、起唱变黑字无描边」的跳变。 */
 
 .app.karaoke-style[data-bg="default"] .karaoke-empty {
   color: var(--ink);
@@ -2544,6 +2552,8 @@ html[data-theme="dark"] .cue-dot {
 }
 
 .lyr-edit .lyr-edit-zh {
+  /* 歌词输入用明朝体,翻译输入是中文,必须回到随包的中文字体栈。 */
+  font-family: var(--sans);
   font-size: clamp(20px, 1.8vw, 30px);
   color: var(--ink-soft, #8a7458);
 }
@@ -4686,13 +4696,123 @@ html[data-theme="dark"] .modetoggle.on {
   padding-right: 6px;
 }
 
+.setpane > .setsec:last-child {
+  padding-bottom: 12px;
+}
+
+/* 设置页的小节:一条实线 + 标题,把长列表切成可扫读的块。 */
+.setsec {
+  margin: 0 0 20px;
+}
+
+.setsec-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 2px 2px 8px;
+  border-bottom: 1px solid rgba(178, 146, 116, 0.28);
+  margin-bottom: 2px;
+}
+
+.setsec-title {
+  margin: 0;
+  font-size: calc(14.5px * var(--ui-scale, 1));
+  font-weight: 700;
+  color: #3a2e22;
+  letter-spacing: 0.01em;
+}
+
+.setsec-head .sethint {
+  margin: 3px 0 0;
+}
+
+.subset {
+  margin: 14px 2px 2px;
+  font-size: calc(12.5px * var(--ui-scale, 1));
+  font-weight: 700;
+  color: var(--coral-deep, #f2621f);
+  letter-spacing: 0.04em;
+}
+
+.subset .sethint {
+  margin-left: 8px;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.setreset {
+  flex: none;
+  margin-top: 2px;
+}
+
+.set-unit-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.set-unit {
+  font-size: calc(11.5px * var(--ui-scale, 1));
+  color: rgba(110, 89, 70, 0.86);
+}
+
+.setfold {
+  border: 1px solid rgba(178, 146, 116, 0.22);
+  border-radius: 10px;
+  margin: 12px 0;
+  background: rgba(255, 253, 248, 0.42);
+}
+
+.setfold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 40px;
+  padding: 9px 12px;
+  cursor: pointer;
+  list-style: none;
+  font-size: calc(13px * var(--ui-scale, 1));
+  font-weight: 600;
+  color: #3a2e22;
+}
+
+.setfold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.setfold > summary::after {
+  content: "▾";
+  color: rgba(110, 89, 70, 0.7);
+  transition: transform 0.16s var(--ease-out);
+}
+
+.setfold:not([open]) > summary::after {
+  transform: rotate(-90deg);
+}
+
+.setfold-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.setfold-body {
+  padding: 0 12px 6px;
+}
+
+.setfold .setrow:last-child {
+  border-bottom: 0;
+}
+
 .setrow {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 18px;
   padding: 11px 2px;
-  border-bottom: 1px dashed rgba(178, 146, 116, 0.24);
+  border-bottom: 1px solid rgba(178, 146, 116, 0.14);
 }
 
 .setrow:last-child {
@@ -4718,7 +4838,7 @@ html[data-theme="dark"] .modetoggle.on {
   flex-wrap: wrap;
   gap: 8px;
   padding: 4px 2px 12px;
-  border-bottom: 1px dashed rgba(178, 146, 116, 0.24);
+  border-bottom: 0;
 }
 
 .layer-tag {
@@ -4778,6 +4898,41 @@ html[data-theme="dark"] .modetoggle.on {
 
 .setinput {
   min-width: 240px;
+}
+
+/* 窄窗口/小屏:导航改为横向滚动,设置行允许换行,避免弹窗横向溢出。 */
+@media (max-width: 760px) {
+  .bgmodal.setmodal {
+    width: calc(100% - 24px);
+    height: min(92vh, 760px);
+  }
+
+  .setbody {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    gap: 10px;
+  }
+
+  .setnav {
+    flex-direction: row;
+    overflow-x: auto;
+    border-right: 0;
+    border-bottom: 1px solid rgba(178, 146, 116, 0.28);
+    padding: 0 0 8px;
+  }
+
+  .setnav button {
+    white-space: nowrap;
+  }
+
+  .setrow {
+    flex-wrap: wrap;
+  }
+
+  .setinput {
+    min-width: 0;
+    max-width: 100%;
+  }
 }
 
 .karaoke-number {
@@ -4989,6 +5144,24 @@ html[data-theme="dark"] .bgclose {
 html[data-theme="dark"] .setrow,
 html[data-theme="dark"] .setnav {
   border-color: rgba(214, 178, 140, 0.2);
+}
+
+html[data-theme="dark"] .setsec-title,
+html[data-theme="dark"] .setfold > summary {
+  color: #f1e4d4;
+}
+
+html[data-theme="dark"] .setsec-head,
+html[data-theme="dark"] .setfold {
+  border-color: rgba(214, 178, 140, 0.22);
+}
+
+html[data-theme="dark"] .setfold {
+  background: rgba(60, 46, 36, 0.42);
+}
+
+html[data-theme="dark"] .subset {
+  color: #ffb27a;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -5777,9 +5950,30 @@ html[data-zoom="on"] #root {
   zoom: var(--page-zoom, 1);
 }
 
-/* 默认样式的注音/罗马音按整词时间从左向右扫色,和卡拉OK的走字锋面一致。
-   放在文件末尾并使用 .app 前缀,才能压过深色/自定义背景的通用墨色规则。 */
-.app .cur-block .furi.active,
+/* 页面缩放是为了放大应用内容,不应把设置弹窗也顶出视口。
+   弹窗反向缩放,恢复到 100% 的 880×640 尺寸。 */
+html[data-zoom="on"] .bgmodal.setmodal {
+  zoom: calc(1 / var(--page-zoom, 1));
+}
+
+/* 默认样式的注音/罗马音从左向右扫色,和卡拉OK的走字锋面一致。
+   注音按每个 ruby 组自己的首末字时间推进(--rp),不能用整词进度:
+   一个词里可能有多个注音组,整词进度会让先唱完的那组迟迟不走完。
+   罗马音仍按整词时间(--ruby-p)推进。放在文件末尾并使用 .app 前缀,
+   才能压过深色/自定义背景的通用墨色规则。 */
+.app .cur-block .furi.active {
+  color: transparent;
+  background-image: linear-gradient(
+    90deg,
+    var(--coral-deep) 0%,
+    var(--coral) calc(var(--rp, 0) * 100%),
+    var(--ink) calc(var(--rp, 0) * 100%),
+    var(--ink) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
 .app .cur-block .romaji.active {
   color: transparent;
   background-image: linear-gradient(
