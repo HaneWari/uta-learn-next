@@ -12,6 +12,8 @@ import { LineEditBox } from "./LineEditBox";
 import { TranslationText } from "./TranslationText";
 import { useLineEditor } from "./LineEditor";
 import { RubySurface } from "./RubySurface";
+import { CueBox } from "./CueDots";
+import { cueWindowStart } from "../lib/cue";
 
 interface LyricsDisplayProps {
   segments: Segment[];
@@ -138,12 +140,21 @@ function WordView({
 }
 
 /** The upcoming line: same ruby treatment, no timing state. */
-function NextLine({ segment, showFurigana = true }: { segment: Segment; showFurigana?: boolean }) {
+function NextLine({
+  segment,
+  showFurigana = true,
+  cue = null,
+}: {
+  segment: Segment;
+  showFurigana?: boolean;
+  cue?: number | null;
+}) {
   // an edited line previews its *override* words, not the stale source tokens —
   // otherwise the upcoming lyric still shows the text the user just corrected
   const words = effectiveWords(segment);
   return (
     <span className="next-line" lang="ja">
+      {cue !== null && <CueBox windowStart={cue} />}
       {words.map((w, i) => (
         <span className="wordbox" key={i}>
           <RubySurface word={w} showFurigana={showFurigana} renderChar={(ch, ci) => (
@@ -164,6 +175,8 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
   const activeRef = useRef<HTMLSpanElement | null>(null);
   const cur = segments[syncState.displayIndex];
   const next = segments[syncState.displayIndex + 1] ?? null;
+  const curCue = cueWindowStart(segments, syncState.displayIndex);
+  const nextCue = cueWindowStart(segments, syncState.displayIndex + 1);
   // one word list for both the render and the highlight index
   const lineWords = effectiveWords(cur);
   /* ---- lyric editing: double-click to fix the line, right-click to hide it.
@@ -233,7 +246,11 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
         {next && showNext ? (
           <div className="next-body" key={`n-${next.id}`}>
             {next.words.length ? (
-              <NextLine segment={next} showFurigana={showFurigana} />
+              <NextLine
+                segment={next}
+                showFurigana={showFurigana}
+                cue={nextCue}
+              />
             ) : (
               <span className="next-line" lang="ja">{shownText(next)}</span>
             )}
@@ -280,6 +297,17 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
               )
             ) : (
               <div className="cur-line" lang="ja">
+                {curCue !== null && (
+                  <CueBox
+                    windowStart={curCue}
+                    active
+                    withRomaji={showRomaji}
+                    audioRef={audioRef}
+                    clockRef={clockRef}
+                    offset={offset}
+                    lineOffset={cur.line_offset ?? 0}
+                  />
+                )}
                 {lineWords.length ? (
                   // an edited line carries its re-tokenised words: furigana,
                   // romaji and a re-estimated wipe, not the stale alignment

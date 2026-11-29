@@ -45,6 +45,17 @@ describe("buildLine", () => {
     expect(line.glyphs[0].start).toBeCloseTo(10);
     expect(line.glyphs[1].end).toBeCloseTo(11);
   });
+
+  it("prepends three cue dots ending exactly at the line start", () => {
+    const line = buildLine([word()], 4);
+    expect(line.glyphs).toHaveLength(5);
+    expect(line.glyphs.slice(0, 3).map((g) => g.ch)).toEqual(["●", "●", "●"]);
+    expect(line.glyphs[0].start).toBe(4);
+    expect(line.glyphs[2].end).toBe(10);
+    expect(line.words[0].cue).toBe(true);
+    // 真正的第一个词仍指向原始词序,点击/罗马音不会错位
+    expect(line.words[1].wordIndex).toBe(0);
+  });
 });
 
 describe("sweepAt", () => {

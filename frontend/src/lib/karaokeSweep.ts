@@ -1,5 +1,6 @@
 import type { KanaChar, WordTiming } from "../types";
 import { rubyGroups } from "../furigana";
+import { CUE_DOTS, CUE_SECONDS } from "./cue";
 
 /**
  * 卡拉OK扫字的几何模型。
@@ -29,6 +30,10 @@ export interface SweepGroup {
 
 export interface SweepWord {
   groups: SweepGroup[];
+  /** 原始词序;起唱提示会占掉 words[0],点击/罗马音仍按这个词序取时间 */
+  wordIndex?: number;
+  /** 起唱提示的 3 个圆点,不是真正的歌词词条 */
+  cue?: boolean;
 }
 
 /** 缺 `chars` 的旧数据集:按字数均分整个词的时长。 */
@@ -60,13 +65,29 @@ function normaliseTimes(chars: KanaChar[], word: WordTiming): KanaChar[] {
   }));
 }
 
-export function buildLine(words: WordTiming[]): {
+export function buildLine(
+  words: WordTiming[],
+  cueStart: number | null = null,
+): {
   words: SweepWord[];
   glyphs: SweepGlyph[];
 } {
   const glyphs: SweepGlyph[] = [];
   const out: SweepWord[] = [];
-  for (const word of words) {
+  // 圆点排在最前,时间固定为起唱点前 6 秒;之后才是真正的歌词。
+  if (cueStart !== null) {
+    const from = glyphs.length;
+    const span = CUE_SECONDS / CUE_DOTS;
+    for (let i = 0; i < CUE_DOTS; i += 1) {
+      glyphs.push({
+        ch: "●",
+        start: cueStart + i * span,
+        end: cueStart + (i + 1) * span,
+      });
+    }
+    out.push({ cue: true, groups: [{ from, to: glyphs.length }] });
+  }
+  for (const [wordIndex, word] of words.entries()) {
     const chars = normaliseTimes(charsWithTimes(word), word);
     // 交给 `rubyGroups` 做“只有汉字带读音”的切分,时间随字形一起走
     const groups = rubyGroups({ text: word.text, kana: word.kana, chars });
@@ -78,7 +99,7 @@ export function buildLine(words: WordTiming[]): {
       }
       built.push({ reading: group.reading, from, to: glyphs.length });
     }
-    out.push({ groups: built });
+    out.push({ wordIndex, groups: built });
   }
   return { words: out, glyphs };
 }

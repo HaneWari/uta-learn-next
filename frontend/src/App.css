@@ -283,6 +283,57 @@ body {
   --trans-stroke-w: 0px;
 }
 
+/* ---------- 起唱提示(两种样式共用结构,配色各自定义) ---------- */
+
+.cue-box {
+  pointer-events: none;
+}
+
+.cue-chars {
+  height: 1.06em;
+  align-items: center;
+  gap: 0.14em;
+}
+
+.next-line .cue-chars {
+  height: 1.08em;
+}
+
+.cue-dot {
+  --cue-ink: #241c14;
+  display: inline-block;
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: var(--cue-ink);
+}
+
+.cue-dot[data-state="sung"] {
+  background: var(--coral-deep);
+}
+
+.cue-dot[data-state="active"] {
+  background: linear-gradient(
+    90deg,
+    var(--coral-deep) 0%,
+    var(--coral) calc(var(--p, 0) * 100%),
+    var(--cue-ink) calc(var(--p, 0) * 100%),
+    var(--cue-ink) 100%
+  );
+}
+
+.app[data-bg="custom"] .cue-dot {
+  --cue-ink: #f2e9dc;
+}
+
+html[data-theme="dark"] .cue-dot {
+  --cue-ink: #f2e6d7;
+}
+
+.cue-spacer {
+  visibility: hidden;
+}
+
 /* 按句时间推进的译文走字:before 是未走的整句,after 按锋面裁切。 */
 .trans-sweep {
   position: relative;
@@ -671,6 +722,47 @@ body {
 
 .kword.muted {
   pointer-events: none;
+}
+
+/* 起唱提示:3 个圆点按主歌词的配色与描边渲染,直径是歌词字号的 40%。 */
+.kcue {
+  pointer-events: none;
+}
+
+.kcue-chars {
+  /* 正文 .kch 的盒子是 .surface 的 1.06 行高,而 .ruby-chars 容器会因
+     父级 1.14 行高多出底部空隙;圆点行按正文盒高对齐,中心才落在
+     字形中点上。 */
+  height: 1.06em;
+  align-items: center;
+  gap: 0.14em;
+}
+
+.kcue-dot {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 0.4em;
+  height: 0.4em;
+  border-radius: 50%;
+  background: var(--k-before, #fff);
+  /* 圆点只有歌词的 40% 大,描边也按同比例缩,视觉重量才和正文一致 */
+  border: calc(var(--k-stroke-w, 2px) * 0.4 * var(--k-scale, 1))
+    solid var(--k-before-stroke, #000);
+  box-shadow: var(--k-shadow, none);
+}
+
+.karaoke-layer.after .kcue-dot {
+  background: var(--k-after, #ff2020);
+  border-color: var(--k-after-stroke, #fff);
+  box-shadow: var(--k-after-shadow, none);
+}
+
+.karaoke-layer.scan .kcue-dot {
+  background: var(--k-scan, #fff);
+  border-color: var(--k-scan, #fff);
+  box-shadow:
+    0 0 14px var(--k-scan, #fff),
+    0 0 28px var(--k-glow, transparent);
 }
 
 .karaoke-text-row .surface {

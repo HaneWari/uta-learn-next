@@ -9,6 +9,7 @@ import { splitKaraokeWords, splitKaraokeZh } from "../lib/lineSplit";
 import { shownText, shownZh } from "../lib/lyricText";
 import { buildLine, sweepAt } from "../lib/karaokeSweep";
 import type { SweepGlyph, SweepWord } from "../lib/karaokeSweep";
+import { cueWindowStart } from "../lib/cue";
 import { karaokePalette } from "../lib/karaokeStyle";
 import type { KaraokePalette } from "../lib/karaokeStyle";
 import type { WordHit } from "./WordPopover";
@@ -121,17 +122,31 @@ export function KaraokeStage({
       ? (word: WordTiming, e: React.MouseEvent) =>
           onWordClick({ word, segment: seg, x: e.clientX, y: e.clientY })
       : undefined;
-  const maxChars = Math.max(
-    4,
-    Math.floor(
-      (viewportWidth * 0.88) / (Number(settings.karaoke_lyric_size || 84) * 1.08),
-    ),
-  );
+  // 圆点会占掉约 1.5em 的宽度;分句预算先扣掉它,提示行才不会顶出画面。
+  const lyricPx = Number(settings.karaoke_lyric_size || 84);
+  const cueFor = (seg: Segment | null): number | null => {
+    if (!seg) return null;
+    const idx = segments.findIndex((s) => s.id === seg.id);
+    return idx < 0 ? null : cueWindowStart(segments, idx);
+  };
+  const maxCharsFor = (lead: number | null) =>
+    Math.max(
+      4,
+      Math.floor(
+        (viewportWidth * 0.88 - (lead !== null ? lyricPx * 1.5 : 0)) /
+          (lyricPx * 1.08),
+      ),
+    );
+  const curLead = cueFor(cur);
+  const upcomingLead = cueFor(upcoming);
   const curWords = effectiveWords(cur);
-  const curParts = splitKaraokeWords(curWords, maxChars);
+  const curParts = splitKaraokeWords(curWords, maxCharsFor(curLead));
   const curSplit = curParts.length > 1;
   const upcomingWords = upcoming ? effectiveWords(upcoming) : [];
-  const upcomingParts = splitKaraokeWords(upcomingWords, maxChars);
+  const upcomingParts = splitKaraokeWords(
+    upcomingWords,
+    maxCharsFor(upcomingLead),
+  );
   const zhCur = shownZh(cur) ?? "";
   const zhCurParts = curSplit ? splitKaraokeZh(zhCur) : [];
 
@@ -173,6 +188,11 @@ export function KaraokeStage({
   const slotAEnd = slotAWords[slotAWords.length - 1]?.end ?? slotA?.end ?? 0;
   const slotBStart = slotBWords[0]?.start ?? slotB?.start ?? 0;
   const slotBEnd = slotBWords[slotBWords.length - 1]?.end ?? slotB?.end ?? 0;
+  // 起唱提示挂在“下句”上;长句拆成两半时只给第一半。
+  const cueStartFor = (seg: Segment | null, words: WordTiming[]): number | null =>
+    seg && words.length && effectiveWords(seg)[0] === words[0]
+      ? cueFor(seg)
+      : null;
   // `text-shadow: <glow>, none` is invalid, so the browser drops the whole
   // declaration and the glow disappears whenever the shadow switch is off.
   // Compose one valid value instead of combining the two variables in CSS.
@@ -219,6 +239,7 @@ export function KaraokeStage({
     seg: Segment | null,
     isActive: boolean,
     words: WordTiming[],
+    leadIn: number | null,
   ) => {
     if (!seg) return <span className="karaoke-slot-blank" aria-hidden />;
     if (shownText(seg).trim() === "") {
@@ -242,6 +263,7 @@ export function KaraokeStage({
         syncState={syncState}
         onPick={pickWordFor(seg)}
         pickTimerRef={pickTimerRef}
+        leadIn={leadIn}
       />
     ) : (
       <KaraokeLine
@@ -253,6 +275,7 @@ export function KaraokeStage({
         settings={settings}
         onPick={pickWordFor(seg)}
         pickTimerRef={pickTimerRef}
+        leadIn={leadIn}
         muted
       />
     );
@@ -347,7 +370,7 @@ export function KaraokeStage({
               canRealign={canRealign}
             />
           ) : (
-            slotView(slotA, slotAActive, slotAWords)
+            slotView(slotA, slotAActive, slotAWords, cueStartFor(slotA, slotAWords))
           )}
           </div>
         </div>
@@ -367,7 +390,7 @@ export function KaraokeStage({
           {editing ? (
             <span className="karaoke-bottom-blank" aria-hidden />
           ) : (
-            slotView(slotB, slotBActive, slotBWords)
+            slotView(slotB, slotBActive, slotBWords, cueStartFor(slotB, slotBWords))
           )}
         </div>
       </div>
@@ -398,6 +421,7 @@ function KaraokeLine({
   syncState,
   onPick,
   pickTimerRef,
+  leadIn = null,
 }: {
   segment: Segment;
   words: WordTiming[];
@@ -412,10 +436,12 @@ function KaraokeLine({
   syncState?: SyncState;
   onPick?: (word: WordTiming, e: React.MouseEvent) => void;
   pickTimerRef?: RefObject<number | null>;
+  /** 起唱提示窗口起点;null 表示这句前面没有足够长的空档 */
+  leadIn?: number | null;
 }) {
   const { words: sweepWords, glyphs } = useMemo(
-    () => buildLine(words),
-    [words],
+    () => buildLine(words, leadIn),
+    [words, leadIn],
   );
   const beforeRef = useRef<HTMLDivElement | null>(null);
   const afterRef = useRef<HTMLDivElement | null>(null);
@@ -618,44 +644,65 @@ function SweepLayer({
 }) {
   return (
     <div className="karaoke-text-row">
-      {words.map((word, wi) => (
-        <span
-          className="kword"
-          key={wi}
-          data-wi={wi}
-          onClick={
-            onPick && wordTimes[wi]
-              ? (e) => onPick(wordTimes[wi], e)
-              : undefined
-          }
-        >
-          <span className="surface">
-            {word.groups.map((group, gi) => (
-              <span className="ruby-group" key={gi}>
-                <span
-                  className={`furi${group.reading && showFurigana ? "" : " blank"}`}
-                >
-                  {group.reading && showFurigana ? group.reading : ""}
-                </span>
-                <span className="ruby-chars">
-                  {glyphs.slice(group.from, group.to).map((ch, k) => (
-                    <span
-                      className={`kch${muted ? " muted" : ""}`}
-                      key={k}
-                      data-gi={group.from + k}
-                    >
-                      {ch.ch}
-                    </span>
-                  ))}
+      {words.map((word, wi) => {
+        if (word.cue) {
+          return (
+            <span className="kword kcue" key={`cue-${wi}`} aria-hidden>
+              <span className="surface">
+                <span className="ruby-group">
+                  <span className="furi blank" />
+                  <span className="ruby-chars kcue-chars">
+                    {word.groups.flatMap((group, gi) =>
+                      glyphs.slice(group.from, group.to).map((_, k) => (
+                        <span
+                          className="kcue-dot"
+                          key={`${gi}-${k}`}
+                          data-gi={group.from + k}
+                        />
+                      )),
+                    )}
+                  </span>
                 </span>
               </span>
-            ))}
+            </span>
+          );
+        }
+        const timing = wordTimes[word.wordIndex ?? wi];
+        return (
+          <span
+            className="kword"
+            key={wi}
+            data-wi={word.wordIndex ?? wi}
+            onClick={onPick && timing ? (e) => onPick(timing, e) : undefined}
+          >
+            <span className="surface">
+              {word.groups.map((group, gi) => (
+                <span className="ruby-group" key={gi}>
+                  <span
+                    className={`furi${group.reading && showFurigana ? "" : " blank"}`}
+                  >
+                    {group.reading && showFurigana ? group.reading : ""}
+                  </span>
+                  <span className="ruby-chars">
+                    {glyphs.slice(group.from, group.to).map((ch, k) => (
+                      <span
+                        className={`kch${muted ? " muted" : ""}`}
+                        key={k}
+                        data-gi={group.from + k}
+                      >
+                        {ch.ch}
+                      </span>
+                    ))}
+                  </span>
+                </span>
+              ))}
+            </span>
+            {showRomaji && (
+              <span className="kroma">{displayRomaji(timing, settings)}</span>
+            )}
           </span>
-          {showRomaji && (
-            <span className="kroma">{displayRomaji(wordTimes[wi], settings)}</span>
-          )}
-        </span>
-      ))}
+        );
+      })}
     </div>
   );
 }
