@@ -508,18 +508,19 @@ html[data-theme="dark"] .cue-dot {
   --trans-stroke-before: var(--k-before-stroke, #000);
   --trans-stroke-after: var(--k-after-stroke, #fff);
   filter: var(--k-zh-shadow, drop-shadow(0 2px 3px rgba(0, 0, 0, 0.9)));
-  animation: karaokeZhIn 0.2s ease-out both;
 }
 
 /* 工位决定对齐:上一个位置永远靠左,下一个位置永远靠右。 */
 .karaoke-zh.slot-a {
   text-align: left;
   margin-right: auto;
+  opacity: var(--a-op, 1);
 }
 
 .karaoke-zh.slot-b {
   text-align: right;
   margin-left: auto;
+  opacity: var(--b-op, 1);
 }
 
 .karaoke-zh.cur {
@@ -536,17 +537,8 @@ html[data-theme="dark"] .cue-dot {
 .karaoke-zh.next {
   flex: 0 1 auto;
   color: #fff;
-  opacity: 0.92;
 }
 
-@keyframes karaokeZhIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
 
 /* ---------- ② 中间画面区:当前句 ---------- */
 
@@ -575,7 +567,6 @@ html[data-theme="dark"] .cue-dot {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  animation: karaokeLineIn 0.22s ease-out both;
 }
 
 .karaoke-cur-wrap,
@@ -584,16 +575,14 @@ html[data-theme="dark"] .cue-dot {
   width: 100%;
 }
 
-@keyframes karaokeLineIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.karaoke-cur-wrap {
+  opacity: var(--a-op, 1);
 }
+
+.karaoke-bottom-wrap {
+  opacity: var(--b-op, 1);
+}
+
 
 /* 当前句:整句是纵向三行(注音+正文、罗马音),正文那行单行不换行 */
 .karaoke-line {
@@ -956,11 +945,8 @@ html[data-theme="dark"] .cue-dot {
   display: none;
 }
 
-/* 谢幕时卡拉OK画面也要让位给片尾卡,否则字幕会压在谢幕字上 */
-.app.karaoke-style.outro .karaoke-stage {
-  opacity: 0;
-  transition: opacity 1.4s var(--ease-out);
-}
+/* 卡拉OK的歌词有单独的 3 秒收尾 + 0.3 秒淡出,画面/背景不再整体变黑;
+   谢幕卡延迟到字幕退场之后再出现(见下方 curtain 规则)。 */
 
 /* ---------- 导出画面:只剩上下黑边与字幕 ---------- */
 
@@ -1209,6 +1195,14 @@ html[data-theme="dark"] .cue-dot {
   /* 只做入场动画;跳回正片时移除 .outro 会立即撤销 animation,
      不会留下缓慢淡出的谢幕卡挡住画面。 */
   animation: curtainIn 1.2s var(--ease-out) 1.2s both;
+}
+
+/* 最后一句结束后先留 3 秒,再 0.3 秒淡出;谢幕卡等到 3.7 秒
+   (outro 从最后一句结束前 0.4 秒开始)后再入场。 */
+.app.karaoke-style.outro .curtain {
+  animation-delay: 3.7s;
+  /* 卡拉OK底下是视频/图片,谢幕卡需要一层压暗才读得清 */
+  background: rgba(0, 0, 0, 0.5);
 }
 
 .app.outro .stage,

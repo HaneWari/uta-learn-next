@@ -10,6 +10,8 @@ import { shownText, shownZh } from "../lib/lyricText";
 import { buildLine, sweepAt } from "../lib/karaokeSweep";
 import type { SweepGlyph, SweepWord } from "../lib/karaokeSweep";
 import { cueWindowStart } from "../lib/cue";
+import { karaokeFadePlan } from "../lib/karaokeFade";
+import type { SlotSpec } from "../lib/karaokeFade";
 import { karaokePalette } from "../lib/karaokeStyle";
 import type { KaraokePalette } from "../lib/karaokeStyle";
 import type { WordHit } from "./WordPopover";
@@ -36,6 +38,12 @@ const FONT_STACKS: Record<KaraokePalette["font"], string> = {
   rounded:
     '"Inter", "Segoe UI", "Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", "Yu Gothic", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif',
 };
+
+/** 工位内容,不含每帧变化的透明度。 */
+type SlotContent = Omit<SlotSpec, "opacity">;
+
+const stripSlot = (s: SlotSpec | null): SlotContent | null =>
+  s ? { index: s.index, part: s.part, active: s.active } : null;
 
 export function KaraokeStage({
   segments,
@@ -84,8 +92,6 @@ export function KaraokeStage({
      显示再下一句,而不是整句跳到另一个位置。 */
   const activeIndex = syncState.displayIndex;
   const cur = segments[activeIndex] ?? null;
-  const upcoming = segments[activeIndex + 1] ?? null;
-  const activeSlot = activeIndex % 2;
   const palette = useMemo(() => karaokePalette(settings), [settings]);
   const { editing, draft, setDraft, startEdit } = useLineEditor({
     cur,
@@ -115,6 +121,111 @@ export function KaraokeStage({
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
+  // 分句结果只跟窗口宽度、字号和歌词有关,缓存起来供时间轴与渲染共用。
+  const lyricPx = Number(settings.karaoke_lyric_size || 84);
+  const splits = useMemo(
+    () =>
+      segments.map((seg, i) => {
+        const lead = cueWindowStart(segments, i);
+        const budget = Math.max(
+          4,
+          Math.floor(
+            (viewportWidth * 0.88 - (lead !== null ? lyricPx * 1.5 : 0)) /
+              (lyricPx * 1.08),
+          ),
+        );
+        const parts = splitKaraokeWords(effectiveWords(seg), budget);
+        return {
+          parts,
+          zh: splitKaraokeZh(shownZh(seg) ?? ""),
+          split: parts.length > 1,
+        };
+      }),
+    [segments, viewportWidth, lyricPx],
+  );
+
+  const [display, setDisplay] = useState<{
+    a: SlotContent | null;
+    b: SlotContent | null;
+  }>(() => {
+    const plan = karaokeFadePlan(
+      segments,
+      0,
+      (i) => splits[i]?.split ?? false,
+    );
+    return { a: stripSlot(plan.a), b: stripSlot(plan.b) };
+  });
+  const displayRef = useRef<{
+    ka: string;
+    kb: string;
+    a: SlotContent | null;
+    b: SlotContent | null;
+  }>({ ka: "", kb: "", a: null, b: null });
+  const stageRef = useRef<HTMLDivElement | null>(null);
+  /*
+   * 音频自然播完后 `currentTime` 不再前进,但片尾还要再等 3 秒才淡出。
+   * 这时用墙钟把时间轴往后推,否则尾奏很短、最后一句贴着音频结尾的歌
+   * 会永远停在“字幕全亮”的状态(谢幕卡已经起来了)。
+   */
+  const endedClockRef = useRef<{ base: number; at: number } | null>(null);
+
+  /*
+   * 字幕的淡入/淡出全部由音频时间推导,不用 setTimeout/CSS transition:
+   * 拖动进度条和逐帧导出都能落到同一帧的状态。每帧只写两个 CSS 变量,
+   * 内容真正换句时才 setState,避免整棵字幕树每帧重绘。
+   */
+  useEffect(() => {
+    let raf = 0;
+    const loop = () => {
+      const audio = audioRef.current;
+      let t =
+        audio && isFinite(audio.duration) && audio.duration > 0
+          ? audio.currentTime - offset
+          : clockRef.current ?? 0;
+      if (audio?.ended) {
+        const now = performance.now();
+        if (!endedClockRef.current) {
+          endedClockRef.current = { base: t, at: now };
+        }
+        t =
+          endedClockRef.current.base +
+          (now - endedClockRef.current.at) / 1000;
+      } else {
+        endedClockRef.current = null;
+      }
+      const el = stageRef.current;
+      if (editing) {
+        el?.style.setProperty("--a-op", "1");
+        el?.style.setProperty("--b-op", "1");
+      } else {
+        const plan = karaokeFadePlan(
+          segments,
+          t,
+          (i) => splits[i]?.split ?? false,
+        );
+        el?.style.setProperty(
+          "--a-op",
+          String((plan.a?.opacity ?? 0) * plan.global),
+        );
+        el?.style.setProperty(
+          "--b-op",
+          String((plan.b?.opacity ?? 0) * plan.global),
+        );
+        const a = stripSlot(plan.a);
+        const b = stripSlot(plan.b);
+        const ka = a ? `${a.index}:${a.part}:${a.active}` : "none";
+        const kb = b ? `${b.index}:${b.part}:${b.active}` : "none";
+        if (ka !== displayRef.current.ka || kb !== displayRef.current.kb) {
+          displayRef.current = { ka, kb, a, b };
+          setDisplay({ a, b });
+        }
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    loop();
+    return () => cancelAnimationFrame(raf);
+  }, [segments, splits, audioRef, clockRef, offset, editing]);
+
   if (!cur) return null;
 
   const pickWordFor = (seg: Segment) =>
@@ -122,77 +233,41 @@ export function KaraokeStage({
       ? (word: WordTiming, e: React.MouseEvent) =>
           onWordClick({ word, segment: seg, x: e.clientX, y: e.clientY })
       : undefined;
-  // 圆点会占掉约 1.5em 的宽度;分句预算先扣掉它,提示行才不会顶出画面。
-  const lyricPx = Number(settings.karaoke_lyric_size || 84);
-  const cueFor = (seg: Segment | null): number | null => {
-    if (!seg) return null;
-    const idx = segments.findIndex((s) => s.id === seg.id);
-    return idx < 0 ? null : cueWindowStart(segments, idx);
+  const wordsFor = (s: SlotContent | null): WordTiming[] => {
+    if (!s) return [];
+    const seg = segments[s.index];
+    if (!seg) return [];
+    return s.part !== null
+      ? splits[s.index]?.parts[s.part] ?? []
+      : effectiveWords(seg);
   };
-  const maxCharsFor = (lead: number | null) =>
-    Math.max(
-      4,
-      Math.floor(
-        (viewportWidth * 0.88 - (lead !== null ? lyricPx * 1.5 : 0)) /
-          (lyricPx * 1.08),
-      ),
-    );
-  const curLead = cueFor(cur);
-  const upcomingLead = cueFor(upcoming);
-  const curWords = effectiveWords(cur);
-  const curParts = splitKaraokeWords(curWords, maxCharsFor(curLead));
-  const curSplit = curParts.length > 1;
-  const upcomingWords = upcoming ? effectiveWords(upcoming) : [];
-  const upcomingParts = splitKaraokeWords(
-    upcomingWords,
-    maxCharsFor(upcomingLead),
-  );
-  const zhCur = shownZh(cur) ?? "";
-  const zhCurParts = curSplit ? splitKaraokeZh(zhCur) : [];
-
-  // 常规时两个工位交替显示当前句和下一句;当前句过长时,前后两半分别
-  // 占用上、下两个工位同时演唱,而不是在同一工位里折行。
-  const slotA: Segment | null = curSplit
-    ? cur
-    : activeSlot === 0
-      ? cur
-      : upcoming;
-  const slotB: Segment | null = curSplit
-    ? cur
-    : activeSlot === 1
-      ? cur
-      : upcoming;
-  const slotAWords = curSplit
-    ? curParts[0]
-    : activeSlot === 0
-      ? curWords
-      : upcomingParts[0];
-  const slotBWords = curSplit
-    ? curParts[1]
-    : activeSlot === 1
-      ? curWords
-      : upcomingParts[0];
-  const slotAActive = curSplit || activeSlot === 0;
-  const slotBActive = curSplit || activeSlot === 1;
-  const zhA = curSplit
-    ? zhCurParts[0] ?? ""
-    : slotA
-      ? (shownZh(slotA) ?? "")
-      : "";
-  const zhB = curSplit
-    ? zhCurParts[1] ?? ""
-    : slotB
-      ? (shownZh(slotB) ?? "")
-      : "";
+  const zhFor = (s: SlotContent | null): string => {
+    if (!s) return "";
+    const seg = segments[s.index];
+    if (!seg) return "";
+    return s.part !== null
+      ? splits[s.index]?.zh[s.part] ?? ""
+      : shownZh(seg) ?? "";
+  };
+  const slotA = display.a ? segments[display.a.index] ?? null : null;
+  const slotB = display.b ? segments[display.b.index] ?? null : null;
+  const slotAWords = wordsFor(display.a);
+  const slotBWords = wordsFor(display.b);
+  const slotAActive = display.a?.active ?? false;
+  const slotBActive = display.b?.active ?? false;
+  const zhA = zhFor(display.a);
+  const zhB = zhFor(display.b);
   const slotAStart = slotAWords[0]?.start ?? slotA?.start ?? 0;
   const slotAEnd = slotAWords[slotAWords.length - 1]?.end ?? slotA?.end ?? 0;
   const slotBStart = slotBWords[0]?.start ?? slotB?.start ?? 0;
   const slotBEnd = slotBWords[slotBWords.length - 1]?.end ?? slotB?.end ?? 0;
   // 起唱提示挂在“下句”上;长句拆成两半时只给第一半。
-  const cueStartFor = (seg: Segment | null, words: WordTiming[]): number | null =>
-    seg && words.length && effectiveWords(seg)[0] === words[0]
-      ? cueFor(seg)
-      : null;
+  const cueStartFor = (seg: Segment | null, words: WordTiming[]): number | null => {
+    if (!seg || !words.length) return null;
+    const idx = segments.findIndex((s) => s.id === seg.id);
+    if (idx < 0 || effectiveWords(seg)[0] !== words[0]) return null;
+    return cueWindowStart(segments, idx);
+  };
   // `text-shadow: <glow>, none` is invalid, so the browser drops the whole
   // declaration and the glow disappears whenever the shadow switch is off.
   // Compose one valid value instead of combining the two variables in CSS.
@@ -204,6 +279,9 @@ export function KaraokeStage({
     .join(", ") || "none";
 
   const theme = {
+    // 第一帧由 rAF 写入真实透明度;先置 0,避免长前奏时歌词闪一下。
+    "--a-op": "0",
+    "--b-op": "0",
     "--k-color": palette.after,
     "--k-before": palette.before,
     "--k-after": palette.after,
@@ -283,6 +361,7 @@ export function KaraokeStage({
 
   return (
     <div
+      ref={stageRef}
       className={`karaoke-stage${editing ? " editing" : ""}${
         settings.karaoke_ruby_effects ? " ruby-effects" : ""
       }`}
@@ -358,7 +437,11 @@ export function KaraokeStage({
         >
           <div
             className="karaoke-cur"
-            key={editing ? `edit-${cur.id}` : `a-${slotA?.id ?? "none"}`}
+            key={
+              editing
+                ? `edit-${cur.id}`
+                : `a-${display.a?.index ?? "none"}-${display.a?.part ?? ""}`
+            }
           >
           {editing ? (
             <LineEditBox

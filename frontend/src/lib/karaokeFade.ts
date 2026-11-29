@@ -1,0 +1,216 @@
+import type { Segment } from "../types";
+
+/**
+ * 卡拉OK字幕的整段淡入/淡出时间轴。
+ *
+ * 所有时间都与歌词时间同坐标系(调用方已减去歌曲级 offset);逐行
+ * `line_offset` 在这里叠加到每句的起止上。返回的是“两个工位此刻该显示
+ * 哪一句、透明度多少”,组件据此只更新内容和 CSS 变量,不做 React 每帧重绘。
+ */
+export const FADE_SECONDS = 0.3;
+export const INTRO_CUE_SECONDS = 6.3;
+export const INTERLUDE_SECONDS = 17;
+export const HOLD_SECONDS = 3;
+
+export interface SlotSpec {
+  index: number;
+  /** 长句拆成上下半句时的半句序号;整句为 null */
+  part: 0 | 1 | null;
+  /** 是否走完整扫字层(已唱/正在唱),否则是静态预告 */
+  active: boolean;
+  opacity: number;
+}
+
+export interface FadePlan {
+  a: SlotSpec | null;
+  b: SlotSpec | null;
+  /** 整屏字幕的可见度(片头/间奏/片尾),与每工位透明度相乘 */
+  global: number;
+}
+
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+const startAt = (s: Segment) => s.start + (s.line_offset ?? 0);
+const endAt = (s: Segment) => s.end + (s.line_offset ?? 0);
+
+function slot(
+  index: number,
+  part: 0 | 1 | null,
+  active: boolean,
+  opacity = 1,
+): SlotSpec {
+  return { index, part, active, opacity };
+}
+
+const withOpacity = (s: SlotSpec | null, opacity: number): SlotSpec | null =>
+  s ? { ...s, opacity } : null;
+
+/** 常规两工位:偶数句在上栏 A,奇数句在下栏 B。 */
+function pairAt(
+  segments: Segment[],
+  index: number,
+  isSplit: (i: number) => boolean,
+): { a: SlotSpec | null; b: SlotSpec | null } {
+  const seg = segments[index];
+  if (!seg) return { a: null, b: null };
+  if (isSplit(index)) {
+    return { a: slot(index, 0, true), b: slot(index, 1, true) };
+  }
+  const next = index + 1 < segments.length ? index + 1 : null;
+  const a = index % 2 === 0 ? index : next;
+  const b = index % 2 === 1 ? index : next;
+  // 预告一句超长歌词时只放第一半:整句放进去会横向溢出,而下一拍
+  // 它真正起唱时两半会分别占据上下栏。
+  const previewPart = (i: number | null) =>
+    i !== null && isSplit(i) ? 0 : null;
+  return {
+    a:
+      a === null
+        ? null
+        : slot(a, a === index ? null : previewPart(a), a === index),
+    b:
+      b === null
+        ? null
+        : slot(b, b === index ? null : previewPart(b), b === index),
+  };
+}
+
+/** 间奏冻结时强制显示“上两句”,不显示间奏后的歌词。 */
+function frozenPair(
+  segments: Segment[],
+  index: number,
+  isSplit: (i: number) => boolean,
+): { a: SlotSpec | null; b: SlotSpec | null } {
+  if (isSplit(index)) return pairAt(segments, index, isSplit);
+  // 上一句被拆成上下半句时,两个工位都被它占用。它唱完后不能把整句
+  // 塞回一个工位(会横向溢出),也不能让另一工位预告间奏后的歌词;
+  // 保留各工位原来的半句,只把该属于当前句的工位换成当前句。
+  if (index > 0 && isSplit(index - 1)) {
+    const prev = index - 1;
+    return index % 2 === 0
+      ? { a: slot(index, null, true), b: slot(prev, 1, true) }
+      : { a: slot(prev, 0, true), b: slot(index, null, true) };
+  }
+  if (index === 0) {
+    return { a: slot(0, null, true), b: null };
+  }
+  const prev = index - 1;
+  const a = prev % 2 === 0 ? prev : index;
+  const b = prev % 2 === 1 ? prev : index;
+  return { a: slot(a, null, true), b: slot(b, null, true) };
+}
+
+/** 与 useSyncEngine 的 displayIndex 同规则:唱完当前句就滚到下一句。 */
+function displayIndexAt(segments: Segment[], t: number): number {
+  let index = 0;
+  for (let i = 0; i < segments.length; i += 1) {
+    if (t >= startAt(segments[i])) index = i;
+    if (t > endAt(segments[i])) index = Math.min(i + 1, segments.length - 1);
+  }
+  return index;
+}
+
+export function karaokeFadePlan(
+  segments: Segment[],
+  t: number,
+  isSplit: (index: number) => boolean,
+): FadePlan {
+  const n = segments.length;
+  if (!n) return { a: null, b: null, global: 0 };
+
+  const firstStart = startAt(segments[0]);
+  const lastEnd = endAt(segments[n - 1]);
+
+  // 1) 长间奏:冻结间奏前的两个工位,等 3 秒淡出,再提前 6.3 秒淡入后两句。
+  for (let i = 0; i < n - 1; i += 1) {
+    if (startAt(segments[i + 1]) - endAt(segments[i]) < INTERLUDE_SECONDS) {
+      continue;
+    }
+    const freezeStart =
+      i > 0
+        ? endAt(segments[i - 1])
+        : firstStart >= INTRO_CUE_SECONDS
+          ? firstStart - INTRO_CUE_SECONDS
+          : 0;
+    const postStart = startAt(segments[i + 1]) - INTRO_CUE_SECONDS;
+    if (t < freezeStart || t >= postStart + FADE_SECONDS) continue;
+
+    if (t < postStart) {
+      const pair = frozenPair(segments, i, isSplit);
+      let global = 1;
+      if (i === 0 && firstStart >= INTRO_CUE_SECONDS && t < firstStart) {
+        global = clamp01(
+          (t - (firstStart - INTRO_CUE_SECONDS)) / FADE_SECONDS,
+        );
+      } else if (t > endAt(segments[i]) + HOLD_SECONDS) {
+        global = clamp01(
+          1 -
+            (t - (endAt(segments[i]) + HOLD_SECONDS)) / FADE_SECONDS,
+        );
+      }
+      return { ...pair, global };
+    }
+
+    return {
+      ...pairAt(segments, i + 1, isSplit),
+      global: clamp01((t - postStart) / FADE_SECONDS),
+    };
+  }
+
+  // 2) 片头淡入 / 片尾淡出。
+  let global = 1;
+  if (firstStart >= INTRO_CUE_SECONDS && t < firstStart) {
+    global = clamp01((t - (firstStart - INTRO_CUE_SECONDS)) / FADE_SECONDS);
+  }
+  if (t > lastEnd + HOLD_SECONDS) {
+    global = clamp01(1 - (t - (lastEnd + HOLD_SECONDS)) / FADE_SECONDS);
+  }
+
+  // 3) 正常段落:每句唱完后,该工位先淡出,再淡入同位置的下下句。
+  const index = displayIndexAt(segments, t);
+
+  // 超长句会同时占用两个工位,前后两句的工位映射会整体换位。这里把
+  // “前一对 → 这一对”当成一次双工位交叉淡化,避免拆句边界硬切。
+  if (index > 0 && (isSplit(index) || isSplit(index - 1))) {
+    const at = endAt(segments[index - 1]);
+    if (t >= at && t < at + FADE_SECONDS * 2) {
+      if (t < at + FADE_SECONDS) {
+        const opacity = 1 - (t - at) / FADE_SECONDS;
+        const before = pairAt(segments, index - 1, isSplit);
+        return {
+          a: withOpacity(before.a, opacity),
+          b: withOpacity(before.b, opacity),
+          global,
+        };
+      }
+      const opacity = (t - at - FADE_SECONDS) / FADE_SECONDS;
+      const after = pairAt(segments, index, isSplit);
+      return {
+        a: withOpacity(after.a, opacity),
+        b: withOpacity(after.b, opacity),
+        global,
+      };
+    }
+  }
+
+  const plan = pairAt(segments, index, isSplit);
+  if (!isSplit(index)) {
+    for (const key of ["a", "b"] as const) {
+      const current = plan[key];
+      if (!current || current.index < 2) continue;
+      const prev = current.index - 2;
+      // 拆句边界的工位换位由上面的双工位交叉淡化处理。
+      if (isSplit(prev)) continue;
+      const at = endAt(segments[prev]);
+      if (t < at || t >= at + FADE_SECONDS * 2) continue;
+      if (t < at + FADE_SECONDS) {
+        plan[key] = slot(prev, null, true, 1 - (t - at) / FADE_SECONDS);
+      } else {
+        plan[key] = {
+          ...current,
+          opacity: (t - at - FADE_SECONDS) / FADE_SECONDS,
+        };
+      }
+    }
+  }
+  return { ...plan, global };
+}
