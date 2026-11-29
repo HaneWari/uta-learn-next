@@ -14,6 +14,7 @@ import type { KaraokePalette } from "../lib/karaokeStyle";
 import type { WordHit } from "./WordPopover";
 import { LineEditBox } from "./LineEditBox";
 import { useLineEditor } from "./LineEditor";
+import { TranslationText } from "./TranslationText";
 
 /**
  * 卡拉OK样式,按经典点歌机的三区结构排版:
@@ -168,6 +169,10 @@ export function KaraokeStage({
     : slotB
       ? (shownZh(slotB) ?? "")
       : "";
+  const slotAStart = slotAWords[0]?.start ?? slotA?.start ?? 0;
+  const slotAEnd = slotAWords[slotAWords.length - 1]?.end ?? slotA?.end ?? 0;
+  const slotBStart = slotBWords[0]?.start ?? slotB?.start ?? 0;
+  const slotBEnd = slotBWords[slotBWords.length - 1]?.end ?? slotB?.end ?? 0;
   // `text-shadow: <glow>, none` is invalid, so the browser drops the whole
   // declaration and the glow disappears whenever the shadow switch is off.
   // Compose one valid value instead of combining the two variables in CSS.
@@ -193,6 +198,7 @@ export function KaraokeStage({
     "--k-romaji-size": `${settings.karaoke_romaji_size}px`,
     "--k-trans-size": `${settings.karaoke_translation_size}px`,
     "--k-ruby-stroke": `${palette.rubyStrokeWidth}px`,
+    "--k-zh-stroke-w": `${settings.karaoke_translation_stroke_width}px`,
     "--k-shadow": palette.shadow
       ? "0 3px 6px rgba(0, 0, 0, 0.85)"
       : "none",
@@ -271,25 +277,66 @@ export function KaraokeStage({
           <span
             className={`karaoke-zh slot-a${slotAActive ? " cur" : " next"}`}
             key={`zh-a-${slotA?.id ?? "none"}`}
+            style={{
+              marginLeft: settings.karaoke_top_zh_x,
+              transform: `translateY(${settings.karaoke_top_zh_y}px)`,
+            }}
           >
-            {showTranslation ? zhA : ""}
+            {showTranslation && (
+              <TranslationText
+                text={zhA}
+                start={slotAStart}
+                end={slotAEnd}
+                active={slotAActive}
+                enabled={settings.karaoke_translation_highlight}
+                audioRef={audioRef}
+                clockRef={clockRef}
+                offset={offset}
+                lineOffset={slotA?.line_offset ?? 0}
+              />
+            )}
           </span>
           <span
             className={`karaoke-zh slot-b${slotBActive ? " cur" : " next"}`}
             key={`zh-b-${slotB?.id ?? "none"}`}
             aria-hidden={!zhB}
+            style={{
+              marginRight: settings.karaoke_bottom_zh_x,
+              transform: `translateY(${settings.karaoke_bottom_zh_y}px)`,
+            }}
           >
-            {showTranslation ? zhB : ""}
+            {showTranslation && (
+              <TranslationText
+                text={zhB}
+                start={slotBStart}
+                end={slotBEnd}
+                active={slotBActive}
+                enabled={settings.karaoke_translation_highlight}
+                audioRef={audioRef}
+                clockRef={clockRef}
+                offset={offset}
+                lineOffset={slotB?.line_offset ?? 0}
+              />
+            )}
           </span>
         </div>
       </div>
 
       {/* 2 画面位(A):第 1、3、5…句 */}
-      <div className="karaoke-screen">
+      <div
+        className="karaoke-screen"
+        style={{ paddingLeft: settings.karaoke_top_lyric_x }}
+      >
         <div
-          className="karaoke-cur"
-          key={editing ? `edit-${cur.id}` : `a-${slotA?.id ?? "none"}`}
+          className="karaoke-cur-wrap"
+          style={{
+            transform: `translateY(${settings.karaoke_top_lyric_y}px)`,
+          }}
         >
+          <div
+            className="karaoke-cur"
+            key={editing ? `edit-${cur.id}` : `a-${slotA?.id ?? "none"}`}
+          >
           {editing ? (
             <LineEditBox
               cur={cur}
@@ -302,16 +349,27 @@ export function KaraokeStage({
           ) : (
             slotView(slotA, slotAActive, slotAWords)
           )}
+          </div>
         </div>
       </div>
 
       {/* 3 底栏位(B):第 2、4、6…句 */}
-      <div className="karaoke-bottom">
-        {editing ? (
-          <span className="karaoke-bottom-blank" aria-hidden />
-        ) : (
-          slotView(slotB, slotBActive, slotBWords)
-        )}
+      <div
+        className="karaoke-bottom"
+        style={{ paddingRight: settings.karaoke_bottom_lyric_x }}
+      >
+        <div
+          className="karaoke-bottom-wrap"
+          style={{
+            transform: `translateY(${settings.karaoke_bottom_lyric_y}px)`,
+          }}
+        >
+          {editing ? (
+            <span className="karaoke-bottom-blank" aria-hidden />
+          ) : (
+            slotView(slotB, slotBActive, slotBWords)
+          )}
+        </div>
       </div>
     </div>
   );

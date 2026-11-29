@@ -6,11 +6,14 @@ export function RubySurface({
   word,
   renderChar,
   showFurigana = true,
+  highlight,
 }: {
   word: WordTiming;
   renderChar: (ch: string, index: number) => React.ReactNode;
   /** the 注音 layer can be switched off per song; the glyphs stay put */
   showFurigana?: boolean;
+  /** 已唱/当前词让注音跟着字幕一起变色 */
+  highlight?: "sung" | "active";
 }) {
   // The glyph offset of each ruby group, computed without a mutable counter —
   // the compiler rejects a variable reassigned during render because children
@@ -24,7 +27,21 @@ export function RubySurface({
     <span className={`surface${showFurigana ? "" : " no-furi"}`}>
       {groups.map((group, gi) => (
         <span className="ruby-group" key={gi}>
-          <span className={`furi${group.reading && showFurigana ? "" : " blank"}`}>
+          <span
+            className={`furi${group.reading && showFurigana ? "" : " blank"}${
+              highlight ? ` ${highlight}` : ""
+            }`}
+            style={
+              highlight
+                ? {
+                    color:
+                      highlight === "active"
+                        ? "var(--coral)"
+                        : "var(--coral-deep)",
+                  }
+                : undefined
+            }
+          >
             {group.reading ?? ""}
           </span>
           <span className="ruby-chars">

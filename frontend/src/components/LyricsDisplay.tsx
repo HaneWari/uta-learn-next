@@ -9,6 +9,7 @@ import { shownRomaji, shownText, shownZh } from "../lib/lyricText";
 import { charState } from "../lib/charState";
 import type { WordHit } from "./WordPopover";
 import { LineEditBox } from "./LineEditBox";
+import { TranslationText } from "./TranslationText";
 import { useLineEditor } from "./LineEditor";
 import { RubySurface } from "./RubySurface";
 
@@ -53,6 +54,8 @@ interface WordViewProps {
   onPick?: (word: WordTiming, e: React.MouseEvent) => void;
   /** the pending lookup timer, so a dblclick can cancel it outright */
   pickTimerRef?: RefObject<number | null>;
+  /** 注音/罗马音是否跟随已唱/当前词变色 */
+  rubyHighlight?: boolean;
 }
 
 function WordView({
@@ -66,7 +69,11 @@ function WordView({
   showRomaji = true,
   onPick,
   pickTimerRef,
+  rubyHighlight = false,
 }: WordViewProps) {
+  const wordState = charState(syncState, segmentId, wordIndex, 0);
+  const rubyState =
+    rubyHighlight && wordState !== "upcoming" ? wordState : undefined;
   const pick = onPick
     ? (e: React.MouseEvent) => {
         // a click on a glyph is a lookup; a double click is the line editor.
@@ -90,6 +97,7 @@ function WordView({
       <RubySurface
         word={word}
         showFurigana={showFurigana}
+        highlight={rubyState}
         renderChar={(ch, ci) => {
           const st = charState(syncState, segmentId, wordIndex, ci);
           return (
@@ -106,11 +114,21 @@ function WordView({
       {showRomaji && (
         <span
           className={`romaji${
-            syncState.activeSegmentId === segmentId &&
+            rubyState === "active" &&
             syncState.activeWordIndex === wordIndex
               ? " hot"
               : ""
           }`}
+          style={
+            rubyState
+              ? {
+                  color:
+                    rubyState === "active"
+                      ? "var(--coral)"
+                      : "var(--coral-deep)",
+                }
+              : undefined
+          }
         >
           {romaji}
         </span>
@@ -276,6 +294,7 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
                       romaji={displayRomaji(w, settings)}
                       showFurigana={showFurigana}
                       showRomaji={showRomaji}
+                      rubyHighlight={settings.default_ruby_highlight}
                       pickTimerRef={pickTimerRef}
                       onPick={
                         onWordClick && cur
@@ -298,7 +317,19 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
               </div>
             )}
             {shownZh(cur) && !transHidden && (
-              <div className="zh-line" lang="zh-CN">{shownZh(cur)}</div>
+              <div className="zh-line" lang="zh-CN">
+                <TranslationText
+                  text={shownZh(cur) ?? ""}
+                  start={cur.start}
+                  end={cur.end}
+                  active
+                  enabled={settings.default_translation_highlight}
+                  audioRef={audioRef}
+                  clockRef={clockRef}
+                  offset={offset}
+                  lineOffset={cur.line_offset ?? 0}
+                />
+              </div>
             )}
           </>
         )}

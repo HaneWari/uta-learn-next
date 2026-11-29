@@ -28,6 +28,22 @@ const GROUPS: { id: Group; label: string }[] = [
   { id: "about", label: "关于" },
 ];
 
+type LayerKey = keyof AppSettings["default_layers"];
+
+const DEFAULT_LAYER_ITEMS: [LayerKey, string][] = [
+  ["furigana", "注音"],
+  ["romaji", "罗马音"],
+  ["translation", "翻译"],
+  ["next_line", "下一句"],
+  ["cards", "词条卡片"],
+];
+
+const KARAOKE_LAYER_ITEMS: [LayerKey, string][] = [
+  ["furigana", "注音"],
+  ["romaji", "罗马音"],
+  ["translation", "翻译"],
+];
+
 /** "1.2 GB" / "237 MB" — the settings page never shows raw bytes. */
 function humanSize(bytes: number): string {
   if (!bytes || bytes <= 0) return "—";
@@ -274,6 +290,33 @@ function SizeRow({
         label={label}
         onChange={onChange}
       />
+    </div>
+  );
+}
+
+/** 一组圆角标签,点一下切换对应组件的新歌默认可见性。 */
+function LayerTags({
+  layers,
+  items,
+  onChange,
+}: {
+  layers: AppSettings["default_layers"];
+  items: [LayerKey, string][];
+  onChange: (key: LayerKey, value: boolean) => void;
+}) {
+  return (
+    <div className="layer-tags">
+      {items.map(([key, label]) => (
+        <button
+          key={key}
+          type="button"
+          aria-pressed={layers[key]}
+          className={`layer-tag${layers[key] ? " on" : ""}`}
+          onClick={() => onChange(key, !layers[key])}
+        >
+          {label}
+        </button>
+      ))}
     </div>
   );
 }
@@ -660,26 +703,18 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                         <span className="sethint">只影响之后新生成的歌曲</span>
                       </span>
                     </div>
-                    {(
-                      [
-                        ["furigana", "注音"],
-                        ["romaji", "罗马音"],
-                        ["translation", "翻译"],
-                        ["next_line", "下一句"],
-                        ["cards", "词条卡片"],
-                      ] as const
-                    ).map(([key, label]) => (
-                      <Toggle
-                        key={key}
-                        label={label}
-                        on={settings.default_layers[key]}
-                        onChange={(v) =>
-                          update({
-                            default_layers: { ...settings.default_layers, [key]: v },
-                          })
-                        }
-                      />
-                    ))}
+                    <LayerTags
+                      layers={settings.default_layers}
+                      items={DEFAULT_LAYER_ITEMS}
+                      onChange={(key, value) =>
+                        update({
+                          default_layers: {
+                            ...settings.default_layers,
+                            [key]: value,
+                          },
+                        })
+                      }
+                    />
                     <div className="setrow">
                       <span className="setlabel">
                         字号
@@ -716,9 +751,43 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                       max={80}
                       onChange={(v) => update({ default_translation_size: v })}
                     />
+                    <Toggle
+                      label="注音/罗马音跟随高亮"
+                      hint="已唱的词让注音和罗马音一起变成珊瑚色"
+                      on={settings.default_ruby_highlight}
+                      onChange={(v) => update({ default_ruby_highlight: v })}
+                    />
+                    <Toggle
+                      label="翻译高亮"
+                      hint="按整句时间均匀扫过译文,而不是逐字对齐"
+                      on={settings.default_translation_highlight}
+                      onChange={(v) =>
+                        update({ default_translation_highlight: v })
+                      }
+                    />
                   </>
                 ) : (
                   <>
+                    <div className="setrow">
+                      <span className="setlabel">
+                        新歌默认显示
+                        <span className="sethint">
+                          只影响之后新生成的歌曲;卡拉OK固定显示下一句,不显示词条卡片
+                        </span>
+                      </span>
+                    </div>
+                    <LayerTags
+                      layers={settings.default_layers}
+                      items={KARAOKE_LAYER_ITEMS}
+                      onChange={(key, value) =>
+                        update({
+                          default_layers: {
+                            ...settings.default_layers,
+                            [key]: value,
+                          },
+                        })
+                      }
+                    />
                     <Radio
                       label="卡拉OK主题色"
                       hint="字幕里已唱部分的颜色;注音与罗马音跟随走字前后的配色"
@@ -810,6 +879,25 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                       max={80}
                       onChange={(v) => update({ karaoke_translation_size: v })}
                     />
+                    <Toggle
+                      label="翻译高亮"
+                      hint="按整句时间均匀扫过译文;走字前后描边颜色跟随字幕"
+                      on={settings.karaoke_translation_highlight}
+                      onChange={(v) =>
+                        update({ karaoke_translation_highlight: v })
+                      }
+                    />
+                    <SizeRow
+                      label="翻译描边宽度"
+                      hint="0–16 px;颜色跟随字幕的走字前/后描边"
+                      value={settings.karaoke_translation_stroke_width}
+                      min={0}
+                      max={16}
+                      step={0.5}
+                      onChange={(v) =>
+                        update({ karaoke_translation_stroke_width: v })
+                      }
+                    />
                     <div className="setrow">
                       <span className="setlabel">
                         描边宽度
@@ -882,6 +970,78 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                       onChange={(v) =>
                         update({ karaoke_ruby_stroke_width: v })
                       }
+                    />
+                    <div className="setrow">
+                      <span className="setlabel">
+                        字幕位置
+                        <span className="sethint">
+                          垂直位置为负向上、正向下;边距从画面边缘算起
+                        </span>
+                      </span>
+                    </div>
+                    <SizeRow
+                      label="上栏字幕垂直位置"
+                      value={settings.karaoke_top_lyric_y}
+                      min={-300}
+                      max={300}
+                      step={5}
+                      onChange={(v) => update({ karaoke_top_lyric_y: v })}
+                    />
+                    <SizeRow
+                      label="上栏字幕左边距"
+                      value={settings.karaoke_top_lyric_x}
+                      min={0}
+                      max={600}
+                      step={5}
+                      onChange={(v) => update({ karaoke_top_lyric_x: v })}
+                    />
+                    <SizeRow
+                      label="下栏字幕垂直位置"
+                      value={settings.karaoke_bottom_lyric_y}
+                      min={-300}
+                      max={300}
+                      step={5}
+                      onChange={(v) => update({ karaoke_bottom_lyric_y: v })}
+                    />
+                    <SizeRow
+                      label="下栏字幕右边距"
+                      value={settings.karaoke_bottom_lyric_x}
+                      min={0}
+                      max={600}
+                      step={5}
+                      onChange={(v) => update({ karaoke_bottom_lyric_x: v })}
+                    />
+                    <SizeRow
+                      label="左侧翻译垂直位置"
+                      value={settings.karaoke_top_zh_y}
+                      min={-300}
+                      max={300}
+                      step={5}
+                      onChange={(v) => update({ karaoke_top_zh_y: v })}
+                    />
+                    <SizeRow
+                      label="左侧翻译左边距"
+                      value={settings.karaoke_top_zh_x}
+                      min={0}
+                      max={600}
+                      step={5}
+                      onChange={(v) => update({ karaoke_top_zh_x: v })}
+                    />
+                    <SizeRow
+                      label="右侧翻译垂直位置"
+                      value={settings.karaoke_bottom_zh_y}
+                      min={-300}
+                      max={300}
+                      step={5}
+                      onChange={(v) => update({ karaoke_bottom_zh_y: v })}
+                    />
+                    <SizeRow
+                      label="右侧翻译右边距"
+                      value={settings.karaoke_bottom_zh_x}
+                      min={0}
+                      max={600}
+                      step={5}
+                      onChange={(v) => update({ karaoke_bottom_zh_x: v })}
                     />
                     <p className="sethint karaoke-note">
                       卡拉OK样式是点歌机画面:画面位与底栏位按句交替,

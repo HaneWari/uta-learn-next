@@ -278,6 +278,37 @@ body {
   font-size: var(--trans-size, 28px);
   letter-spacing: 0.1em;
   color: #43301f;
+  --trans-before: #43301f;
+  --trans-hot: var(--coral-deep);
+  --trans-stroke-w: 0px;
+}
+
+/* 按句时间推进的译文走字:before 是未走的整句,after 按锋面裁切。 */
+.trans-sweep {
+  position: relative;
+  display: inline-block;
+  white-space: inherit;
+}
+
+.trans-before,
+.trans-after {
+  display: block;
+  color: var(--trans-before, inherit);
+  -webkit-text-stroke: var(--trans-stroke-w, 0)
+    var(--trans-stroke-before, transparent);
+  paint-order: stroke fill;
+}
+
+.trans-after {
+  position: absolute;
+  inset: 0;
+  color: var(--trans-hot, inherit);
+  -webkit-text-stroke-color: var(--trans-stroke-after, transparent);
+  clip-path: inset(0 var(--tp-right, 100%) 0 0);
+}
+
+.trans-sweep:not(.on) .trans-after {
+  display: none;
 }
 
 /* ==========================================================================
@@ -420,6 +451,11 @@ body {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  --trans-before: #fff;
+  --trans-hot: var(--k-color);
+  --trans-stroke-w: var(--k-zh-stroke-w, 0px);
+  --trans-stroke-before: var(--k-before-stroke, #000);
+  --trans-stroke-after: var(--k-after-stroke, #fff);
   filter: var(--k-zh-shadow, drop-shadow(0 2px 3px rgba(0, 0, 0, 0.9)));
   animation: karaokeZhIn 0.2s ease-out both;
 }
@@ -439,6 +475,11 @@ body {
   flex: 0 1 auto;
   color: var(--k-color);
   text-shadow: 0 0 14px var(--k-glow);
+}
+
+.karaoke-zh.cur .trans-sweep:not(.on) .trans-before {
+  color: var(--k-color);
+  -webkit-text-stroke-color: var(--k-after-stroke, #fff);
 }
 
 .karaoke-zh.next {
@@ -484,6 +525,12 @@ body {
   flex-direction: column;
   align-items: flex-start;
   animation: karaokeLineIn 0.22s ease-out both;
+}
+
+.karaoke-cur-wrap,
+.karaoke-bottom-wrap {
+  position: relative;
+  width: 100%;
 }
 
 @keyframes karaokeLineIn {
@@ -1063,18 +1110,41 @@ body {
   padding: 0 6vw;
   opacity: 0;
   pointer-events: none;
-  /* waits for the lyrics to clear before bowing in */
-  transition: opacity 1.8s var(--ease-out) 1.5s;
 }
 
 .app.outro .curtain {
   opacity: 1;
+  /* 只做入场动画;跳回正片时移除 .outro 会立即撤销 animation,
+     不会留下缓慢淡出的谢幕卡挡住画面。 */
+  animation: curtainIn 1.2s var(--ease-out) 1.2s both;
 }
 
 .app.outro .stage,
 .app.outro .vocab {
   opacity: 0;
-  transition: opacity 1.4s var(--ease-out);
+  /* 退场用 animation 而不是 transition:跳回正片时移除 .outro
+     会直接撤掉动画,不会把歌词区留在半透明状态。 */
+  animation: stageOut 1.4s var(--ease-out) both;
+}
+
+@keyframes stageOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes curtainIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 .curtain-mark {
@@ -2314,6 +2384,12 @@ body {
   align-self: stretch;
   width: min(96%, 1100px);
   margin: 0 auto;
+  padding: 22px clamp(18px, 3vw, 36px) 20px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  background: rgba(24, 20, 17, 0.92);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.46);
+  backdrop-filter: blur(12px);
 }
 
 .lyr-edit input {
@@ -2334,21 +2410,35 @@ body {
   box-shadow: 0 0 0 3px rgba(255, 138, 61, 0.2);
 }
 
-.lyr-edit-text {
-  font-size: clamp(24px, 2.4vw, 38px);
+/* `.lyr-edit input` 同时设置 font 简写,特异性高于单类选择器;这里必须
+   带上 .lyr-edit 才能把 16px 的继承字号真正放大。 */
+.lyr-edit .lyr-edit-text {
+  font-size: clamp(28px, 2.7vw, 44px);
   font-weight: 600;
 }
 
-.lyr-edit-zh {
-  font-size: clamp(18px, 1.5vw, 26px);
+.lyr-edit .lyr-edit-zh {
+  font-size: clamp(20px, 1.8vw, 30px);
   color: var(--ink-soft, #8a7458);
 }
 
 .lyr-edit-hint {
-  font-size: calc(12px * var(--ui-scale, 1));
-  color: #b39a7a;
+  font-size: calc(13px * var(--ui-scale, 1));
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.84);
   text-align: center;
   letter-spacing: 0.04em;
+}
+
+.lyr-edit .lyr-tool-label {
+  color: rgba(255, 255, 255, 0.66);
+  font-size: calc(12px * var(--ui-scale, 1));
+}
+
+.lyr-edit .lyr-nudge,
+.lyr-edit .lyr-realign {
+  font-size: calc(12px * var(--ui-scale, 1));
+  padding: 5px 10px;
 }
 
 /* a hand-edited lyric line: same footprint as the per-glyph surface, shown
@@ -3482,6 +3572,7 @@ video.bg-photo {
 
 .app[data-bg="custom"] .zh-line {
   color: rgba(246, 236, 222, 0.86);
+  --trans-before: rgba(246, 236, 222, 0.86);
 }
 
 .app[data-bg="custom"] .time,
@@ -4496,6 +4587,43 @@ html[data-theme="dark"] .modetoggle.on {
   color: rgba(110, 89, 70, 0.86);
 }
 
+.layer-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 4px 2px 12px;
+  border-bottom: 1px dashed rgba(178, 146, 116, 0.24);
+}
+
+.layer-tag {
+  padding: 8px 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: calc(13px * var(--ui-scale, 1));
+  cursor: pointer;
+  transition:
+    background 0.16s var(--ease-out),
+    border-color 0.16s var(--ease-out),
+    color 0.16s var(--ease-out),
+    transform 0.16s var(--ease-out);
+}
+
+.layer-tag:hover {
+  border-color: var(--coral);
+  color: var(--coral-deep);
+  transform: translateY(-1px);
+}
+
+.layer-tag.on {
+  border-color: var(--coral);
+  background: var(--coral);
+  color: #fff;
+  box-shadow: 0 5px 14px rgba(255, 138, 61, 0.28);
+}
+
 .setnote {
   margin: 6px 2px 0;
   font-size: calc(12.5px * var(--ui-scale, 1));
@@ -4956,6 +5084,7 @@ html[data-theme="dark"] .romaji {
 
 html[data-theme="dark"] .zh-line {
   color: #ecdfd0;
+  --trans-before: #ecdfd0;
 }
 
 html[data-theme="dark"] .next-text {

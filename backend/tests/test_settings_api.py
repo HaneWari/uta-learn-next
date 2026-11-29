@@ -65,6 +65,53 @@ def test_display_defaults_include_the_playback_style(client):
     assert data["karaoke_color"] == "coral"
 
 
+def test_translation_and_position_defaults_are_validated(client):
+    data = client.get("/api/settings").json()
+    assert data["default_ruby_highlight"] is False
+    assert data["default_translation_highlight"] is False
+    assert data["karaoke_translation_highlight"] is True
+    assert data["karaoke_translation_stroke_width"] == 0
+    assert data["karaoke_top_lyric_x"] == 96
+    assert data["karaoke_bottom_zh_x"] == 96
+
+    assert (
+        client.patch(
+            "/api/settings",
+            json={
+                "karaoke_translation_stroke_width": 6,
+                "karaoke_top_lyric_y": -40,
+                "karaoke_top_lyric_x": 140,
+                "karaoke_bottom_zh_x": 160,
+            },
+        ).status_code
+        == 200
+    )
+    saved = client.get("/api/settings").json()
+    assert saved["karaoke_translation_stroke_width"] == 6
+    assert saved["karaoke_top_lyric_y"] == -40
+    assert saved["karaoke_top_lyric_x"] == 140
+    assert saved["karaoke_bottom_zh_x"] == 160
+
+    assert (
+        client.patch(
+            "/api/settings", json={"karaoke_translation_stroke_width": 17}
+        ).status_code
+        == 400
+    )
+    assert (
+        client.patch(
+            "/api/settings", json={"karaoke_top_lyric_y": 301}
+        ).status_code
+        == 400
+    )
+    assert (
+        client.patch(
+            "/api/settings", json={"karaoke_bottom_zh_x": -1}
+        ).status_code
+        == 400
+    )
+
+
 def test_karaoke_style_options_are_validated(client):
     data = client.get("/api/settings").json()
     assert data["karaoke_scanline_enabled"] is True

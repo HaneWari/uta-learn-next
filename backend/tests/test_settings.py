@@ -63,6 +63,16 @@ class TestSave:
         assert data["ui_font"] == "m"
         assert data["page_zoom"] == 1.0
 
+    def test_new_song_view_is_stamped_from_layer_defaults(self):
+        from app.api import config
+
+        settings.save({"default_layers": {"cards": False, "romaji": False}})
+        data: dict = {}
+        config._stamp_default_view(data)
+        assert data["meta"]["view"]["cards"] is False
+        assert data["meta"]["view"]["romaji"] is False
+        assert data["meta"]["view"]["furigana"] is True
+
 
 class TestProxyResolver:
     def test_off_mode_never_returns_a_proxy(self, monkeypatch):

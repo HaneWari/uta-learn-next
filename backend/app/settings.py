@@ -39,10 +39,22 @@ DEFAULTS: dict[str, Any] = {
     "default_furigana_size": 20,
     "default_romaji_size": 18,
     "default_translation_size": 28,
+    "default_ruby_highlight": False,        # 注音/罗马音跟随走字高亮
+    "default_translation_highlight": False, # 翻译按句时间走字
     "karaoke_lyric_size": 84,
     "karaoke_furigana_size": 24,
     "karaoke_romaji_size": 22,
     "karaoke_translation_size": 30,
+    "karaoke_translation_highlight": True,
+    "karaoke_translation_stroke_width": 0,
+    "karaoke_top_lyric_y": 0,
+    "karaoke_top_lyric_x": 96,
+    "karaoke_bottom_lyric_y": 0,
+    "karaoke_bottom_lyric_x": 96,
+    "karaoke_top_zh_y": 0,
+    "karaoke_top_zh_x": 96,
+    "karaoke_bottom_zh_y": 0,
+    "karaoke_bottom_zh_x": 96,
     "karaoke_color": "coral",        # red | coral | blue | green : 卡拉OK字幕主色
     "karaoke_custom_colors": False,  # 用下面的两只颜色替代主题预设
     "karaoke_before_color": "#FFFFFF",

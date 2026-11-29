@@ -213,10 +213,22 @@ export interface AppSettings {
   default_furigana_size: number;
   default_romaji_size: number;
   default_translation_size: number;
+  default_ruby_highlight: boolean;
+  default_translation_highlight: boolean;
   karaoke_lyric_size: number;
   karaoke_furigana_size: number;
   karaoke_romaji_size: number;
   karaoke_translation_size: number;
+  karaoke_translation_highlight: boolean;
+  karaoke_translation_stroke_width: number;
+  karaoke_top_lyric_y: number;
+  karaoke_top_lyric_x: number;
+  karaoke_bottom_lyric_y: number;
+  karaoke_bottom_lyric_x: number;
+  karaoke_top_zh_y: number;
+  karaoke_top_zh_x: number;
+  karaoke_bottom_zh_y: number;
+  karaoke_bottom_zh_x: number;
   /** 卡拉OK样式的字幕主色;red 是点歌机的经典红 */
   karaoke_color: "red" | "coral" | "blue" | "green";
   /** 用自定义两只颜色替代主题预设 */

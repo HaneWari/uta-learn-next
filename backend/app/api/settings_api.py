@@ -81,6 +81,26 @@ def api_settings_patch(patch: SettingsPatch, response: Response):
     ruby_stroke = data.get("karaoke_ruby_stroke_width")
     if ruby_stroke is not None and not 0 <= float(ruby_stroke) <= 8:
         raise HTTPException(status_code=400, detail="注音描边宽度需在 0 - 8 之间")
+    zh_stroke = data.get("karaoke_translation_stroke_width")
+    if zh_stroke is not None and not 0 <= float(zh_stroke) <= 16:
+        raise HTTPException(status_code=400, detail="翻译描边宽度需在 0 - 16 之间")
+    for key, low, high in (
+        ("karaoke_top_lyric_y", -300, 300),
+        ("karaoke_bottom_lyric_y", -300, 300),
+        ("karaoke_top_zh_y", -300, 300),
+        ("karaoke_bottom_zh_y", -300, 300),
+        ("karaoke_top_lyric_x", 0, 600),
+        ("karaoke_bottom_lyric_x", 0, 600),
+        ("karaoke_top_zh_x", 0, 600),
+        ("karaoke_bottom_zh_x", 0, 600),
+    ):
+        value = data.get(key)
+        if value is not None and not isinstance(value, (int, float)):
+            raise HTTPException(status_code=400, detail=f"{key} 需为数字")
+        if value is not None and not low <= float(value) <= high:
+            raise HTTPException(
+                status_code=400, detail=f"{key} 需在 {low} - {high} 之间"
+            )
     for key, low, high in (
         ("default_lyric_size", 24, 160),
         ("default_furigana_size", 8, 64),

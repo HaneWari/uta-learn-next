@@ -11,7 +11,7 @@ from fastapi import APIRouter, HTTPException, UploadFile
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 
-from app import fallback, jobs, local_lyrics
+from app import fallback, jobs, local_lyrics, settings
 from app import translate as translate_mod
 from app.builder import build as build_song
 from app.datasets import (
@@ -37,6 +37,18 @@ from app.sources import SOURCES, Song, get_source, search_all
 
 router = APIRouter()
 LYRICS_DIR = UPLOAD_DIR.parent / "_lyrics"
+
+
+def _stamp_default_view(data: dict) -> None:
+    """Seed a new dataset's `meta.view` from the settings page.
+
+    `layerHidden` treats `view[key] === false` as hidden, so the boolean
+    defaults map straight through.
+    """
+    layers = settings.load().get("default_layers") or {}
+    data.setdefault("meta", {})["view"] = {
+        key: bool(value) for key, value in layers.items()
+    }
 
 
 @router.get("/api/sources")
@@ -192,6 +204,7 @@ async def api_build(payload: BuildRequest):
         if not data["segments"]:
             raise RuntimeError("歌词解析后为空")
         progress(0.88, "写入数据集…")
+        _stamp_default_view(data)
         _save_dataset(name, data, audio)
         return {"name": name, "title": title, "artist": artist,
                 "segments": len(data["segments"]),
@@ -244,6 +257,7 @@ async def api_build_text(payload: BuildTextRequest):
                 # a missing pack is a soft failure: the dataset is already
                 # built, the listener just gets no gloss
                 progress(0.95, f"翻译失败：{e}")
+        _stamp_default_view(data)
         _save_dataset(name, data, audio)
         return {"name": name, "title": title, "artist": artist,
                 "segments": len(data["segments"]),
@@ -340,6 +354,7 @@ async def api_build_local(payload: BuildLocalRequest):
         if not data_out["segments"]:
             raise RuntimeError("歌词解析后为空")
         progress(0.7, "写入数据集…")
+        _stamp_default_view(data_out)
         _save_dataset(out_name, data_out, audio)
         return {"name": out_name, "title": title, "artist": artist,
                 "segments": len(data_out["segments"]),
