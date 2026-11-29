@@ -645,16 +645,23 @@ body {
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--k-before, #fff);
+  /* 注音与正文共用同一套配色和描边,否则暗色/自定义背景的通用 .furi
+     规则会把注音染成灰米色,和红白歌词脱节。 */
+  -webkit-text-stroke: calc(var(--k-stroke-w, 2px) * var(--k-scale, 1) * 0.14)
+    var(--k-before-stroke, #000);
+  paint-order: stroke fill;
   overflow: hidden;
   filter: var(--k-furi-shadow, drop-shadow(0 2px 2px rgba(0, 0, 0, 0.95)));
 }
 
 .karaoke-layer.after .furi {
   color: var(--k-after, #ff2020);
+  -webkit-text-stroke-color: var(--k-after-stroke, #fff);
 }
 
 .karaoke-layer.scan .furi {
   color: var(--k-scan, #fff);
+  -webkit-text-stroke-color: var(--k-scan, #fff);
 }
 
 /* 未唱的字:白字 + 黑色硬描边,落在任何画面上都能读 */
@@ -673,9 +680,9 @@ body {
   color: var(--k-after, #ff2020);
   -webkit-text-stroke: calc(var(--k-stroke-w, 2px) * var(--k-scale, 1))
     var(--k-after-stroke, #fff);
-  text-shadow:
-    0 0 12px var(--k-glow, transparent),
-    var(--k-shadow, 0 3px 6px rgba(0, 0, 0, 0.85));
+  /* 由组件拼好的完整值：发光关闭而阴影开启时，`glow, none` 会让整条
+     text-shadow 失效，所以这里不再把两个变量直接写在同一个列表里。 */
+  text-shadow: var(--k-after-shadow, 0 0 12px var(--k-glow, transparent));
 }
 
 .karaoke-text-row .kch {
@@ -695,12 +702,13 @@ body {
   transform: translateX(-50%);
   white-space: nowrap;
   font-family: var(--sans);
-  font-size: 0.20em;
-  font-weight: 600;
+  font-size: 0.25em;
+  font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0.04em;
   color: var(--k-before, #fff);
-  -webkit-text-stroke: 1px var(--k-before-stroke, #000);
+  -webkit-text-stroke: calc(1.2px * var(--k-scale, 1))
+    var(--k-before-stroke, #000);
   paint-order: stroke fill;
   text-shadow: var(--k-shadow-sm, 0 2px 4px rgba(0, 0, 0, 0.85));
 }
@@ -750,11 +758,31 @@ body {
 }
 
 .karaoke-cur .lyr-edit input {
+  /* 卡拉OK舞台的继承文字色是白色;输入框是浅色底,不改成深色会白字白底 */
+  color: #241c14;
   background: rgba(255, 253, 248, 0.94);
+}
+
+.karaoke-cur .lyr-edit input::placeholder {
+  color: rgba(36, 28, 20, 0.45);
 }
 
 .karaoke-cur .lyr-edit-hint {
   color: rgba(255, 255, 255, 0.72);
+}
+
+/* 编辑时整块画面压暗,否则白天的视频背景会把输入框和提示文字吃掉。 */
+.karaoke-stage.editing::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: rgba(0, 0, 0, 0.62);
+  pointer-events: none;
+}
+
+.karaoke-stage.editing .karaoke-screen {
+  z-index: 2;
 }
 
 .karaoke-note {
@@ -3452,7 +3480,8 @@ video.bg-photo {
 }
 
 /* these three keep their paper-theme ink and would disappear on a photo */
-.app[data-bg="custom"] .furi {
+.app[data-bg="custom"] .cur-block .furi,
+.app[data-bg="custom"] .next-line .furi {
   color: rgba(246, 236, 222, 0.9);
 }
 
@@ -4914,11 +4943,15 @@ html[data-theme="dark"] .packrow {
    lyrics were nearly invisible on the dark paper — the "theme only half
    applies" bug, worst on the page the user actually looks at. */
 
-html[data-theme="dark"] .ch {
+/* 只作用于默认样式自己的歌词。卡拉OK用 .kch，若这里继续命中 .ch 会以
+   更高的优先级把 .sung/.active 的渐变字色覆盖成实色，高亮就整个消失。 */
+html[data-theme="dark"] .cur-block .ch:not(.sung):not(.active),
+html[data-theme="dark"] .next-line .ch:not(.sung):not(.active) {
   color: #f2e6d7;
 }
 
-html[data-theme="dark"] .furi {
+html[data-theme="dark"] .cur-block .furi,
+html[data-theme="dark"] .next-line .furi {
   color: rgba(240, 228, 213, 0.9);
 }
 

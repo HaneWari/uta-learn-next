@@ -122,6 +122,15 @@ export function KaraokeStage({
     slotA ? shownText(slotA).replace(/\s/g, "").length || 1 : 1,
     slotB ? shownText(slotB).replace(/\s/g, "").length || 1 : 1,
   );
+  // `text-shadow: <glow>, none` is invalid, so the browser drops the whole
+  // declaration and the glow disappears whenever the shadow switch is off.
+  // Compose one valid value instead of combining the two variables in CSS.
+  const afterShadow = [
+    palette.glow !== "transparent" ? `0 0 12px ${palette.glow}` : "",
+    palette.shadow ? "0 3px 6px rgba(0, 0, 0, 0.85)" : "",
+  ]
+    .filter(Boolean)
+    .join(", ") || "none";
 
   const theme = {
     "--k-color": palette.after,
@@ -140,6 +149,7 @@ export function KaraokeStage({
     "--k-shadow-sm": palette.shadow
       ? "0 2px 4px rgba(0, 0, 0, 0.85)"
       : "none",
+    "--k-after-shadow": afterShadow,
     "--k-furi-shadow": palette.shadow
       ? "drop-shadow(0 2px 2px rgba(0, 0, 0, 0.95))"
       : "none",
@@ -167,6 +177,8 @@ export function KaraokeStage({
           showFurigana={showFurigana}
           showRomaji={showRomaji}
           settings={settings}
+          onPick={pickWordFor(seg)}
+          pickTimerRef={pickTimerRef}
           muted
         />
       );
@@ -191,7 +203,7 @@ export function KaraokeStage({
 
   return (
     <div
-      className="karaoke-stage"
+      className={`karaoke-stage${editing ? " editing" : ""}`}
       data-color={color}
       style={theme}
       onContextMenu={onContextMenu}
@@ -428,6 +440,7 @@ function KaraokeLine({
           showFurigana={showFurigana}
           showRomaji={showRomaji}
           settings={settings}
+          onPick={onPick ? pick : undefined}
           muted
         />
       </div>

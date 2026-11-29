@@ -62,7 +62,7 @@ def test_play_style_and_karaoke_colour_are_validated(client):
 def test_display_defaults_include_the_playback_style(client):
     data = client.get("/api/settings").json()
     assert data["play_style"] == "default"
-    assert data["karaoke_color"] == "red"
+    assert data["karaoke_color"] == "coral"
 
 
 def test_karaoke_style_options_are_validated(client):
@@ -70,6 +70,9 @@ def test_karaoke_style_options_are_validated(client):
     assert data["karaoke_scanline_enabled"] is True
     assert data["karaoke_scanline_width"] == 16
     assert data["karaoke_font"] == "rounded"
+    assert data["karaoke_stroke_width"] == 12
+    assert data["karaoke_shadow"] is False
+    assert data["karaoke_glow"] is False
 
     assert (
         client.patch(
@@ -88,7 +91,7 @@ def test_karaoke_style_options_are_validated(client):
     assert saved["karaoke_after_color"] == "#33AAFF"
     assert saved["karaoke_font"] == "mincho"
     assert saved["karaoke_stroke_width"] == 3
-    assert saved["karaoke_shadow"] is True
+    assert saved["karaoke_shadow"] is False
 
     assert (
         client.patch("/api/settings", json={"karaoke_after_color": "red"}).status_code

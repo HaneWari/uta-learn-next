@@ -649,12 +649,12 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                   <>
                     <Radio
                       label="卡拉OK主题色"
-                      hint="字幕里已唱部分的颜色;注音与罗马音保持白色系"
+                      hint="字幕里已唱部分的颜色;注音与罗马音跟随走字前后的配色"
                       value={settings.karaoke_color}
                       options={[
-                        { value: "red", label: "经典红" },
+                        { value: "red", label: "红色" },
                         { value: "coral", label: "珊瑚色" },
-                        { value: "blue", label: "深蓝色" },
+                        { value: "blue", label: "蓝色" },
                         { value: "green", label: "绿色" },
                       ]}
                       onChange={(v) => update({ karaoke_color: v })}

@@ -134,7 +134,6 @@ export function ConfigPage({ songs, onRefresh, onPlay, onDeleted }: Props) {
       const info = await api.upload(file);
       setUpload(info);
       setTitle((t) => t || file.name.replace(/\.[^.]+$/, ""));
-      setStep(2);
     } catch (e) {
       setNotice(e instanceof Error ? e.message : String(e));
     } finally {
