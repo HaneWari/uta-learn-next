@@ -7,7 +7,7 @@ import socket
 import time
 
 import httpx
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Response
 from fastapi.responses import FileResponse
 
 from app import guard, legacy_import, logs, packs, settings, telemetry
@@ -20,7 +20,10 @@ router = APIRouter()
 
 
 @router.get("/api/settings")
-def api_settings_get():
+def api_settings_get(response: Response):
+    # 设置页关闭后会重新 GET;允许浏览器复用旧响应会让刚改的值看起来
+    # “没保存”(尤其是数字输入框),所以设置永远不缓存。
+    response.headers["Cache-Control"] = "no-store, max-age=0"
     data = settings.load()
     # the install id is only meaningful while telemetry is on
     if not data.get("telemetry"):
@@ -29,7 +32,8 @@ def api_settings_get():
 
 
 @router.patch("/api/settings")
-def api_settings_patch(patch: SettingsPatch):
+def api_settings_patch(patch: SettingsPatch, response: Response):
+    response.headers["Cache-Control"] = "no-store, max-age=0"
     # `patch` is a Pydantic model (extra="allow"), never a dict: iterating it
     # yields (name, value) pairs and `.get` does not exist. Turn it into a
     # plain mapping once, then validate that mapping.
@@ -80,7 +84,8 @@ def api_settings_patch(patch: SettingsPatch):
 
 
 @router.post("/api/settings/reset")
-def api_settings_reset():
+def api_settings_reset(response: Response):
+    response.headers["Cache-Control"] = "no-store, max-age=0"
     return settings.reset()
 
 

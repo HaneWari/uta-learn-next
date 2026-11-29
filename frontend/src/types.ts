@@ -219,6 +219,8 @@ export interface AppSettings {
   karaoke_after_stroke_color: string;
   /** 描边宽度,以 1080p 为基准 */
   karaoke_stroke_width: number;
+  /** 字幕文字与描边的投影 */
+  karaoke_shadow: boolean;
   /** 走字后的外发光 */
   karaoke_glow: boolean;
   /** 扫字锋面的高光带 */

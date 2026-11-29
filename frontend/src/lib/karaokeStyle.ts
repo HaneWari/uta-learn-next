@@ -31,6 +31,7 @@ export interface KaraokePalette {
   beforeStroke: string;
   afterStroke: string;
   strokeWidth: number;
+  shadow: boolean;
   glow: string;
   scanline: boolean;
   scanlineColor: string;
@@ -44,6 +45,7 @@ const FALLBACK: KaraokePalette = {
   beforeStroke: "#000000",
   afterStroke: "#FFFFFF",
   strokeWidth: 2,
+  shadow: true,
   glow: "rgba(255, 32, 32, 0.55)",
   scanline: true,
   scanlineColor: "#FFFFFF",
@@ -85,6 +87,7 @@ export function karaokePalette(
       0,
       Number(settings.karaoke_stroke_width ?? FALLBACK.strokeWidth),
     ) * scale,
+    shadow: settings.karaoke_shadow !== false,
     glow,
     scanline: settings.karaoke_scanline_enabled !== false,
     scanlineColor:

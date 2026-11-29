@@ -24,6 +24,10 @@ def test_a_patch_is_saved_and_survives_a_reread(client):
     assert r.json()["theme"] == "dark"
     assert client.get("/api/settings").json()["theme"] == "dark"
     assert client.get("/api/settings").json()["reduce_motion"] is True
+    # 设置页关闭再打开会重新 GET,这一读必须是新值而不是缓存
+    assert client.get("/api/settings").headers["cache-control"].startswith(
+        "no-store"
+    )
 
 
 def test_nested_layers_patch_keeps_the_other_keys(client):
@@ -83,6 +87,8 @@ def test_karaoke_style_options_are_validated(client):
     saved = client.get("/api/settings").json()
     assert saved["karaoke_after_color"] == "#33AAFF"
     assert saved["karaoke_font"] == "mincho"
+    assert saved["karaoke_stroke_width"] == 3
+    assert saved["karaoke_shadow"] is True
 
     assert (
         client.patch("/api/settings", json={"karaoke_after_color": "red"}).status_code

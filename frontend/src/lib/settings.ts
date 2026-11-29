@@ -29,6 +29,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   karaoke_before_stroke_color: "#000000",
   karaoke_after_stroke_color: "#FFFFFF",
   karaoke_stroke_width: 2,
+  karaoke_shadow: true,
   karaoke_glow: true,
   karaoke_scanline_enabled: true,
   karaoke_scanline_color: "#FFFFFF",

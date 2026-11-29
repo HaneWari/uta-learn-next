@@ -78,9 +78,17 @@ export function KaraokeStage({
 }) {
   const [settings] = useSettings();
   const pickTimerRef = useRef<number | null>(null);
-  const cur = segments[syncState.displayIndex];
-  const next = segments[syncState.displayIndex + 1] ?? null;
-  const lineWords = useMemo(() => effectiveWords(cur), [cur]);
+  /* 两个固定工位,按句序奇偶交替:第 1、3、5…句在画面位(A),第 2、4…句
+     在底栏位(B)。一句唱完时下一句就在它原来的位置接唱,空出来的工位
+     显示再下一句,而不是整句跳到另一个位置。 */
+  const activeIndex = syncState.displayIndex;
+  const cur = segments[activeIndex] ?? null;
+  const upcoming = segments[activeIndex + 1] ?? null;
+  const activeSlot = activeIndex % 2;
+  const slotA = activeSlot === 0 ? cur : upcoming;
+  const slotB = activeSlot === 1 ? cur : upcoming;
+  const slotAActive = activeSlot === 0;
+  const slotBActive = activeSlot === 1;
   const palette = useMemo(() => karaokePalette(settings), [settings]);
   const { editing, draft, setDraft, startEdit } = useLineEditor({
     cur,
@@ -104,16 +112,17 @@ export function KaraokeStage({
 
   if (!cur) return null;
 
-  const pickWord = onWordClick
-    ? (word: WordTiming, e: React.MouseEvent) =>
-        onWordClick({ word, segment: cur, x: e.clientX, y: e.clientY })
-    : undefined;
-  const zh = shownZh(cur);
-  const nextZh = next ? shownZh(next) : undefined;
+  const pickWordFor = (seg: Segment) =>
+    onWordClick
+      ? (word: WordTiming, e: React.MouseEvent) =>
+          onWordClick({ word, segment: seg, x: e.clientX, y: e.clientY })
+      : undefined;
+  const zhA = slotA ? shownZh(slotA) : "";
+  const zhB = slotB ? shownZh(slotB) : "";
   // 两排必须同字号:按两排里更长的那句统一缩放,而不是各算各的字数。
   const kChars = Math.max(
-    shownText(cur).replace(/\s/g, "").length || 1,
-    next ? shownText(next).replace(/\s/g, "").length || 1 : 1,
+    slotA ? shownText(slotA).replace(/\s/g, "").length || 1 : 1,
+    slotB ? shownText(slotB).replace(/\s/g, "").length || 1 : 1,
   );
 
   const theme = {
@@ -127,7 +136,60 @@ export function KaraokeStage({
     "--k-scan": palette.scanlineColor,
     "--k-font": FONT_STACKS[palette.font],
     "--k-chars": kChars,
+    "--k-shadow": palette.shadow
+      ? "0 3px 6px rgba(0, 0, 0, 0.85)"
+      : "none",
+    "--k-shadow-sm": palette.shadow
+      ? "0 2px 4px rgba(0, 0, 0, 0.85)"
+      : "none",
+    "--k-furi-shadow": palette.shadow
+      ? "drop-shadow(0 2px 2px rgba(0, 0, 0, 0.95))"
+      : "none",
+    "--k-zh-shadow": palette.shadow
+      ? "drop-shadow(0 2px 3px rgba(0, 0, 0, 0.9))"
+      : "none",
   } as CSSProperties;
+
+  /* 一个工位的内容:正在唱的那句走完整三层扫字,另一句是静态预告。 */
+  const slotView = (seg: Segment | null, isActive: boolean) => {
+    if (!seg) return <span className="karaoke-slot-blank" aria-hidden />;
+    if (shownText(seg).trim() === "") {
+      return isActive ? (
+        <span className="karaoke-empty">···</span>
+      ) : (
+        <span className="karaoke-slot-blank" aria-hidden />
+      );
+    }
+    if (!isActive) {
+      return (
+        <KaraokeLine
+          segment={seg}
+          words={effectiveWords(seg)}
+          palette={palette}
+          showFurigana={showFurigana}
+          showRomaji={showRomaji}
+          settings={settings}
+          muted
+        />
+      );
+    }
+    return (
+      <KaraokeLine
+        segment={seg}
+        words={effectiveWords(seg)}
+        palette={palette}
+        showFurigana={showFurigana}
+        showRomaji={showRomaji}
+        settings={settings}
+        audioRef={audioRef}
+        clockRef={clockRef}
+        offset={offset}
+        syncState={syncState}
+        onPick={pickWordFor(seg)}
+        pickTimerRef={pickTimerRef}
+      />
+    );
+  };
 
   return (
     <div
@@ -142,17 +204,29 @@ export function KaraokeStage({
     >
       {/* 1 顶部黑边:翻译字幕带 */}
       <div className="karaoke-top">
-        <div className="karaoke-zh-row" key={`zh-${cur.id}`} lang="zh-CN">
-          <span className="karaoke-zh cur">{showTranslation ? zh ?? "" : ""}</span>
-          <span className="karaoke-zh next" aria-hidden={!nextZh}>
-            {showTranslation ? nextZh ?? "" : ""}
+        <div className="karaoke-zh-row" lang="zh-CN">
+          <span
+            className={`karaoke-zh slot-a${slotAActive ? " cur" : " next"}`}
+            key={`zh-a-${slotA?.id ?? "none"}`}
+          >
+            {showTranslation ? zhA : ""}
+          </span>
+          <span
+            className={`karaoke-zh slot-b${slotBActive ? " cur" : " next"}`}
+            key={`zh-b-${slotB?.id ?? "none"}`}
+            aria-hidden={!zhB}
+          >
+            {showTranslation ? zhB : ""}
           </span>
         </div>
       </div>
 
-      {/* 2 中间画面区:当前句歌词压在画面下沿 */}
+      {/* 2 画面位(A):第 1、3、5…句 */}
       <div className="karaoke-screen">
-        <div className="karaoke-cur" key={`k-${cur.id}`}>
+        <div
+          className="karaoke-cur"
+          key={editing ? `edit-${cur.id}` : `a-${slotA?.id ?? "none"}`}
+        >
           {editing ? (
             <LineEditBox
               cur={cur}
@@ -162,41 +236,18 @@ export function KaraokeStage({
               onRealign={onRealignLine}
               canRealign={canRealign}
             />
-          ) : shownText(cur).trim() === "" ? (
-            <span className="karaoke-empty">···</span>
           ) : (
-            <KaraokeLine
-              segment={cur}
-              words={lineWords}
-              palette={palette}
-              showFurigana={showFurigana}
-              showRomaji={showRomaji}
-              settings={settings}
-              audioRef={audioRef}
-              clockRef={clockRef}
-              offset={offset}
-              syncState={syncState}
-              onPick={pickWord}
-              pickTimerRef={pickTimerRef}
-            />
+            slotView(slotA, slotAActive)
           )}
         </div>
       </div>
 
-      {/* 3 底部黑边:下一句白字预告 */}
+      {/* 3 底栏位(B):第 2、4、6…句 */}
       <div className="karaoke-bottom">
-        {next && !editing ? (
-          <KaraokeLine
-            segment={next}
-            words={effectiveWords(next)}
-            palette={palette}
-            showFurigana={showFurigana}
-            showRomaji={showRomaji}
-            settings={settings}
-            muted
-          />
-        ) : (
+        {editing ? (
           <span className="karaoke-bottom-blank" aria-hidden />
+        ) : (
+          slotView(slotB, slotBActive)
         )}
       </div>
     </div>

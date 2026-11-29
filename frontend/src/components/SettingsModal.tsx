@@ -184,6 +184,64 @@ function ZoomField({
   );
 }
 
+/** 数字设置:输入过程中不写盘,失焦或回车时夹取并提交一次,
+    避免每敲一个字符就发一次 PATCH 造成旧响应覆盖新值。 */
+function NumberField({
+  value,
+  min,
+  max,
+  step,
+  label,
+  onChange,
+}: {
+  value: number;
+  min: number;
+  max: number;
+  step: number;
+  label: string;
+  onChange: (v: number) => void;
+}) {
+  const [draft, setDraft] = useState(String(value));
+  const [seen, setSeen] = useState(value);
+  if (value !== seen) {
+    setSeen(value);
+    setDraft(String(value));
+  }
+
+  const commit = () => {
+    const n = Number(draft);
+    if (!Number.isFinite(n)) {
+      setDraft(String(value));
+      return;
+    }
+    const snapped = Math.round(n / step) * step;
+    const clamped = Math.min(max, Math.max(min, Number(snapped.toFixed(2))));
+    setDraft(String(clamped));
+    if (clamped !== value) onChange(clamped);
+  };
+
+  return (
+    <input
+      className="setinput karaoke-number"
+      type="number"
+      min={min}
+      max={max}
+      step={step}
+      aria-label={label}
+      value={draft}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={commit}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          commit();
+          e.currentTarget.blur();
+        }
+      }}
+    />
+  );
+}
+
 /** 颜色设置:浏览器取色器 + 十六进制文本,两边保持同步。 */
 function ColorRow({
   label,
@@ -652,18 +710,21 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                           以 1080p 为基准,导出 4K 会自动放大
                         </span>
                       </span>
-                      <input
-                        className="setinput karaoke-number"
-                        type="number"
+                      <NumberField
+                        value={settings.karaoke_stroke_width}
                         min={0}
                         max={8}
                         step={0.5}
-                        value={settings.karaoke_stroke_width}
-                        onChange={(e) =>
-                          update({ karaoke_stroke_width: Number(e.target.value) })
-                        }
+                        label="描边宽度"
+                        onChange={(v) => update({ karaoke_stroke_width: v })}
                       />
                     </div>
+                    <Toggle
+                      label="字幕阴影"
+                      hint="字与描边下方的投影;关掉后字幕更像同一平面上的硬描边"
+                      on={settings.karaoke_shadow}
+                      onChange={(v) => update({ karaoke_shadow: v })}
+                    />
                     <Toggle
                       label="扫字高光带"
                       hint="锋面处的一条提亮带;关掉后只剩连续的颜色扫过"
@@ -679,17 +740,14 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                         />
                         <div className="setrow">
                           <span className="setlabel">高光带宽度</span>
-                          <input
-                            className="setinput karaoke-number"
-                            type="number"
+                          <NumberField
+                            value={settings.karaoke_scanline_width}
                             min={4}
                             max={48}
                             step={2}
-                            value={settings.karaoke_scanline_width}
-                            onChange={(e) =>
-                              update({
-                                karaoke_scanline_width: Number(e.target.value),
-                              })
+                            label="高光带宽度"
+                            onChange={(v) =>
+                              update({ karaoke_scanline_width: v })
                             }
                           />
                         </div>
@@ -702,8 +760,9 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                       onChange={(v) => update({ karaoke_glow: v })}
                     />
                     <p className="sethint karaoke-note">
-                      卡拉OK样式是点歌机画面:顶部左为当前句翻译、右为下一句翻译,
-                      中间画面叠当前句歌词,底部黑边预告下一句;不显示词条卡片。
+                      卡拉OK样式是点歌机画面:画面位与底栏位按句交替,
+                      下一句会留在自己原来的位置接唱,空出的位置显示再下一句;
+                      顶部翻译也按左右两个位置同步。不显示词条卡片。
                       右键字幕可切换注音、罗马音与翻译;导出时不会出现控制栏、
                       进度条和右侧歌词列表。
                     </p>

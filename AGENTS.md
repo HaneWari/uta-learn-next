@@ -84,6 +84,13 @@ cd frontend && npx eslint src && npx tsc --noEmit && npm test && npm run build
   bar across the row reads as a bug, not as karaoke. Colours and sizes come from
   `lib/karaokeStyle.ts` (`KaraokeColorState`-style before/after text + stroke),
   scaled off a 1080p baseline so 4K exports keep the same weight.
+- **Karaoke slots alternate** — the screen (A) owns segments 0, 2, 4… and the
+  bottom band (B) owns 1, 3, 5…. When a line starts singing it stays in the
+  slot where it was previewed; the other slot previews the following line.
+  Don't always render `displayIndex` in the screen slot.
+- **Karaoke font must be re-declared on `.surface`** — the global `.surface`
+  rule picks `--serif` for the default style, so `--k-font` only wins when
+  `.karaoke-text-row .surface` applies it explicitly.
 - **Romaji has two readings** — `enrich` stores `kana`/`kana_literal` and
   `romaji`/`romaji_literal`; particles differ (は → `ha` literal, `wa` sung). The
   browser picks one per setting (`lib/romaji.ts`). Never bake a single form in.

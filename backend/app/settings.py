@@ -41,6 +41,7 @@ DEFAULTS: dict[str, Any] = {
     "karaoke_before_stroke_color": "#000000",
     "karaoke_after_stroke_color": "#FFFFFF",
     "karaoke_stroke_width": 2,       # 1080p 基准的描边宽度
+    "karaoke_shadow": True,          # 字幕文字与描边的投影
     "karaoke_glow": True,            # 走字后的外发光
     "karaoke_scanline_enabled": True,
     "karaoke_scanline_color": "#FFFFFF",
