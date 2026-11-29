@@ -125,7 +125,7 @@ function NextLine({ segment, showFurigana = true }: { segment: Segment; showFuri
   // otherwise the upcoming lyric still shows the text the user just corrected
   const words = effectiveWords(segment);
   return (
-    <span className="next-line">
+    <span className="next-line" lang="ja">
       {words.map((w, i) => (
         <span className="wordbox" key={i}>
           <RubySurface word={w} showFurigana={showFurigana} renderChar={(ch, ci) => (
@@ -209,7 +209,7 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
             {next.words.length ? (
               <NextLine segment={next} showFurigana={showFurigana} />
             ) : (
-              <span className="next-line">{shownText(next)}</span>
+              <span className="next-line" lang="ja">{shownText(next)}</span>
             )}
             {showRomaji && (
               <span className="next-romaji">{shownRomaji(next, settings)}</span>
@@ -256,7 +256,7 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
                 </span>
               )
             ) : (
-              <div className="cur-line">
+              <div className="cur-line" lang="ja">
                 {lineWords.length ? (
                   // an edited line carries its re-tokenised words: furigana,
                   // romaji and a re-estimated wipe, not the stale alignment
@@ -288,11 +288,13 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
                 ) : cur.lyric_override?.text != null ? (
                   // override exists but no words were rebuilt (very short or
                   // unanalysable text) — show it verbatim, still clickable
-                  <span className="cur-line-text">{shownText(cur)}</span>
+                  <span className="cur-line-text" lang="ja">{shownText(cur)}</span>
                 ) : null}
               </div>
             )}
-            {shownZh(cur) && !transHidden && <div className="zh-line">{shownZh(cur)}</div>}
+            {shownZh(cur) && !transHidden && (
+              <div className="zh-line" lang="zh-CN">{shownZh(cur)}</div>
+            )}
           </>
         )}
       </div>

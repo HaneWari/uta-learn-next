@@ -16,9 +16,15 @@ from app.version import APP_NAME, APP_VERSION
 router = APIRouter()
 
 BG_META = UI_DIR / "background.json"
-BG_MAX = 12 * 1024 * 1024
+BG_IMAGE_MAX = 12 * 1024 * 1024
+BG_VIDEO_MAX = 200 * 1024 * 1024
 BG_MEDIA = {".jpg": "image/jpeg", ".jpeg": "image/jpeg",
-            ".png": "image/png", ".webp": "image/webp"}
+            ".png": "image/png", ".webp": "image/webp",
+            ".mp4": "video/mp4", ".webm": "video/webm"}
+BG_VIDEO = {".mp4", ".webm"}
+# 背景素材的 URL 带 st_mtime_ns,换文件就换地址,可以放心让浏览器缓存;
+# 视频动辄上百 MB,每次进播放页都重下会很慢。
+BG_CACHE = {"Cache-Control": "private, max-age=86400, immutable"}
 
 
 @router.get("/")
@@ -59,7 +65,12 @@ def _bg_state() -> dict:
     path = UI_DIR / name
     if meta.get("mode") != "custom" or not name or not path.exists():
         return {"mode": "default", "url": None}
-    return {"mode": "custom", "url": f"/api/ui/background/image?v={int(path.stat().st_mtime)}"}
+    kind = "video" if path.suffix.lower() in BG_VIDEO else "image"
+    return {
+        "mode": "custom",
+        "kind": kind,
+        "url": f"/api/ui/background/media?v={path.stat().st_mtime_ns}",
+    }
 
 
 @router.get("/api/ui/background")
@@ -71,17 +82,23 @@ def api_bg_get():
 async def api_bg_upload(file: UploadFile):
     ext = Path(file.filename or "").suffix.lower()
     if ext not in BG_MEDIA:
-        raise HTTPException(status_code=400, detail="请上传 jpg / png / webp 图片")
+        raise HTTPException(
+            status_code=400,
+            detail="请上传 jpg / png / webp 图片,或 mp4 / webm 视频",
+        )
+    video = ext in BG_VIDEO
+    limit = BG_VIDEO_MAX if video else BG_IMAGE_MAX
+    too_big = "视频超过 200MB" if video else "图片超过 12MB"
     UI_DIR.mkdir(parents=True, exist_ok=True)
     dest = UI_DIR / f"background{ext}"
     size = 0
     with dest.open("wb") as fh:
         while chunk := await file.read(1 << 20):
             size += len(chunk)
-            if size > BG_MAX:
+            if size > limit:
                 fh.close()
                 dest.unlink(missing_ok=True)
-                raise HTTPException(status_code=413, detail="图片超过 12MB")
+                raise HTTPException(status_code=413, detail=too_big)
             fh.write(chunk)
     # a stale image of another extension would otherwise linger and could be
     # served by a later metadata read
@@ -102,8 +119,8 @@ def api_bg_reset():
     return {"mode": "default", "url": None}
 
 
-@router.get("/api/ui/background/image")
-def api_bg_image():
+@router.get("/api/ui/background/media")
+def api_bg_media():
     state = _bg_state()
     if not state["url"]:
         raise HTTPException(status_code=404, detail="还没有自定义背景")
@@ -115,4 +132,10 @@ def api_bg_image():
     if not path.exists():
         raise HTTPException(status_code=404, detail="还没有自定义背景")
     media = BG_MEDIA.get(path.suffix.lower(), "application/octet-stream")
-    return FileResponse(path, media_type=media, headers=NO_CACHE)
+    return FileResponse(path, media_type=media, headers=BG_CACHE)
+
+
+@router.get("/api/ui/background/image")
+def api_bg_image():
+    """Compatibility alias for pages built before background videos existed."""
+    return api_bg_media()

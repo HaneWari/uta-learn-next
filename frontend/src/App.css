@@ -33,10 +33,14 @@
   --coral-soft: rgba(255, 138, 61, 0.14);
   --coral-glow: rgba(255, 138, 61, 0.3);
 
+  /* 一套字体走到底:拉丁优先 Inter / Segoe UI,中文 Microsoft YaHei UI /
+     PingFang SC,日文 Yu Gothic UI / Hiragino。页面 lang 是 zh-CN,日文歌词
+     另用 lang="ja" 标记,浏览器才会挑正确的字形。 */
   --serif: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Noto Serif JP",
-    "Songti SC", "SimSun", serif;
-  --sans: "Helvetica Neue", "Inter", "PingFang SC", "Microsoft YaHei",
-    system-ui, sans-serif;
+    "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC", "SimSun", serif;
+  --sans: "Inter", "Segoe UI Variable Text", "Segoe UI", "Helvetica Neue",
+    "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Hiragino Sans",
+    "Yu Gothic UI", "Yu Gothic", "Noto Sans SC", system-ui, sans-serif;
 
   --ease-out: cubic-bezier(0.22, 0.61, 0.36, 1);
 
@@ -62,6 +66,15 @@
 
 * {
   box-sizing: border-box;
+}
+
+/* 原生按钮/输入框默认使用 UA 字体,和页面其余文字对不上;统一继承,
+   需要特殊字体的控件(歌词编辑、代码)在各自规则里覆盖。 */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
 }
 
 html,
@@ -398,8 +411,7 @@ body {
 
 .karaoke-zh {
   min-width: 0;
-  font-family: "Hiragino Sans", "Yu Gothic", "Meiryo", "Noto Sans SC",
-    "Microsoft YaHei", sans-serif;
+  font-family: var(--sans);
   font-size: clamp(17px, 1.9vw, 34px);
   font-weight: 800;
   line-height: 1.2;
@@ -665,7 +677,7 @@ body {
   left: 50%;
   transform: translateX(-50%);
   white-space: nowrap;
-  font-family: "Helvetica Neue", "Inter", system-ui, sans-serif;
+  font-family: var(--sans);
   font-size: 0.20em;
   font-weight: 600;
   line-height: 1.2;
@@ -725,7 +737,7 @@ body {
 }
 
 .karaoke-empty {
-  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+  font-family: var(--sans);
   font-size: clamp(30px, 3vw, 52px);
   color: rgba(255, 255, 255, 0.35);
 }
@@ -1104,7 +1116,7 @@ body {
   display: grid;
   place-items: center;
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: calc(15px * var(--ui-scale, 1));
   letter-spacing: 0.22em;
   color: var(--muted);
@@ -1261,7 +1273,7 @@ body {
 
 .panel-head h2 {
   margin: 0;
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: calc(21px * var(--ui-scale, 1));
   font-weight: 600;
   letter-spacing: 0.06em;
@@ -1938,7 +1950,7 @@ body {
 .vocab-collapsed-bar {
   align-self: center;
   font: inherit;
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: calc(13px * var(--ui-scale, 1));
   letter-spacing: 0.08em;
   color: #b39a7a;
@@ -3199,7 +3211,7 @@ html[data-theme="dark"] .btn.danger {
 }
 
 .drop.big strong {
-  font-family: var(--serif);
+  font-family: var(--sans);
   font-size: clamp(19px, 1.5vw, 25px);
   font-weight: 600;
   color: var(--ink);
@@ -3308,6 +3320,29 @@ html[data-theme="dark"] .btn.danger {
   background-position: center;
   filter: blur(18px) brightness(0.44) saturate(0.92);
   transform: scale(1.04);
+}
+
+/* 视频背景与图片同一套比例适配(object-fit: cover)和默认样式的模糊压暗 */
+video.bg-photo {
+  width: 112%;
+  height: 112%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* 卡拉OK样式:原样显示用户素材,不模糊、不压暗,也不做裁边放大 */
+.app.karaoke-style[data-bg="custom"] .bg-photo {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  filter: none;
+}
+
+/* 中间画面区原本自带暗场渐变,会盖住视频;自定义背景时让出来 */
+.app.karaoke-style[data-bg="custom"] .karaoke-stage,
+.app.karaoke-style[data-bg="custom"] .karaoke-screen {
+  background: transparent;
 }
 
 .app[data-bg="custom"] {
@@ -5139,6 +5174,11 @@ html[data-theme="dark"] .bgmask {
   border: 1px solid rgba(178, 146, 116, 0.22);
 }
 
+video.bgopt-thumb {
+  width: 100%;
+  object-fit: cover;
+}
+
 .bgopt-thumb.paper {
   background:
     radial-gradient(120% 90% at 30% 10%, #fdf8ee, transparent 60%),
@@ -5174,11 +5214,22 @@ html[data-theme="dark"] .bgmask {
 
 .bgpreview-img {
   height: 150px;
+  width: 100%;
   border-radius: 12px;
   background-size: cover;
   background-position: center;
   /* the same treatment the stage applies, so the preview does not lie */
   filter: blur(9px) brightness(0.5) saturate(0.92);
+}
+
+video.bgpreview-img {
+  object-fit: cover;
+}
+
+/* 卡拉OK样式在舞台上原样显示素材,预览也必须一致 */
+.bgpreview-img.karaoke,
+video.bgpreview-img.karaoke {
+  filter: none;
 }
 
 .bgpreview-note {

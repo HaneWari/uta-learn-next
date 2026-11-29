@@ -121,6 +121,7 @@ export function LyricsRail({
                 className={`rail-line${seg.id === activeId ? " on" : ""}`}
                 onClick={() => onSeek(seg)}
                 title={text}
+                lang="ja"
               >
                 {text || "（空行）"}
               </button>

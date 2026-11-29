@@ -1,4 +1,4 @@
-import { useRef, useEffect, useMemo, useState } from "react";
+import { useCallback, useRef, useEffect, useMemo, useState } from "react";
 import type { Segment, SongData, StageBackground } from "../types";
 import { useSyncEngine } from "../hooks/useSyncEngine";
 import { usePlayback } from "../hooks/usePlayback";
@@ -56,6 +56,7 @@ interface Props {
 
 export function Stage({ songData, song, render = false, hasAudio, background, onPatchSegment, onPatchTrans, onPatchView, onUndo, onNudgeLine, onRealignLine, canRealign }: Props) {
   const audioRef = useRef<HTMLAudioElement>(null);
+  const bgVideoRef = useRef<HTMLVideoElement | null>(null);
   /* Song-wide view state. It lives in `meta.view` on the server rather than in
      localStorage: a second browser, the pywebview window, or a copied dataset
      would otherwise disagree, and the export would silently use another
@@ -121,15 +122,98 @@ const toggleTrans = () => {
     () => ({ ...songData, segments: visibleSegments }),
     [songData, visibleSegments],
   );
+  /* 逐帧导出时把虚拟时钟同时交给背景视频:seek 返回 Promise,导出器会等
+     seeked 后再截图,否则每一帧都可能截到上一帧的画面。 */
+  const seekBgVideo = useCallback(async (t: number) => {
+    const v = bgVideoRef.current;
+    if (!v) return;
+    if (v.readyState < 1) {
+      await new Promise<void>((resolve) => {
+        let done = false;
+        const finish = () => {
+          if (done) return;
+          done = true;
+          v.removeEventListener("loadedmetadata", finish);
+          resolve();
+        };
+        v.addEventListener("loadedmetadata", finish, { once: true });
+        window.setTimeout(finish, 1200);
+      });
+    }
+    if (!Number.isFinite(v.duration) || v.duration <= 0) return;
+    const target = Math.max(0, t % v.duration);
+    if (Math.abs(v.currentTime - target) < 0.02) return;
+    v.pause();
+    await new Promise<void>((resolve) => {
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        v.removeEventListener("seeked", finish);
+        resolve();
+      };
+      v.addEventListener("seeked", finish, { once: true });
+      try {
+        v.currentTime = target;
+      } catch {
+        finish();
+      }
+      window.setTimeout(finish, 150);
+    });
+  }, []);
   // the export page hands time over to the renderer frame by frame
-  const { syncState, clockRef } = useSyncEngine(visibleData, audioRef, render);
+  const { syncState, clockRef } = useSyncEngine(
+    visibleData,
+    audioRef,
+    render,
+    seekBgVideo,
+  );
   const audioSrc = `/api/audio/${encodeURIComponent(song)}`;
   const custom = background?.mode === "custom" && !!background.url;
+  const customVideo = custom && background?.kind === "video";
   // The dataset's own flag wins; otherwise use the list endpoint's answer, and
   // only fall back to the timeline length for datasets built before the flag
   // existed. duration_seconds alone proves nothing about an audio file.
   const withAudio =
     hasAudio ?? songData.meta.has_audio ?? songData.meta.duration_seconds > 0;
+
+  /* 播放时让背景视频跟着歌曲走:播放/暂停/跳转都对齐到同一时刻。
+     导出模式交给上面的 seek,不使用墙钟。 */
+  useEffect(() => {
+    if (!customVideo || render) return;
+    const audio = audioRef.current;
+    const video = bgVideoRef.current;
+    if (!video) return;
+    if (!audio) {
+      void video.play().catch(() => undefined);
+      return;
+    }
+    const align = () => {
+      if (!Number.isFinite(video.duration) || video.duration <= 0) return;
+      video.currentTime = Math.max(0, audio.currentTime % video.duration);
+    };
+    const rate = () => {
+      video.playbackRate = audio.playbackRate;
+    };
+    const onPlay = () => {
+      align();
+      rate();
+      void video.play().catch(() => undefined);
+    };
+    const onPause = () => video.pause();
+    audio.addEventListener("play", onPlay);
+    audio.addEventListener("pause", onPause);
+    audio.addEventListener("seeked", align);
+    audio.addEventListener("ratechange", rate);
+    if (!audio.paused) onPlay();
+    return () => {
+      audio.removeEventListener("play", onPlay);
+      audio.removeEventListener("pause", onPause);
+      audio.removeEventListener("seeked", align);
+      audio.removeEventListener("ratechange", rate);
+      video.pause();
+    };
+  }, [customVideo, render, background?.url]);
 
   const playback = usePlayback(audioRef, visibleSegments);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -254,13 +338,25 @@ const toggleTrans = () => {
       className={`app${render ? " render-mode" : ""}${karaoke ? " karaoke-style" : ""}${syncState.outro ? " outro" : ""}`}
       data-bg={custom ? "custom" : "default"}
     >
-      {custom && (
-        <div
-          className="bg-photo"
-          style={{ backgroundImage: `url("${background.url}")` }}
-          aria-hidden
-        />
-      )}
+      {custom &&
+        (customVideo ? (
+          <video
+            ref={bgVideoRef}
+            className="bg-photo bg-video"
+            src={background.url ?? undefined}
+            muted
+            loop
+            playsInline
+            preload="auto"
+            aria-hidden
+          />
+        ) : (
+          <div
+            className="bg-photo"
+            style={{ backgroundImage: `url("${background.url}")` }}
+            aria-hidden
+          />
+        ))}
       <div className="grain" />
 
       <div className="stage-title">

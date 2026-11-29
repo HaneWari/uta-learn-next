@@ -29,11 +29,11 @@ import { useLineEditor } from "./LineEditor";
 
 const FONT_STACKS: Record<KaraokePalette["font"], string> = {
   gothic:
-    '"Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP", "Microsoft YaHei", sans-serif',
+    '"Inter", "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif',
   mincho:
-    '"Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", "SimSun", serif',
+    '"Georgia", "Times New Roman", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", "Source Han Serif SC", "Songti SC", serif',
   rounded:
-    '"Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", "Yu Gothic", "Microsoft YaHei", sans-serif',
+    '"Inter", "Segoe UI", "Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", "Yu Gothic", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif',
 };
 
 export function KaraokeStage({
@@ -142,7 +142,7 @@ export function KaraokeStage({
     >
       {/* 1 顶部黑边:翻译字幕带 */}
       <div className="karaoke-top">
-        <div className="karaoke-zh-row" key={`zh-${cur.id}`}>
+        <div className="karaoke-zh-row" key={`zh-${cur.id}`} lang="zh-CN">
           <span className="karaoke-zh cur">{showTranslation ? zh ?? "" : ""}</span>
           <span className="karaoke-zh next" aria-hidden={!nextZh}>
             {showTranslation ? nextZh ?? "" : ""}
@@ -371,7 +371,7 @@ function KaraokeLine({
 
   if (muted) {
     return (
-      <div className="karaoke-line muted">
+      <div className="karaoke-line muted" lang="ja">
         <SweepLayer
           words={sweepWords}
           glyphs={glyphs}
@@ -386,7 +386,7 @@ function KaraokeLine({
   }
 
   return (
-    <div className="karaoke-line">
+    <div className="karaoke-line" lang="ja">
       <div className="karaoke-sweep">
         <div className="karaoke-layer before" ref={beforeRef}>
           <SweepLayer

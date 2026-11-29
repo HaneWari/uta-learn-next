@@ -78,7 +78,8 @@ def render_segment(base_url: str, song: str, preset_name: str,
         )
         page = ctx.new_page()
         page.goto(url, wait_until="domcontentloaded", timeout=60_000)
-        page.wait_for_selector(".stage", timeout=30_000)
+        # 默认样式的根是 .stage,卡拉OK样式是 .karaoke-stage
+        page.wait_for_selector(".stage, .karaoke-stage", timeout=30_000)
         # the stage publishes `__utaReady` once the virtual clock is installed
         page.wait_for_function(
             "() => window.__utaReady === true", timeout=30_000)

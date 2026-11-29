@@ -123,8 +123,8 @@ export function VocabBook({
               key={`${item.song}-${item.segment_id}-${item.text}`}
             >
               <header className="book-head">
-                <span className="book-word">{item.text}</span>
-                {item.kana && <span className="book-kana">{item.kana}</span>}
+                <span className="book-word" lang="ja">{item.text}</span>
+                {item.kana && <span className="book-kana" lang="ja">{item.kana}</span>}
                 {item.jlpt && <span className="wordpop-tag">{item.jlpt}</span>}
                 <span className="book-song">{item.song_title || item.song}</span>
               </header>
@@ -133,7 +133,7 @@ export function VocabBook({
                 {item.pos && <span className="wordpop-pos">{item.pos}</span>}
                 {item.zh}
               </p>
-              {item.line && <p className="book-line">{item.line}</p>}
+              {item.line && <p className="book-line" lang="ja">{item.line}</p>}
               <div className="book-actions">
                 {onPlaySong && (
                   <button

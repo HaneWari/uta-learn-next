@@ -87,9 +87,9 @@ export function WordPopover({
       aria-label={`${word.text} 的词条`}
     >
       <header className="wordpop-head">
-        <span className="wordpop-word">{word.lemma ?? word.text}</span>
+        <span className="wordpop-word" lang="ja">{word.lemma ?? word.text}</span>
         {word.kana && word.kana !== (word.lemma ?? word.text) && (
-          <span className="wordpop-kana">{word.kana}</span>
+          <span className="wordpop-kana" lang="ja">{word.kana}</span>
         )}
         {word.jlpt && <span className="wordpop-tag">{word.jlpt}</span>}
       </header>
@@ -99,7 +99,7 @@ export function WordPopover({
         <span className="wordpop-zh">{word.zh || "（这个词没有释义）"}</span>
       </div>
       {word.lemma && word.lemma !== word.text && (
-        <p className="wordpop-used">歌中形：{word.text}</p>
+        <p className="wordpop-used">歌中形：<span lang="ja">{word.text}</span></p>
       )}
       {err && <p className="wordpop-err">{err}</p>}
       <footer className="wordpop-foot">

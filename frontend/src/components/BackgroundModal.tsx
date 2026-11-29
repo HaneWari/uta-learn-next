@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import type { StageBackground } from "../types";
+import { useSettings } from "../lib/settings";
 
 interface Props {
   current: StageBackground;
@@ -11,13 +12,19 @@ interface Props {
 /**
  * Stage background picker.
  *
- * The chosen image lives on the server (see /api/ui/background) rather than in
+ * The chosen media lives on the server (see /api/ui/background) rather than in
  * the browser, because the video export runs in a fresh headless profile and
- * would otherwise render the default paper theme no matter what the user picked.
+ * would otherwise render the default paper theme no matter what the user
+ * picked. 图片与视频共用一套状态,`kind` 决定用 <span> 还是 <video> 预览。
  */
 export function BackgroundModal({ current, onClose, onApplied }: Props) {
+  const [settings] = useSettings();
+  const karaoke = settings.play_style === "karaoke";
   const [mode, setMode] = useState<StageBackground["mode"]>(current.mode);
   const [preview, setPreview] = useState<string | null>(current.url);
+  const [kind, setKind] = useState<StageBackground["kind"]>(
+    current.kind ?? "image",
+  );
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -38,6 +45,7 @@ export function BackgroundModal({ current, onClose, onApplied }: Props) {
       const bg = await api.setBackground(file);
       setMode("custom");
       setPreview(bg.url);
+      setKind(bg.kind ?? "image");
       onApplied(bg);
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
@@ -53,6 +61,7 @@ export function BackgroundModal({ current, onClose, onApplied }: Props) {
       const bg = await api.resetBackground();
       setMode("default");
       setPreview(null);
+      setKind("image");
       onApplied(bg);
     } catch (e) {
       setErr(e instanceof Error ? e.message : String(e));
@@ -60,6 +69,8 @@ export function BackgroundModal({ current, onClose, onApplied }: Props) {
       setBusy(false);
     }
   };
+
+  const previewClass = `bgpreview-img${karaoke ? " karaoke" : ""}`;
 
   return (
     <div className="bgmask" role="dialog" aria-modal="true" aria-label="设置背景">
@@ -72,8 +83,8 @@ export function BackgroundModal({ current, onClose, onApplied }: Props) {
         </header>
 
         <p className="bghint">
-          只改播放页的背景，配置页和导航栏不变。自定义图片会自动模糊并压暗，
-          页内文字和卡片会变成半透明，浮在背景上面。
+          只改播放页的背景,配置页和导航栏不变。可以上传图片或视频,视频会静音循环。
+          默认样式会把素材模糊并压暗;卡拉OK样式按原样铺满画面,不模糊、不压暗。
         </p>
 
         <div className="bgoptions">
@@ -93,16 +104,31 @@ export function BackgroundModal({ current, onClose, onApplied }: Props) {
             disabled={busy}
           >
             {preview ? (
-              <span
-                className="bgopt-thumb"
-                style={{ backgroundImage: `url("${preview}")` }}
-              />
+              kind === "video" ? (
+                <video
+                  className="bgopt-thumb"
+                  src={preview}
+                  muted
+                  loop
+                  autoPlay
+                  playsInline
+                />
+              ) : (
+                <span
+                  className="bgopt-thumb"
+                  style={{ backgroundImage: `url("${preview}")` }}
+                />
+              )
             ) : (
-              <span className="bgopt-thumb empty">＋</span>
+              <span className="bgopt-thumb empty">+</span>
             )}
             <span className="bgopt-name">自定义背景</span>
             <span className="bgopt-note">
-              {preview ? "点击换一张" : "上传图片"}
+              {preview
+                ? kind === "video"
+                  ? "点击换一个视频"
+                  : "点击换一张图"
+                : "上传图片或视频"}
             </span>
           </button>
         </div>
@@ -111,7 +137,7 @@ export function BackgroundModal({ current, onClose, onApplied }: Props) {
           ref={fileRef}
           className="bgfile"
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/jpeg,image/png,image/webp,video/mp4,video/webm"
           onChange={(e) => {
             const f = e.target.files?.[0];
             if (f) void chooseFile(f);
@@ -121,12 +147,25 @@ export function BackgroundModal({ current, onClose, onApplied }: Props) {
 
         {preview && (
           <div className="bgpreview">
-            <span
-              className="bgpreview-img"
-              style={{ backgroundImage: `url("${preview}")` }}
-            />
+            {kind === "video" ? (
+              <video
+                className={previewClass}
+                src={preview}
+                muted
+                loop
+                autoPlay
+                playsInline
+              />
+            ) : (
+              <span
+                className={previewClass}
+                style={{ backgroundImage: `url("${preview}")` }}
+              />
+            )}
             <span className="bgpreview-note">
-              模糊与压暗在这里实时预览，实际效果与导出视频一致
+              {karaoke
+                ? "卡拉OK样式:原样铺满画面,实际效果与导出视频一致"
+                : "默认样式:模糊与压暗在这里实时预览,实际效果与导出视频一致"}
             </span>
           </div>
         )}
@@ -135,7 +174,9 @@ export function BackgroundModal({ current, onClose, onApplied }: Props) {
 
         <footer className="bgfoot">
           <span className="bgfoot-note">
-            {busy ? "正在处理…" : "jpg / png / webp，最大 12MB"}
+            {busy
+              ? "正在处理..."
+              : "jpg / png / webp 最大 12MB;mp4 / webm 最大 200MB"}
           </span>
           <button className="btn primary" onClick={onClose} disabled={busy}>
             完成

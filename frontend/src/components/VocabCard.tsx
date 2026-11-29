@@ -101,8 +101,8 @@ export function VocabCard({
       onDragEnd={onDragEnd}
     >
       <header className="vhead">
-        <span className="vw">{head}</span>
-        {kana && <span className="vkana">{kana}</span>}
+        <span className="vw" lang="ja">{head}</span>
+        {kana && <span className="vkana" lang="ja">{kana}</span>}
         {w.jlpt && <span className="vtag">{w.jlpt}</span>}
       </header>
       <div className="vbody">
@@ -111,7 +111,7 @@ export function VocabCard({
       </div>
       <div className="vmeta">
         {romaji && <span className="vroma">{romaji}</span>}
-        {isLemma && <span className="vused">歌中 {w.text}</span>}
+        {isLemma && <span className="vused" lang="ja">歌中 {w.text}</span>}
       </div>
     </article>
   );
@@ -195,7 +195,7 @@ export function GrammarCard({
       onDragEnd={onDragEnd}
     >
       <header className="vhead">
-        <span className="vw">{g.name}</span>
+        <span className="vw" lang="ja">{g.name}</span>
         {g.level && <span className="vtag gtag">{g.level}</span>}
       </header>
       <div className="vbody">
@@ -203,7 +203,7 @@ export function GrammarCard({
         <span className="vzh">{g.z}</span>
       </div>
       <div className="vmeta">
-        <span className="vused">{g.ex}</span>
+        <span className="vused" lang="ja">{g.ex}</span>
       </div>
     </article>
   );

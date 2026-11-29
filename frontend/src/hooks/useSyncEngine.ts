@@ -59,6 +59,11 @@ export function useSyncEngine(
   audioRef: React.RefObject<HTMLAudioElement | null>,
   /** frame-accurate render mode: ignore the audio element, follow the clock */
   virtualClock = false,
+  /**
+   * 帧渲染时把同一时间点交给页面上的媒体(目前是背景视频)。返回 Promise
+   * 时,导出器会等它 resolve 后再截图,避免截到上一帧的画面。
+   */
+  onSeek?: (t: number) => void | Promise<void>,
 ) {
   const [syncState, setSyncState] = useState<SyncState>(INITIAL);
   const rafRef = useRef<number>(0);
@@ -131,6 +136,7 @@ export function useSyncEngine(
           clockRef.current = clamped;
           lastTimeRef.current = clamped;
           sync(clamped, totalDur);
+          return onSeek?.(clamped);
         },
         duration: () => totalDur,
       };
@@ -251,7 +257,7 @@ export function useSyncEngine(
 
     rafRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafRef.current);
-  }, [flatKana, audioRef, songData, virtualClock]);
+  }, [flatKana, audioRef, songData, virtualClock, onSeek]);
 
   return { syncState, clockRef };
 }

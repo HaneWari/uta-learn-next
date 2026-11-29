@@ -190,6 +190,8 @@ export interface StageBackground {
   mode: "default" | "custom";
   /** cache-busted URL of the stored image, null in default mode */
   url: string | null;
+  /** custom media type; old metadata without it is an image */
+  kind?: "image" | "video";
 }
 
 /* ---------- settings ---------- */
