@@ -57,7 +57,10 @@ def api_settings_patch(patch: SettingsPatch, response: Response):
         raise HTTPException(status_code=400, detail="播放样式无效")
     if data.get("karaoke_color") not in (None, "red", "coral", "blue", "green"):
         raise HTTPException(status_code=400, detail="卡拉OK主题色无效")
-    if data.get("karaoke_font") not in (None, "gothic", "mincho", "rounded"):
+    if data.get("karaoke_font") == "gothic":
+        # 旧客户端仍可能提交“黑体”;统一落到圆体,避免设置页出现空选项
+        data["karaoke_font"] = "rounded"
+    if data.get("karaoke_font") not in (None, "mincho", "rounded"):
         raise HTTPException(status_code=400, detail="卡拉OK字体无效")
     for key in (
         "karaoke_before_color",
@@ -70,8 +73,8 @@ def api_settings_patch(patch: SettingsPatch, response: Response):
         if value is not None and not re.fullmatch(r"#[0-9a-fA-F]{6}", str(value)):
             raise HTTPException(status_code=400, detail=f"{key} 需为 #RRGGBB")
     stroke = data.get("karaoke_stroke_width")
-    if stroke is not None and not 0 <= float(stroke) <= 8:
-        raise HTTPException(status_code=400, detail="描边宽度需在 0 - 8 之间")
+    if stroke is not None and not 0 <= float(stroke) <= 16:
+        raise HTTPException(status_code=400, detail="描边宽度需在 0 - 16 之间")
     scan_width = data.get("karaoke_scanline_width")
     if scan_width is not None and not 4 <= float(scan_width) <= 48:
         raise HTTPException(status_code=400, detail="高光带宽度需在 4 - 48 之间")

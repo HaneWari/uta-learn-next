@@ -697,7 +697,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                       label="字幕字体"
                       value={settings.karaoke_font}
                       options={[
-                        { value: "gothic", label: "黑体" },
                         { value: "mincho", label: "明朝" },
                         { value: "rounded", label: "圆体" },
                       ]}
@@ -707,13 +706,13 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                       <span className="setlabel">
                         描边宽度
                         <span className="sethint">
-                          以 1080p 为基准,导出 4K 会自动放大
+                          0–16,以 1080p 为基准,导出 4K 会自动放大
                         </span>
                       </span>
                       <NumberField
                         value={settings.karaoke_stroke_width}
                         min={0}
-                        max={8}
+                        max={16}
                         step={0.5}
                         label="描边宽度"
                         onChange={(v) => update({ karaoke_stroke_width: v })}

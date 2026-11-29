@@ -91,6 +91,9 @@ cd frontend && npx eslint src && npx tsc --noEmit && npm test && npm run build
 - **Karaoke font must be re-declared on `.surface`** — the global `.surface`
   rule picks `--serif` for the default style, so `--k-font` only wins when
   `.karaoke-text-row .surface` applies it explicitly.
+- **Karaoke rows align at `flex-end`** — `baseline` resolves to the ruby line on
+  words that carry furigana, which sinks the kanji one row below the kana.
+  Keep `.karaoke-text-row` at `align-items: flex-end`.
 - **Romaji has two readings** — `enrich` stores `kana`/`kana_literal` and
   `romaji`/`romaji_literal`; particles differ (は → `ha` literal, `wa` sung). The
   browser picks one per setting (`lib/romaji.ts`). Never bake a single form in.

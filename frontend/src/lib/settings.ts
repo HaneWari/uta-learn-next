@@ -34,7 +34,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   karaoke_scanline_enabled: true,
   karaoke_scanline_color: "#FFFFFF",
   karaoke_scanline_width: 16,
-  karaoke_font: "gothic",
+  karaoke_font: "rounded",
   default_layers: {
     furigana: true,
     romaji: true,

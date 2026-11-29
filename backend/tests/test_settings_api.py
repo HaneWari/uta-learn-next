@@ -69,7 +69,7 @@ def test_karaoke_style_options_are_validated(client):
     data = client.get("/api/settings").json()
     assert data["karaoke_scanline_enabled"] is True
     assert data["karaoke_scanline_width"] == 16
-    assert data["karaoke_font"] == "gothic"
+    assert data["karaoke_font"] == "rounded"
 
     assert (
         client.patch(
@@ -99,6 +99,17 @@ def test_karaoke_style_options_are_validated(client):
         == 400
     )
     assert (
-        client.patch("/api/settings", json={"karaoke_stroke_width": 12}).status_code
+        client.patch("/api/settings", json={"karaoke_stroke_width": 17}).status_code
         == 400
     )
+    assert (
+        client.patch("/api/settings", json={"karaoke_stroke_width": 12}).status_code
+        == 200
+    )
+    assert client.get("/api/settings").json()["karaoke_stroke_width"] == 12
+    # 旧版“黑体”值仍可提交,但会统一落成圆体
+    assert (
+        client.patch("/api/settings", json={"karaoke_font": "gothic"}).status_code
+        == 200
+    )
+    assert client.get("/api/settings").json()["karaoke_font"] == "rounded"

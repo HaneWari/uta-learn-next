@@ -228,7 +228,7 @@ export interface AppSettings {
   karaoke_scanline_color: string;
   karaoke_scanline_width: number;
   /** 字幕字体族 */
-  karaoke_font: "gothic" | "mincho" | "rounded";
+  karaoke_font: "mincho" | "rounded";
   default_layers: {
     furigana: boolean;
     romaji: boolean;

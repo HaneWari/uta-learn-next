@@ -28,8 +28,6 @@ import { useLineEditor } from "./LineEditor";
  */
 
 const FONT_STACKS: Record<KaraokePalette["font"], string> = {
-  gothic:
-    '"Inter", "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif',
   mincho:
     '"Georgia", "Times New Roman", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", "Source Han Serif SC", "Songti SC", serif',
   rounded:

@@ -46,7 +46,7 @@ DEFAULTS: dict[str, Any] = {
     "karaoke_scanline_enabled": True,
     "karaoke_scanline_color": "#FFFFFF",
     "karaoke_scanline_width": 16,    # 1080p 基准的高光带宽
-    "karaoke_font": "gothic",        # gothic | mincho | rounded
+    "karaoke_font": "rounded",       # mincho | rounded
     "default_layers": {
         "furigana": True,
         "romaji": True,
@@ -85,6 +85,9 @@ def load() -> dict:
             merged[key] = {**DEFAULTS["default_layers"], **value}
         else:
             merged[key] = value
+    # 旧版的“黑体”与“圆体”在多数机器上落到同一只日文字体,产品里合并成圆体
+    if merged.get("karaoke_font") == "gothic":
+        merged["karaoke_font"] = "rounded"
     return merged
 
 

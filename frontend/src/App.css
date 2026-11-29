@@ -581,8 +581,10 @@ body {
 .karaoke-text-row {
   display: flex;
   flex-wrap: nowrap;
-  /* 按字形底边对齐:带注音的词框更高,用 flex-end 会把它们整体压低 */
-  align-items: baseline;
+  /* 按整个词框底边对齐。baseline 会取注音那一行的基线,导致有注音的
+     汉字词整体下沉一行;所有词框的注音高度固定,flex-end 才能让正文
+     字形落在同一条底线上。 */
+  align-items: flex-end;
   /* 当前句左起排;下一句预告由 .muted 覆盖为右对齐 */
   justify-content: flex-start;
   max-width: 100%;
@@ -3342,6 +3344,13 @@ video.bg-photo {
 /* 中间画面区原本自带暗场渐变,会盖住视频;自定义背景时让出来 */
 .app.karaoke-style[data-bg="custom"] .karaoke-stage,
 .app.karaoke-style[data-bg="custom"] .karaoke-screen {
+  background: transparent;
+}
+
+/* 顶部翻译栏和底部下一句栏原本是黑色 letterbox;自定义背景时也要透出
+   素材,否则画面上下各留一条黑边,像是背景没有铺满。 */
+.app.karaoke-style[data-bg="custom"] .karaoke-top,
+.app.karaoke-style[data-bg="custom"] .karaoke-bottom {
   background: transparent;
 }
 
