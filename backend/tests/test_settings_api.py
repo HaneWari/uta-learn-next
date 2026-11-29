@@ -73,6 +73,10 @@ def test_karaoke_style_options_are_validated(client):
     assert data["karaoke_stroke_width"] == 12
     assert data["karaoke_shadow"] is False
     assert data["karaoke_glow"] is False
+    assert data["default_lyric_size"] == 84
+    assert data["karaoke_lyric_size"] == 84
+    assert data["karaoke_ruby_effects"] is False
+    assert data["karaoke_ruby_stroke_width"] == 1.5
 
     assert (
         client.patch(
@@ -116,3 +120,17 @@ def test_karaoke_style_options_are_validated(client):
         == 200
     )
     assert client.get("/api/settings").json()["karaoke_font"] == "rounded"
+    assert (
+        client.patch("/api/settings", json={"karaoke_lyric_size": 160}).status_code
+        == 200
+    )
+    assert (
+        client.patch("/api/settings", json={"karaoke_lyric_size": 161}).status_code
+        == 400
+    )
+    assert (
+        client.patch(
+            "/api/settings", json={"karaoke_ruby_stroke_width": 9}
+        ).status_code
+        == 400
+    )

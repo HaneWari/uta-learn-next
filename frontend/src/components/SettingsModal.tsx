@@ -242,6 +242,42 @@ function NumberField({
   );
 }
 
+/** 一行“标签 + 数字输入”,字号和描边共用同一套交互。 */
+function SizeRow({
+  label,
+  hint,
+  value,
+  min,
+  max,
+  step = 1,
+  onChange,
+}: {
+  label: string;
+  hint?: string;
+  value: number;
+  min: number;
+  max: number;
+  step?: number;
+  onChange: (v: number) => void;
+}) {
+  return (
+    <div className="setrow">
+      <span className="setlabel">
+        {label}
+        {hint && <span className="sethint">{hint}</span>}
+      </span>
+      <NumberField
+        value={value}
+        min={min}
+        max={max}
+        step={step}
+        label={label}
+        onChange={onChange}
+      />
+    </div>
+  );
+}
+
 /** 颜色设置:浏览器取色器 + 十六进制文本,两边保持同步。 */
 function ColorRow({
   label,
@@ -644,6 +680,42 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                         }
                       />
                     ))}
+                    <div className="setrow">
+                      <span className="setlabel">
+                        字号
+                        <span className="sethint">
+                          全曲固定;超过一行的长度会按词自动换行
+                        </span>
+                      </span>
+                    </div>
+                    <SizeRow
+                      label="歌词字号"
+                      value={settings.default_lyric_size}
+                      min={24}
+                      max={160}
+                      onChange={(v) => update({ default_lyric_size: v })}
+                    />
+                    <SizeRow
+                      label="注音字号"
+                      value={settings.default_furigana_size}
+                      min={8}
+                      max={64}
+                      onChange={(v) => update({ default_furigana_size: v })}
+                    />
+                    <SizeRow
+                      label="罗马音字号"
+                      value={settings.default_romaji_size}
+                      min={8}
+                      max={64}
+                      onChange={(v) => update({ default_romaji_size: v })}
+                    />
+                    <SizeRow
+                      label="翻译字号"
+                      value={settings.default_translation_size}
+                      min={12}
+                      max={80}
+                      onChange={(v) => update({ default_translation_size: v })}
+                    />
                   </>
                 ) : (
                   <>
@@ -704,6 +776,42 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                     />
                     <div className="setrow">
                       <span className="setlabel">
+                        字号
+                        <span className="sethint">
+                          全曲固定;超过一行的长度会自动拆成上下两句
+                        </span>
+                      </span>
+                    </div>
+                    <SizeRow
+                      label="歌词字号"
+                      value={settings.karaoke_lyric_size}
+                      min={24}
+                      max={160}
+                      onChange={(v) => update({ karaoke_lyric_size: v })}
+                    />
+                    <SizeRow
+                      label="注音字号"
+                      value={settings.karaoke_furigana_size}
+                      min={8}
+                      max={64}
+                      onChange={(v) => update({ karaoke_furigana_size: v })}
+                    />
+                    <SizeRow
+                      label="罗马音字号"
+                      value={settings.karaoke_romaji_size}
+                      min={8}
+                      max={64}
+                      onChange={(v) => update({ karaoke_romaji_size: v })}
+                    />
+                    <SizeRow
+                      label="翻译字号"
+                      value={settings.karaoke_translation_size}
+                      min={12}
+                      max={80}
+                      onChange={(v) => update({ karaoke_translation_size: v })}
+                    />
+                    <div className="setrow">
+                      <span className="setlabel">
                         描边宽度
                         <span className="sethint">
                           0–16,以 1080p 为基准,导出 4K 会自动放大
@@ -757,6 +865,23 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                       hint="已唱的字带一层同色外发光"
                       on={settings.karaoke_glow}
                       onChange={(v) => update({ karaoke_glow: v })}
+                    />
+                    <Toggle
+                      label="注音/罗马音跟随走字特效"
+                      hint="默认关闭,注音和罗马音保持稳定阅读;开启后会随字幕一起变色、换描边并参与高光带与发光"
+                      on={settings.karaoke_ruby_effects}
+                      onChange={(v) => update({ karaoke_ruby_effects: v })}
+                    />
+                    <SizeRow
+                      label="注音/罗马音描边"
+                      hint="0–8 px;与字幕描边分开设置"
+                      value={settings.karaoke_ruby_stroke_width}
+                      min={0}
+                      max={8}
+                      step={0.5}
+                      onChange={(v) =>
+                        update({ karaoke_ruby_stroke_width: v })
+                      }
                     />
                     <p className="sethint karaoke-note">
                       卡拉OK样式是点歌机画面:画面位与底栏位按句交替,

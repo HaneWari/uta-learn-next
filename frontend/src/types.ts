@@ -208,6 +208,15 @@ export interface AppSettings {
   page_zoom: number;
   /** 播放页样式:默认的学习版,或仿卡拉OK机的字幕版 */
   play_style: "default" | "karaoke";
+  /** 两种播放样式的字号，单位 px，全曲固定 */
+  default_lyric_size: number;
+  default_furigana_size: number;
+  default_romaji_size: number;
+  default_translation_size: number;
+  karaoke_lyric_size: number;
+  karaoke_furigana_size: number;
+  karaoke_romaji_size: number;
+  karaoke_translation_size: number;
   /** 卡拉OK样式的字幕主色;red 是点歌机的经典红 */
   karaoke_color: "red" | "coral" | "blue" | "green";
   /** 用自定义两只颜色替代主题预设 */
@@ -229,6 +238,10 @@ export interface AppSettings {
   karaoke_scanline_width: number;
   /** 字幕字体族 */
   karaoke_font: "mincho" | "rounded";
+  /** 注音 / 罗马音是否跟随走字变色、扫描线与发光 */
+  karaoke_ruby_effects: boolean;
+  /** 注音 / 罗马音的描边宽度 */
+  karaoke_ruby_stroke_width: number;
   default_layers: {
     furigana: boolean;
     romaji: boolean;

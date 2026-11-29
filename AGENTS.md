@@ -88,6 +88,13 @@ cd frontend && npx eslint src && npx tsc --noEmit && npm test && npm run build
   bottom band (B) owns 1, 3, 5…. When a line starts singing it stays in the
   slot where it was previewed; the other slot previews the following line.
   Don't always render `displayIndex` in the screen slot.
+- **Karaoke long lines split by phrase** — font sizes are fixed settings, never
+  shrunk per line. `lib/lineSplit` cuts an overlong line at word/particle
+  boundaries and the two halves occupy the A/B slots together; never stack two
+  rows in one slot or split inside a word. Translations use `Intl.Segmenter`.
+- **Ruby stays static by default** — `.karaoke-stage:not(.ruby-effects)` keeps
+  furigana/romaji in the before colours and hides their scan layer;
+  `karaoke_ruby_effects` opts them into the wipe, stroke, scanline and glow.
 - **Karaoke font must be re-declared on `.surface`** — the global `.surface`
   rule picks `--serif` for the default style, so `--k-font` only wins when
   `.karaoke-text-row .surface` applies it explicitly.

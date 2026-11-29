@@ -199,6 +199,14 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
   return (
     <div
       className="stage"
+      style={
+        {
+          "--lyric-size": `${settings.default_lyric_size}px`,
+          "--furi-size": `${settings.default_furigana_size}px`,
+          "--romaji-size": `${settings.default_romaji_size}px`,
+          "--trans-size": `${settings.default_translation_size}px`,
+        } as CSSProperties
+      }
     >
       {/* the 下一句 layer is a per-song switch; hiding it also stops the row
           from reserving vertical space, so the current line can breathe */}
@@ -223,9 +231,6 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
       <div
         className="cur-block"
         key={`c-${cur.id}`}
-        style={{
-          "--chars": shownText(cur).replace(/\s/g, "").length || 1,
-        } as CSSProperties}
         onDoubleClick={startEdit}
         onClick={(e) => {
           // a click that did not land on a word means "jump to this line";

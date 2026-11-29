@@ -78,6 +78,26 @@ def api_settings_patch(patch: SettingsPatch, response: Response):
     scan_width = data.get("karaoke_scanline_width")
     if scan_width is not None and not 4 <= float(scan_width) <= 48:
         raise HTTPException(status_code=400, detail="高光带宽度需在 4 - 48 之间")
+    ruby_stroke = data.get("karaoke_ruby_stroke_width")
+    if ruby_stroke is not None and not 0 <= float(ruby_stroke) <= 8:
+        raise HTTPException(status_code=400, detail="注音描边宽度需在 0 - 8 之间")
+    for key, low, high in (
+        ("default_lyric_size", 24, 160),
+        ("default_furigana_size", 8, 64),
+        ("default_romaji_size", 8, 64),
+        ("default_translation_size", 12, 80),
+        ("karaoke_lyric_size", 24, 160),
+        ("karaoke_furigana_size", 8, 64),
+        ("karaoke_romaji_size", 8, 64),
+        ("karaoke_translation_size", 12, 80),
+    ):
+        value = data.get(key)
+        if value is not None and not isinstance(value, (int, float)):
+            raise HTTPException(status_code=400, detail=f"{key} 需为数字")
+        if value is not None and not low <= float(value) <= high:
+            raise HTTPException(
+                status_code=400, detail=f"{key} 需在 {low} - {high} 之间"
+            )
     zoom = data.get("page_zoom")
     if zoom is not None and not isinstance(zoom, (int, float)):
         raise HTTPException(status_code=400, detail="页面缩放无效")

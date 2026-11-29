@@ -34,6 +34,15 @@ DEFAULTS: dict[str, Any] = {
     "ui_font": "m",                  # s | m | l : 界面字号
     "page_zoom": 1.0,                # 0.8 - 1.5 : 整页缩放
     "play_style": "default",         # default | karaoke : 播放页样式
+    # 字号以 px 计,全曲固定;超长句由布局折行或分句
+    "default_lyric_size": 84,
+    "default_furigana_size": 20,
+    "default_romaji_size": 18,
+    "default_translation_size": 28,
+    "karaoke_lyric_size": 84,
+    "karaoke_furigana_size": 24,
+    "karaoke_romaji_size": 22,
+    "karaoke_translation_size": 30,
     "karaoke_color": "coral",        # red | coral | blue | green : 卡拉OK字幕主色
     "karaoke_custom_colors": False,  # 用下面的两只颜色替代主题预设
     "karaoke_before_color": "#FFFFFF",
@@ -47,6 +56,8 @@ DEFAULTS: dict[str, Any] = {
     "karaoke_scanline_color": "#FFFFFF",
     "karaoke_scanline_width": 16,    # 1080p 基准的高光带宽
     "karaoke_font": "rounded",       # mincho | rounded
+    "karaoke_ruby_effects": False,   # 注音/罗马音是否跟随走字特效
+    "karaoke_ruby_stroke_width": 1.5,
     "default_layers": {
         "furigana": True,
         "romaji": True,

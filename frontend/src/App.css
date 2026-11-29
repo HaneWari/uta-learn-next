@@ -167,7 +167,7 @@ body {
 
 .next-text {
   font-family: var(--serif);
-  font-size: clamp(26px, 2.15vw, 40px);
+  font-size: calc(var(--lyric-size, 84px) * 0.46);
   letter-spacing: 0.1em;
   color: rgba(45, 36, 27, 0.9);
 }
@@ -177,7 +177,7 @@ body {
 }
 
 .next-romaji {
-  font-size: calc(16.5px * var(--ui-scale, 1));
+  font-size: calc(var(--romaji-size, 18px) * 0.95);
   letter-spacing: 0.14em;
   color: rgba(84, 66, 50, 0.98);
 }
@@ -186,6 +186,8 @@ body {
   display: flex;
   flex-direction: column;
   align-items: center;
+  width: 100%;
+  max-width: 100%;
   gap: clamp(14px, 2.2vh, 26px);
   animation: riseIn 0.44s var(--ease-out) both;
 }
@@ -202,6 +204,7 @@ body {
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: center;
+  width: 100%;
   gap: clamp(8px, 0.9vw, 18px) clamp(10px, 1.1vw, 22px);
   max-width: 100%;
 }
@@ -214,9 +217,9 @@ body {
 }
 
 .furi {
-  min-height: 28px;
+  min-height: calc(var(--furi-size, 20px) * 1.35);
   font-family: var(--serif);
-  font-size: clamp(15px, 1.25vw, 22px);
+  font-size: var(--furi-size, 20px);
   letter-spacing: 0.07em;
   color: rgba(52, 40, 29, 0.96);
 }
@@ -224,9 +227,8 @@ body {
 .surface {
   display: inline-flex;
   font-family: var(--serif);
-  /* long lines shrink instead of wrapping onto a second row */
-  font-size: clamp(30px, 5vw, 94px);
-  font-size: min(clamp(30px, 5vw, 94px), calc(94vw / var(--chars, 12)));
+  /* 字号由用户固定;超长句交给 .cur-line 按词折行,不再按字数缩小 */
+  font-size: var(--lyric-size, 84px);
   font-weight: 500;
   letter-spacing: 0.03em;
   line-height: 1.06;
@@ -262,7 +264,7 @@ body {
 
 .romaji {
   margin-top: 14px;
-  font-size: clamp(14px, 1.15vw, 20px);
+  font-size: var(--romaji-size, 18px);
   letter-spacing: 0.12em;
   color: rgba(84, 66, 50, 0.98);
   transition: color 0.35s var(--ease-out);
@@ -273,7 +275,7 @@ body {
 }
 
 .zh-line {
-  font-size: clamp(20px, 1.65vw, 30px);
+  font-size: var(--trans-size, 28px);
   letter-spacing: 0.1em;
   color: #43301f;
 }
@@ -411,7 +413,7 @@ body {
 .karaoke-zh {
   min-width: 0;
   font-family: var(--sans);
-  font-size: clamp(17px, 1.9vw, 34px);
+  font-size: var(--k-trans-size, 30px);
   font-weight: 800;
   line-height: 1.2;
   letter-spacing: 0.03em;
@@ -507,9 +509,8 @@ body {
     "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP",
     "Microsoft YaHei", sans-serif
   );
-  /* 当前句与下一句共用同一档字号:参考图里两排大小接近,只靠位置区分主次。
-     长句仍由 --chars 兜底,不会顶出画面。 */
-  font-size: min(clamp(30px, 4.8vw, 96px), calc(92vw / var(--k-chars, 12)));
+  /* 当前句与下一句共用同一档字号。超长句由组件按词边界拆成上下两行。 */
+  font-size: var(--k-lyric-size, 84px);
   font-weight: 800;
   line-height: 1.14;
   letter-spacing: 0.02em;
@@ -594,7 +595,7 @@ body {
   letter-spacing: inherit;
   /* 给绝对定位的罗马音留出垂直空间:它贴在每个词下方,但不能把行高
      撑成“日文 + 一整行罗马音字号”的空白 */
-  padding-bottom: 0.30em;
+  padding-bottom: calc(var(--k-romaji-size, 22px) * 1.3);
 }
 
 .karaoke-line.muted {
@@ -641,13 +642,13 @@ body {
   height: 1.5em;
   min-height: 1.5em;
   line-height: 1.5em;
-  font-size: 0.32em;
+  font-size: var(--k-furi-size, 24px);
   font-weight: 700;
   letter-spacing: 0.06em;
   color: var(--k-before, #fff);
   /* 注音与正文共用同一套配色和描边,否则暗色/自定义背景的通用 .furi
      规则会把注音染成灰米色,和红白歌词脱节。 */
-  -webkit-text-stroke: calc(var(--k-stroke-w, 2px) * var(--k-scale, 1) * 0.14)
+  -webkit-text-stroke: calc(var(--k-ruby-stroke, 1.5px) * var(--k-scale, 1))
     var(--k-before-stroke, #000);
   paint-order: stroke fill;
   overflow: hidden;
@@ -702,12 +703,12 @@ body {
   transform: translateX(-50%);
   white-space: nowrap;
   font-family: var(--sans);
-  font-size: 0.25em;
+  font-size: var(--k-romaji-size, 22px);
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0.04em;
   color: var(--k-before, #fff);
-  -webkit-text-stroke: calc(1.2px * var(--k-scale, 1))
+  -webkit-text-stroke: calc(var(--k-ruby-stroke, 1.5px) * var(--k-scale, 1))
     var(--k-before-stroke, #000);
   paint-order: stroke fill;
   text-shadow: var(--k-shadow-sm, 0 2px 4px rgba(0, 0, 0, 0.85));
@@ -725,6 +726,17 @@ body {
 }
 
 /* ---------- ③ 底部黑边:下一句 ---------- */
+
+.karaoke-stage:not(.ruby-effects) .karaoke-layer.after .furi,
+.karaoke-stage:not(.ruby-effects) .karaoke-layer.after .kroma {
+  color: var(--k-before, #fff);
+  -webkit-text-stroke-color: var(--k-before-stroke, #000);
+}
+
+.karaoke-stage:not(.ruby-effects) .karaoke-layer.scan .furi,
+.karaoke-stage:not(.ruby-effects) .karaoke-layer.scan .kroma {
+  visibility: hidden;
+}
 
 .karaoke-bottom {
   flex: 0 0 auto;
@@ -2346,7 +2358,7 @@ body {
   font-family: var(--serif);
   font-weight: 600;
   color: var(--ink);
-  font-size: min(clamp(26px, 3.6vw, 66px), calc(94vw / var(--chars, 12)));
+  font-size: var(--lyric-size, 84px);
   line-height: 1.1;
   letter-spacing: 0.02em;
 }
@@ -2531,25 +2543,16 @@ body {
     gap: 6px;
   }
   .next-text {
-    font-size: clamp(20px, 1.7vw, 30px);
+    font-size: calc(var(--lyric-size, 84px) * 0.4);
   }
   .next-romaji {
-    font-size: calc(14px * var(--ui-scale, 1));
+    font-size: calc(var(--romaji-size, 18px) * 0.9);
   }
   .furi {
-    min-height: 22px;
-    font-size: clamp(12px, 1vw, 17px);
-  }
-  .surface {
-    font-size: clamp(26px, 3.6vw, 66px);
-    font-size: min(clamp(26px, 3.6vw, 66px), calc(94vw / var(--chars, 12)));
+    min-height: calc(var(--furi-size, 20px) * 1.25);
   }
   .romaji {
     margin-top: 8px;
-    font-size: clamp(12px, 0.95vw, 16px);
-  }
-  .zh-line {
-    font-size: clamp(16px, 1.25vw, 23px);
   }
 }
 
@@ -2558,21 +2561,13 @@ body {
     min-height: 40px;
   }
   .next-text {
-    font-size: clamp(17px, 1.4vw, 24px);
+    font-size: calc(var(--lyric-size, 84px) * 0.34);
   }
   .next-label {
     font-size: calc(10px * var(--ui-scale, 1));
   }
-  .surface {
-    font-size: clamp(22px, 3vw, 52px);
-    font-size: min(clamp(22px, 3vw, 52px), calc(94vw / var(--chars, 12)));
-  }
   .furi {
-    min-height: 18px;
-    font-size: clamp(11px, 0.9vw, 14px);
-  }
-  .zh-line {
-    font-size: clamp(14px, 1.1vw, 19px);
+    min-height: calc(var(--furi-size, 20px) * 1.15);
   }
   .vocab {
     max-height: 38vh;
@@ -2729,7 +2724,7 @@ html[data-theme="dark"] .btn.danger {
 
 .next-line .surface {
   font-family: var(--serif);
-  font-size: clamp(30px, 2.55vw, 46px);
+  font-size: calc(var(--lyric-size, 84px) * 0.49);
   font-weight: 500;
   letter-spacing: 0.04em;
   line-height: 1.08;
@@ -2741,13 +2736,13 @@ html[data-theme="dark"] .btn.danger {
 
 .next-line .furi {
   font-family: var(--serif);
-  font-size: clamp(14px, 1.05vw, 19px);
+  font-size: calc(var(--furi-size, 20px) * 0.9);
   letter-spacing: 0.06em;
   color: rgba(52, 40, 29, 0.92);
 }
 
 .next-romaji {
-  font-size: clamp(15px, 1.15vw, 21px);
+  font-size: calc(var(--romaji-size, 18px) * 0.95);
   letter-spacing: 0.14em;
   color: rgba(84, 66, 50, 0.95);
 }
@@ -2769,10 +2764,10 @@ html[data-theme="dark"] .btn.danger {
     padding-top: clamp(24px, 4.4vh, 60px);
   }
   .next-line .surface {
-    font-size: clamp(24px, 2vw, 36px);
+    font-size: calc(var(--lyric-size, 84px) * 0.42);
   }
   .next-line .furi {
-    font-size: clamp(12px, 0.9vw, 16px);
+    font-size: calc(var(--furi-size, 20px) * 0.85);
   }
   .cur-block {
     gap: clamp(14px, 2.2vh, 26px);
@@ -2784,7 +2779,7 @@ html[data-theme="dark"] .btn.danger {
 
 @media (max-height: 800px) {
   .next-line .surface {
-    font-size: clamp(20px, 1.7vw, 30px);
+    font-size: calc(var(--lyric-size, 84px) * 0.36);
   }
   .stage {
     gap: clamp(16px, 3vh, 34px);

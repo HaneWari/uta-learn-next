@@ -1,10 +1,11 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import type { Segment, WordTiming } from "../types";
 import type { SyncState } from "../hooks/useSyncEngine";
 import { useSettings } from "../lib/settings";
 import { effectiveWords } from "../lib/words";
 import { displayRomaji } from "../lib/romaji";
+import { splitKaraokeWords, splitKaraokeZh } from "../lib/lineSplit";
 import { shownText, shownZh } from "../lib/lyricText";
 import { buildLine, sweepAt } from "../lib/karaokeSweep";
 import type { SweepGlyph, SweepWord } from "../lib/karaokeSweep";
@@ -83,10 +84,6 @@ export function KaraokeStage({
   const cur = segments[activeIndex] ?? null;
   const upcoming = segments[activeIndex + 1] ?? null;
   const activeSlot = activeIndex % 2;
-  const slotA = activeSlot === 0 ? cur : upcoming;
-  const slotB = activeSlot === 1 ? cur : upcoming;
-  const slotAActive = activeSlot === 0;
-  const slotBActive = activeSlot === 1;
   const palette = useMemo(() => karaokePalette(settings), [settings]);
   const { editing, draft, setDraft, startEdit } = useLineEditor({
     cur,
@@ -108,6 +105,14 @@ export function KaraokeStage({
     }
   }, [cur?.id]);
 
+  // 分句阈值跟字号和窗口宽度走;导出时视口就是成片尺寸。
+  const [viewportWidth, setViewportWidth] = useState(() => window.innerWidth);
+  useEffect(() => {
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+
   if (!cur) return null;
 
   const pickWordFor = (seg: Segment) =>
@@ -115,13 +120,54 @@ export function KaraokeStage({
       ? (word: WordTiming, e: React.MouseEvent) =>
           onWordClick({ word, segment: seg, x: e.clientX, y: e.clientY })
       : undefined;
-  const zhA = slotA ? shownZh(slotA) : "";
-  const zhB = slotB ? shownZh(slotB) : "";
-  // 两排必须同字号:按两排里更长的那句统一缩放,而不是各算各的字数。
-  const kChars = Math.max(
-    slotA ? shownText(slotA).replace(/\s/g, "").length || 1 : 1,
-    slotB ? shownText(slotB).replace(/\s/g, "").length || 1 : 1,
+  const maxChars = Math.max(
+    4,
+    Math.floor(
+      (viewportWidth * 0.88) / (Number(settings.karaoke_lyric_size || 84) * 1.08),
+    ),
   );
+  const curWords = effectiveWords(cur);
+  const curParts = splitKaraokeWords(curWords, maxChars);
+  const curSplit = curParts.length > 1;
+  const upcomingWords = upcoming ? effectiveWords(upcoming) : [];
+  const upcomingParts = splitKaraokeWords(upcomingWords, maxChars);
+  const zhCur = shownZh(cur) ?? "";
+  const zhCurParts = curSplit ? splitKaraokeZh(zhCur) : [];
+
+  // 常规时两个工位交替显示当前句和下一句;当前句过长时,前后两半分别
+  // 占用上、下两个工位同时演唱,而不是在同一工位里折行。
+  const slotA: Segment | null = curSplit
+    ? cur
+    : activeSlot === 0
+      ? cur
+      : upcoming;
+  const slotB: Segment | null = curSplit
+    ? cur
+    : activeSlot === 1
+      ? cur
+      : upcoming;
+  const slotAWords = curSplit
+    ? curParts[0]
+    : activeSlot === 0
+      ? curWords
+      : upcomingParts[0];
+  const slotBWords = curSplit
+    ? curParts[1]
+    : activeSlot === 1
+      ? curWords
+      : upcomingParts[0];
+  const slotAActive = curSplit || activeSlot === 0;
+  const slotBActive = curSplit || activeSlot === 1;
+  const zhA = curSplit
+    ? zhCurParts[0] ?? ""
+    : slotA
+      ? (shownZh(slotA) ?? "")
+      : "";
+  const zhB = curSplit
+    ? zhCurParts[1] ?? ""
+    : slotB
+      ? (shownZh(slotB) ?? "")
+      : "";
   // `text-shadow: <glow>, none` is invalid, so the browser drops the whole
   // declaration and the glow disappears whenever the shadow switch is off.
   // Compose one valid value instead of combining the two variables in CSS.
@@ -142,7 +188,11 @@ export function KaraokeStage({
     "--k-glow": palette.glow,
     "--k-scan": palette.scanlineColor,
     "--k-font": FONT_STACKS[palette.font],
-    "--k-chars": kChars,
+    "--k-lyric-size": `${settings.karaoke_lyric_size}px`,
+    "--k-furi-size": `${settings.karaoke_furigana_size}px`,
+    "--k-romaji-size": `${settings.karaoke_romaji_size}px`,
+    "--k-trans-size": `${settings.karaoke_translation_size}px`,
+    "--k-ruby-stroke": `${palette.rubyStrokeWidth}px`,
     "--k-shadow": palette.shadow
       ? "0 3px 6px rgba(0, 0, 0, 0.85)"
       : "none",
@@ -159,7 +209,11 @@ export function KaraokeStage({
   } as CSSProperties;
 
   /* 一个工位的内容:正在唱的那句走完整三层扫字,另一句是静态预告。 */
-  const slotView = (seg: Segment | null, isActive: boolean) => {
+  const slotView = (
+    seg: Segment | null,
+    isActive: boolean,
+    words: WordTiming[],
+  ) => {
     if (!seg) return <span className="karaoke-slot-blank" aria-hidden />;
     if (shownText(seg).trim() === "") {
       return isActive ? (
@@ -168,25 +222,10 @@ export function KaraokeStage({
         <span className="karaoke-slot-blank" aria-hidden />
       );
     }
-    if (!isActive) {
-      return (
-        <KaraokeLine
-          segment={seg}
-          words={effectiveWords(seg)}
-          palette={palette}
-          showFurigana={showFurigana}
-          showRomaji={showRomaji}
-          settings={settings}
-          onPick={pickWordFor(seg)}
-          pickTimerRef={pickTimerRef}
-          muted
-        />
-      );
-    }
-    return (
+    return isActive ? (
       <KaraokeLine
         segment={seg}
-        words={effectiveWords(seg)}
+        words={words}
         palette={palette}
         showFurigana={showFurigana}
         showRomaji={showRomaji}
@@ -198,12 +237,26 @@ export function KaraokeStage({
         onPick={pickWordFor(seg)}
         pickTimerRef={pickTimerRef}
       />
+    ) : (
+      <KaraokeLine
+        segment={seg}
+        words={words}
+        palette={palette}
+        showFurigana={showFurigana}
+        showRomaji={showRomaji}
+        settings={settings}
+        onPick={pickWordFor(seg)}
+        pickTimerRef={pickTimerRef}
+        muted
+      />
     );
   };
 
   return (
     <div
-      className={`karaoke-stage${editing ? " editing" : ""}`}
+      className={`karaoke-stage${editing ? " editing" : ""}${
+        settings.karaoke_ruby_effects ? " ruby-effects" : ""
+      }`}
       data-color={color}
       style={theme}
       onContextMenu={onContextMenu}
@@ -247,7 +300,7 @@ export function KaraokeStage({
               canRealign={canRealign}
             />
           ) : (
-            slotView(slotA, slotAActive)
+            slotView(slotA, slotAActive, slotAWords)
           )}
         </div>
       </div>
@@ -257,7 +310,7 @@ export function KaraokeStage({
         {editing ? (
           <span className="karaoke-bottom-blank" aria-hidden />
         ) : (
-          slotView(slotB, slotBActive)
+          slotView(slotB, slotBActive, slotBWords)
         )}
       </div>
     </div>
