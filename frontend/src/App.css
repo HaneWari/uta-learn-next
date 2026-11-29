@@ -391,7 +391,8 @@ body {
   justify-content: space-between;
   gap: clamp(24px, 5vw, 90px);
   width: 100%;
-  max-width: 1500px;
+  /* 参考图里两条翻译几乎顶满左右留白,而不是收在中间 1500px */
+  max-width: none;
   animation: karaokeZhIn 0.2s ease-out both;
 }
 
@@ -439,9 +440,10 @@ body {
   flex: 1 1 auto;
   min-height: 0;
   display: flex;
+  /* 参考图:当前句压在画面底部,左侧留白起排,而不是垂直居中 */
   align-items: flex-end;
-  justify-content: center;
-  padding: 0 clamp(20px, 4vw, 80px) clamp(12px, 2vh, 26px);
+  justify-content: flex-start;
+  padding: 0 clamp(28px, 6vw, 132px) clamp(10px, 1.6vh, 22px);
   /* 自定义 MV 会换成视频/图片;没有素材时是暗场渐变 */
   background:
     radial-gradient(circle at 50% 30%, #1a1f2b 0%, #0a0c11 62%, #05060a 100%);
@@ -457,7 +459,7 @@ body {
   width: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   animation: karaokeLineIn 0.22s ease-out both;
 }
 
@@ -476,7 +478,7 @@ body {
 .karaoke-line {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   width: 100%;
   max-width: 100%;
   font-family: var(
@@ -484,7 +486,9 @@ body {
     "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP",
     "Microsoft YaHei", sans-serif
   );
-  font-size: min(clamp(34px, 5.6vw, 108px), calc(94vw / var(--chars, 12)));
+  /* 当前句与下一句共用同一档字号:参考图里两排大小接近,只靠位置区分主次。
+     长句仍由 --chars 兜底,不会顶出画面。 */
+  font-size: min(clamp(30px, 4.8vw, 96px), calc(92vw / var(--k-chars, 12)));
   font-weight: 800;
   line-height: 1.14;
   letter-spacing: 0.02em;
@@ -502,7 +506,7 @@ body {
   position: absolute;
   inset: 0;
   display: flex;
-  justify-content: center;
+  justify-content: flex-start;
   pointer-events: none;
 }
 
@@ -558,18 +562,25 @@ body {
   flex-wrap: nowrap;
   /* 按字形底边对齐:带注音的词框更高,用 flex-end 会把它们整体压低 */
   align-items: baseline;
-  justify-content: center;
+  /* 当前句左起排;下一句预告由 .muted 覆盖为右对齐 */
+  justify-content: flex-start;
   max-width: 100%;
   width: 100%;
   gap: clamp(1px, 0.3vw, 8px);
   font: inherit;
   letter-spacing: inherit;
+  /* 给绝对定位的罗马音留出垂直空间:它贴在每个词下方,但不能把行高
+     撑成“日文 + 一整行罗马音字号”的空白 */
+  padding-bottom: 0.30em;
+}
+
+.karaoke-line.muted .karaoke-text-row {
+  justify-content: flex-end;
 }
 
 .karaoke-line.muted {
-  font-size: min(clamp(18px, 2.2vw, 40px), calc(94vw / var(--chars, 12)));
+  /* 与当前句同字号;只把字重降一档,形成主次而不缩字 */
   font-weight: 700;
-  line-height: 1.2;
 }
 
 .karaoke-line.muted .karaoke-text-row {
@@ -577,6 +588,7 @@ body {
 }
 
 .kword {
+  position: relative;
   display: inline-flex;
   flex-direction: column;
   align-items: center;
@@ -645,39 +657,34 @@ body {
   text-shadow: 0 3px 6px rgba(0, 0, 0, 0.85);
 }
 
-.kch.ghost {
-  visibility: hidden;
-  -webkit-text-stroke: 0;
-  text-shadow: none;
-}
-
-/* 罗马音:按词对齐在正下方,和点歌机一样是整行的辅助行 */
-.karaoke-romaji-row {
-  display: flex;
-  flex-wrap: nowrap;
-  justify-content: center;
-  gap: clamp(1px, 0.3vw, 8px);
-  margin-top: clamp(4px, 0.8vh, 10px);
-  max-width: 100%;
+/* 罗马音:贴在每个词的正下方,绝对定位不参与横向排布,所以不会把
+   日文词距撑开;与默认样式一样是“这个词读什么”的逐词标注。 */
+.kroma {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
   font-family: "Helvetica Neue", "Inter", system-ui, sans-serif;
-  font-size: min(clamp(13px, 1.5vw, 26px), calc(94vw / var(--chars, 30)));
+  font-size: 0.20em;
   font-weight: 600;
   line-height: 1.2;
   letter-spacing: 0.04em;
-}
-
-.kroma-word {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  flex: 0 0 auto;
-}
-
-.kroma {
-  color: #fff;
-  -webkit-text-stroke: 1px #000;
+  color: var(--k-before, #fff);
+  -webkit-text-stroke: 1px var(--k-before-stroke, #000);
   paint-order: stroke fill;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+}
+
+.karaoke-layer.after .kroma {
+  color: var(--k-after, #ff2020);
+  -webkit-text-stroke-color: var(--k-after-stroke, #fff);
+}
+
+.karaoke-layer.scan .kroma {
+  color: var(--k-scan, #fff);
+  -webkit-text-stroke-color: var(--k-scan, #fff);
+  text-shadow: 0 0 10px var(--k-scan, #fff);
 }
 
 /* ---------- ③ 底部黑边:下一句 ---------- */
@@ -687,8 +694,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: clamp(60px, 12vh, 122px);
-  padding: clamp(8px, 1.5vh, 16px) clamp(24px, 5vw, 96px);
+  /* 高度交给内容(与当前句同字号),黑白画幅比例更接近参考图 */
+  padding: clamp(10px, 1.8vh, 22px) clamp(24px, 5vw, 96px);
   background: #000;
 }
 
@@ -698,7 +705,7 @@ body {
 
 .karaoke-bottom .karaoke-line .kch {
   color: #fff;
-  -webkit-text-stroke: 1.5px #000;
+  -webkit-text-stroke: 2px #000;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
 }
 
@@ -707,13 +714,9 @@ body {
   display: none;
 }
 
-.karaoke-bottom .karaoke-romaji-row {
-  margin-top: 4px;
-  font-size: min(clamp(11px, 1.1vw, 18px), calc(94vw / var(--chars, 30)));
-}
-
-.karaoke-bottom .karaoke-romaji-row .kroma {
-  color: rgba(255, 255, 255, 0.8);
+.karaoke-bottom .kroma {
+  color: rgba(255, 255, 255, 0.85);
+  -webkit-text-stroke-color: #000;
 }
 
 .karaoke-bottom-blank {

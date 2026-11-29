@@ -41,6 +41,22 @@ describe("displayRomaji", () => {
     expect(displayRomaji({ romaji: "e" }, literal)).toBe("e");
   });
 
+  it("derives wa/e/o for legacy particles that only stored the literal form", () => {
+    expect(displayRomaji({ text: "は", kana: "は", romaji: "ha" }, pron)).toBe("wa");
+    expect(displayRomaji({ text: "へ", kana: "へ", romaji: "he" }, pron)).toBe("e");
+    expect(displayRomaji({ text: "を", kana: "を", romaji: "wo" }, pron)).toBe("o");
+  });
+
+  it("keeps the literal spelling for legacy particles when asked", () => {
+    expect(displayRomaji({ text: "は", kana: "は", romaji: "ha" }, literal)).toBe("ha");
+  });
+
+  it("does not rewrite a homograph that is not a particle", () => {
+    expect(
+      displayRomaji({ text: "は", kana: "は", romaji: "ha", pos1: "名詞" }, pron),
+    ).toBe("ha");
+  });
+
   it("applies the long-vowel style after choosing the reading", () => {
     expect(
       displayRomaji(

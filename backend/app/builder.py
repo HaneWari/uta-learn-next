@@ -284,6 +284,18 @@ def _word_entry(t: dict, seg_chars: list[dict],
     if t.get("kana"):
         w["kana"] = t["kana"]
     w["romaji"] = "" if all(is_punct(c) for c in surface) else t["romaji"]
+    # Keep both readings. `enrich` computed the literal spelling (は→ha) and the
+    # sung form (は→wa); dropping `romaji_literal` here made 助词读法 silently
+    # useless for every song built through this pipeline — the frontend saw
+    # only `romaji`, which is already the pronunciation and has no literal
+    # counterpart to switch to. Datasets saved before this fix still lack the
+    # field, so `lib/romaji.ts` also derives it for the は/へ/を particles.
+    if t.get("romaji_literal"):
+        w["romaji_literal"] = t["romaji_literal"]
+    if t.get("kana_literal"):
+        w["kana_literal"] = t["kana_literal"]
+    if t.get("pron"):
+        w["pron"] = t["pron"]
     if t.get("zh"):
         w["zh"] = t["zh"]
     if t.get("jlpt"):

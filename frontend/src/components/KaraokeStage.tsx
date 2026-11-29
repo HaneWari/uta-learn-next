@@ -11,7 +11,6 @@ import type { SweepGlyph, SweepWord } from "../lib/karaokeSweep";
 import { karaokePalette } from "../lib/karaokeStyle";
 import type { KaraokePalette } from "../lib/karaokeStyle";
 import type { WordHit } from "./WordPopover";
-import { RubySurface } from "./RubySurface";
 import { LineEditBox } from "./LineEditBox";
 import { useLineEditor } from "./LineEditor";
 
@@ -111,6 +110,11 @@ export function KaraokeStage({
     : undefined;
   const zh = shownZh(cur);
   const nextZh = next ? shownZh(next) : undefined;
+  // 两排必须同字号:按两排里更长的那句统一缩放,而不是各算各的字数。
+  const kChars = Math.max(
+    shownText(cur).replace(/\s/g, "").length || 1,
+    next ? shownText(next).replace(/\s/g, "").length || 1 : 1,
+  );
 
   const theme = {
     "--k-color": palette.after,
@@ -122,6 +126,7 @@ export function KaraokeStage({
     "--k-glow": palette.glow,
     "--k-scan": palette.scanlineColor,
     "--k-font": FONT_STACKS[palette.font],
+    "--k-chars": kChars,
   } as CSSProperties;
 
   return (
@@ -244,7 +249,6 @@ function KaraokeLine({
   const afterRef = useRef<HTMLDivElement | null>(null);
   const scanRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef(0);
-  const chars = shownText(segment).replace(/\s/g, "").length || 1;
   const hasClock = Boolean(syncState);
 
   useEffect(() => {
@@ -367,26 +371,22 @@ function KaraokeLine({
 
   if (muted) {
     return (
-      <div
-        className="karaoke-line muted"
-        style={{ "--chars": chars } as CSSProperties}
-      >
+      <div className="karaoke-line muted">
         <SweepLayer
           words={sweepWords}
           glyphs={glyphs}
           wordTimes={words}
           showFurigana={showFurigana}
+          showRomaji={showRomaji}
+          settings={settings}
           muted
         />
-        {showRomaji && (
-          <RomajiRow words={words} settings={settings} chars={chars} muted />
-        )}
       </div>
     );
   }
 
   return (
-    <div className="karaoke-line" style={{ "--chars": chars } as CSSProperties}>
+    <div className="karaoke-line">
       <div className="karaoke-sweep">
         <div className="karaoke-layer before" ref={beforeRef}>
           <SweepLayer
@@ -394,6 +394,8 @@ function KaraokeLine({
             glyphs={glyphs}
             wordTimes={words}
             showFurigana={showFurigana}
+            showRomaji={showRomaji}
+            settings={settings}
             onPick={pick}
           />
         </div>
@@ -403,6 +405,8 @@ function KaraokeLine({
             glyphs={glyphs}
             wordTimes={words}
             showFurigana={showFurigana}
+            showRomaji={showRomaji}
+            settings={settings}
           />
         </div>
         <div className="karaoke-layer scan" ref={scanRef} aria-hidden>
@@ -411,12 +415,11 @@ function KaraokeLine({
             glyphs={glyphs}
             wordTimes={words}
             showFurigana={showFurigana}
+            showRomaji={showRomaji}
+            settings={settings}
           />
         </div>
       </div>
-      {showRomaji && (
-        <RomajiRow words={words} settings={settings} chars={chars} />
-      )}
     </div>
   );
 }
@@ -426,6 +429,8 @@ function SweepLayer({
   glyphs,
   wordTimes,
   showFurigana,
+  showRomaji,
+  settings,
   muted = false,
   onPick,
 }: {
@@ -433,6 +438,8 @@ function SweepLayer({
   glyphs: SweepGlyph[];
   wordTimes: WordTiming[];
   showFurigana: boolean;
+  showRomaji: boolean;
+  settings: ReturnType<typeof useSettings>[0];
   muted?: boolean;
   onPick?: (word: WordTiming, e: React.MouseEvent) => void;
 }) {
@@ -471,38 +478,9 @@ function SweepLayer({
               </span>
             ))}
           </span>
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function RomajiRow({
-  words,
-  settings,
-  chars,
-  muted = false,
-}: {
-  words: WordTiming[];
-  settings: ReturnType<typeof useSettings>[0];
-  chars: number;
-  muted?: boolean;
-}) {
-  return (
-    <div
-      className="karaoke-romaji-row"
-      style={{ "--chars": chars } as CSSProperties}
-    >
-      {words.map((w, i) => (
-        <span className="kroma-word" key={`m-${i}`}>
-          <RubySurface
-            word={w}
-            showFurigana={false}
-            renderChar={(ch) => <span className="kch ghost">{ch}</span>}
-          />
-          <span className={`kroma${muted ? " muted" : ""}`}>
-            {displayRomaji(w, settings)}
-          </span>
+          {showRomaji && (
+            <span className="kroma">{displayRomaji(wordTimes[wi], settings)}</span>
+          )}
         </span>
       ))}
     </div>
