@@ -73,9 +73,18 @@ function WordView({
   pickTimerRef,
   rubyHighlight = false,
 }: WordViewProps) {
-  const wordState = charState(syncState, segmentId, wordIndex, 0);
+  // 注音/罗马音要等这个词的最后一个字唱完才切到“已唱”色。只看第 0 个字
+  // 会让整个词在首字结束时突然跳色。
+  const lastChar = Math.max(0, (word.chars?.length ?? 1) - 1);
   const rubyState =
-    rubyHighlight && wordState !== "upcoming" ? wordState : undefined;
+    rubyHighlight
+      ? syncState.activeSegmentId === segmentId &&
+        syncState.activeWordIndex === wordIndex
+        ? "active"
+        : charState(syncState, segmentId, wordIndex, lastChar) === "sung"
+          ? "sung"
+          : undefined
+      : undefined;
   const pick = onPick
     ? (e: React.MouseEvent) => {
         // a click on a glyph is a lookup; a double click is the line editor.

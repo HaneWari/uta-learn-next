@@ -224,6 +224,11 @@ body {
   color: rgba(52, 40, 29, 0.96);
 }
 
+/* 逐词高亮切换时让注音和罗马音一起柔和过渡,而不是整块跳色 */
+.cur-block .furi {
+  transition: color 0.35s var(--ease-out);
+}
+
 .surface {
   display: inline-flex;
   font-family: var(--serif);
@@ -302,6 +307,9 @@ body {
 .cue-dot {
   --cue-ink: #241c14;
   display: inline-block;
+  /* 圆形按行盒居中会比汉字墨迹中心低约 0.05em;上移后才对齐正文视觉中点 */
+  position: relative;
+  top: -0.048em;
   width: 0.4em;
   height: 0.4em;
   border-radius: 50%;
@@ -555,6 +563,17 @@ html[data-theme="dark"] .cue-dot {
   background:
     radial-gradient(circle at 50% 30%, #1a1f2b 0%, #0a0c11 62%, #05060a 100%);
   overflow: hidden;
+}
+
+/* 没设置自定义背景时,卡拉OK的画面区也回到应用的纸感底色;
+   浅色/深色主题各自读 --paper 系列变量,而不是固定一块暗色渐变。 */
+.app.karaoke-style[data-bg="default"] .karaoke-screen {
+  background: linear-gradient(
+    170deg,
+    var(--paper-2) 0%,
+    var(--paper) 52%,
+    var(--page-grad-c) 100%
+  );
 }
 
 /* 导出时没有控制栏,画面一直铺到画幅底部 */
@@ -4770,6 +4789,7 @@ html[data-theme="dark"] .modetoggle.on {
 
 .segmented {
   display: inline-flex;
+  flex: none;
   padding: 3px;
   gap: 2px;
   border-radius: 10px;
@@ -4784,6 +4804,7 @@ html[data-theme="dark"] .modetoggle.on {
   font: inherit;
   font-size: calc(12.5px * var(--ui-scale, 1));
   color: rgba(96, 76, 58, 0.9);
+  white-space: nowrap;
   cursor: pointer;
 }
 

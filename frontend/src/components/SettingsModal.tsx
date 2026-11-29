@@ -789,22 +789,30 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                       }
                     />
                     <Radio
-                      label="卡拉OK主题色"
-                      hint="字幕里已唱部分的颜色;注音与罗马音跟随走字前后的配色"
-                      value={settings.karaoke_color}
+                      label="自定义配色"
+                      hint="预设决定字幕已唱部分的颜色;选「自定义」后可分别设置走字前后的文字与描边"
+                      value={
+                        settings.karaoke_custom_colors
+                          ? "custom"
+                          : settings.karaoke_color
+                      }
                       options={[
                         { value: "red", label: "红色" },
                         { value: "coral", label: "珊瑚色" },
                         { value: "blue", label: "蓝色" },
                         { value: "green", label: "绿色" },
+                        { value: "custom", label: "自定义" },
                       ]}
-                      onChange={(v) => update({ karaoke_color: v })}
-                    />
-                    <Toggle
-                      label="自定义走字配色"
-                      hint="分别设置走字前、走字后的文字色与描边色"
-                      on={settings.karaoke_custom_colors}
-                      onChange={(v) => update({ karaoke_custom_colors: v })}
+                      onChange={(v) => {
+                        if (v === "custom") {
+                          update({ karaoke_custom_colors: true });
+                          return;
+                        }
+                        update({
+                          karaoke_color: v,
+                          karaoke_custom_colors: false,
+                        });
+                      }}
                     />
                     {settings.karaoke_custom_colors && (
                       <>

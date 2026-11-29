@@ -56,7 +56,7 @@ def api_settings_patch(patch: SettingsPatch, response: Response):
     if data.get("play_style") not in (None, "default", "karaoke"):
         raise HTTPException(status_code=400, detail="播放样式无效")
     if data.get("karaoke_color") not in (None, "red", "coral", "blue", "green"):
-        raise HTTPException(status_code=400, detail="卡拉OK主题色无效")
+        raise HTTPException(status_code=400, detail="卡拉OK配色无效")
     if data.get("karaoke_font") == "gothic":
         # 旧客户端仍可能提交“黑体”;统一落到圆体,避免设置页出现空选项
         data["karaoke_font"] = "rounded"
