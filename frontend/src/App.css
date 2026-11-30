@@ -518,6 +518,9 @@ html[data-theme="dark"] .cue-dot {
   line-height: 1.2;
   letter-spacing: 0.03em;
   white-space: nowrap;
+  /* 走字光晕和描边会画到盒子外面,overflow:hidden 会把四条边各切掉一截;
+     留出内边距后,裁切边落在留白上,文字本体不再被削边。 */
+  padding: 0.5em 0.55em;
   overflow: hidden;
   text-overflow: ellipsis;
   --trans-before: #fff;
@@ -1221,6 +1224,23 @@ html[data-theme="dark"] .cue-dot {
   box-shadow: var(--shadow-s);
 }
 
+/* 指针停在已设置的播放区间里:提示可以右键撤销。 */
+.ab-hint {
+  position: absolute;
+  bottom: 26px;
+  z-index: 3;
+  padding: 2px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 138, 61, 0.45);
+  background: var(--surface-solid);
+  color: var(--body);
+  font-size: calc(11.5px * var(--ui-scale, 1));
+  white-space: nowrap;
+  transform: translateX(-50%);
+  pointer-events: none;
+  box-shadow: var(--shadow-s);
+}
+
 /* ---------- curtain (closing card) ---------- */
 
 .curtain {
@@ -1242,15 +1262,20 @@ html[data-theme="dark"] .cue-dot {
   opacity: 1;
   /* 只做入场动画;跳回正片时移除 .outro 会立即撤销 animation,
      不会留下缓慢淡出的谢幕卡挡住画面。 */
-  animation: curtainIn 1.2s var(--ease-out) 1.2s both;
+  animation: curtainIn 0.3s var(--ease-out) both;
 }
 
-/* 最后一句结束后先留 3 秒,再 0.3 秒淡出;谢幕卡等到 3.7 秒
-   (outro 从最后一句结束前 0.4 秒开始)后再入场。 */
+/* 谢幕卡固定在离结尾 4.3 秒时开始,0.3 秒淡入(见 useSyncEngine). */
 .app.karaoke-style.outro .curtain {
-  animation-delay: 3.7s;
   /* 卡拉OK底下是视频/图片,谢幕卡需要一层压暗才读得清 */
   background: rgba(0, 0, 0, 0.5);
+}
+
+/* 字幕在自己淡出前可能还有 3 秒停留,谢幕卡起来后会和它叠在一起;
+   卡拉OK样式没有 .stage 的退场动画,这里补一条同样时长的淡出。 */
+.app.karaoke-style.outro .karaoke-stage {
+  opacity: 0;
+  animation: stageOut 0.3s var(--ease-out) both;
 }
 
 .app.outro .stage,
@@ -3696,7 +3721,8 @@ video.bg-photo {
   color: #f2e9dc;
 }
 
-.app[data-bg="custom"] .curtain {
+.app[data-bg="custom"] .curtain,
+.app.karaoke-style[data-bg="custom"].outro .curtain {
   background: #14100c;
 }
 
@@ -3859,18 +3885,6 @@ html[data-theme="dark"] .legacy-card header {
   border-radius: 3px;
   background: rgba(255, 138, 61, 0.28);
   pointer-events: none;
-}
-
-.ab-clear {
-  margin-top: 4px;
-  padding: 2px 8px;
-  border: 1px solid rgba(255, 138, 61, 0.5);
-  border-radius: 999px;
-  background: rgba(255, 138, 61, 0.1);
-  font: inherit;
-  font-size: calc(10.5px * var(--ui-scale, 1));
-  color: #b7541c;
-  cursor: pointer;
 }
 
 .lyrics-rail {

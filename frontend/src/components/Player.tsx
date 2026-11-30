@@ -61,6 +61,8 @@ export function Player({
   const previewRef = useRef<{ start: number; end: number } | null>(null);
   const [scrub, setScrub] = useState<{ pct: number; time: number } | null>(null);
   const [preview, setPreview] = useState<{ start: number; end: number } | null>(null);
+  // 指针停在已设置的播放区间里时,提示可以右键撤销
+  const [abHover, setAbHover] = useState<{ pct: number } | null>(null);
   const abRange = abLoop ?? preview;
 
   // the duration lives in state as well as the element: reading it during
@@ -93,11 +95,14 @@ export function Player({
   const beginDrag = (e: React.PointerEvent<HTMLDivElement>) => {
     const a = audioRef.current;
     if (!a || !duration) return;
+    // 右键不参与拖动:以前右键也会走 beginDrag,看起来像“右键跳转”
+    if (e.button !== 0) return;
     const el = e.currentTarget;
     // capture is what keeps pointermove/pointerup coming after the pointer
     // leaves the bar; without it the drag died at the edge
     el.setPointerCapture?.(e.pointerId);
     pointerId.current = e.pointerId;
+    setAbHover(null);
     const t = timeAt(e.clientX, el);
     if (e.shiftKey) {
       dragMode.current = "ab";
@@ -158,6 +163,36 @@ export function Player({
       setScrub(null);
     }
     dragMode.current = null;
+  };
+
+  /* 悬停在已设置的区间内时给出撤销提示;右键落在区间内直接撤销。 */
+  const hoverRange = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragMode.current) {
+      moveDrag(e);
+      return;
+    }
+    if (!abLoop) {
+      setAbHover((prev) => (prev ? null : prev));
+      return;
+    }
+    const t = timeAt(e.clientX, e.currentTarget);
+    const inside = t >= abLoop.start && t <= abLoop.end;
+    const pct = ratio(t);
+    setAbHover((prev) => {
+      if (!inside) return prev ? null : prev;
+      if (prev && Math.abs(prev.pct - pct) < 0.4) return prev;
+      return { pct };
+    });
+  };
+
+  const rangeContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
+    // 进度条上不弹系统菜单;区间内右键撤销播放区间
+    e.preventDefault();
+    if (!abLoop) return;
+    const t = timeAt(e.clientX, e.currentTarget);
+    if (t < abLoop.start || t > abLoop.end) return;
+    setAbHover(null);
+    onAbLoop?.(null);
   };
 
   // the controlled value can change from a shortcut, so mirror it onto the
@@ -272,11 +307,12 @@ export function Player({
                 still seeks, so the two gestures do not fight. */}
             <div
               className={`progress${scrub ? " scrubbing" : ""}`}
-              title="拖动定位；Shift + 拖动设置 AB 循环"
               onPointerDown={beginDrag}
-              onPointerMove={moveDrag}
+              onPointerMove={hoverRange}
               onPointerUp={endDrag}
               onPointerCancel={endDrag}
+              onPointerLeave={() => setAbHover(null)}
+              onContextMenu={rangeContextMenu}
               onLostPointerCapture={(e) => {
                 if (dragMode.current) endDrag(e);
               }}
@@ -301,17 +337,15 @@ export function Player({
                   {fmt(scrub.time)}
                 </div>
               )}
+              {abHover && !scrub && (
+                <div
+                  className="ab-hint"
+                  style={{ left: `${Math.min(92, Math.max(8, abHover.pct))}%` }}
+                >
+                  右键撤销播放区间
+                </div>
+              )}
             </div>
-            {abRange && (
-              <button
-                className="ab-clear"
-                type="button"
-                onClick={() => onAbLoop?.(null)}
-                title="取消 AB 循环"
-              >
-                AB {fmt(abRange.start)}–{fmt(abRange.end)} · 清除
-              </button>
-            )}
           </>
         ) : (
           <div className="dock-row">

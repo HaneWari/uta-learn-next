@@ -21,6 +21,21 @@ describe("karaokeFadePlan", () => {
     expect(karaokeFadePlan(segments, 13.4, noSplit).global).toBe(0);
   });
 
+  it("keeps the penultimate line on screen with the last one", () => {
+    // 4 句:最后一句唱响时,另一栏应保留第 3 句,两栏一起被片尾淡出
+    const segments = [seg(0, 2), seg(2, 4), seg(4, 6), seg(6, 8)];
+    const during = karaokeFadePlan(segments, 7, noSplit);
+    expect([during.a?.index, during.b?.index].sort()).toEqual([2, 3]);
+    expect(during.a?.opacity ?? 1).toBe(1);
+    expect(during.b?.opacity ?? 1).toBe(1);
+
+    const fading = karaokeFadePlan(segments, 10.5, noSplit);
+    expect(fading.global).toBe(1);
+    const off = karaokeFadePlan(segments, 11.15, noSplit);
+    expect(off.global).toBeCloseTo(0.5);
+    expect([off.a?.index, off.b?.index].sort()).toEqual([2, 3]);
+  });
+
   it("fades the previous line out then the next same-slot line in", () => {
     const segments = [seg(0, 2), seg(2, 4), seg(4, 6), seg(6, 8)];
     const out = karaokeFadePlan(segments, 4.15, noSplit);

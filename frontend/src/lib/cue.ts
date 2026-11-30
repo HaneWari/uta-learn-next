@@ -1,4 +1,5 @@
 import type { Segment } from "../types";
+import { INTRO_CUE_SECONDS } from "./karaokeFade";
 
 /**
  * 起唱提示:上句结束到下句起唱之间空出至少 6 秒时,在下句开头放 3 个
@@ -18,10 +19,18 @@ export const CUE_DOTS = 3;
 export function cueWindowStart(
   segments: Segment[],
   index: number,
+  /** 首句前没有上一句,前奏够长时同样给起唱提示 */
+  allowIntro = false,
 ): number | null {
   const seg = segments[index];
   const prev = segments[index - 1];
-  if (!seg || !prev) return null;
+  if (!seg) return null;
+  if (!prev) {
+    if (!allowIntro) return null;
+    const start = seg.start + (seg.line_offset ?? 0);
+    // 前奏刚好 6.3 秒时,字幕在起唱前 6.3 秒淡入,圆点从 6 秒处开始走。
+    return start >= INTRO_CUE_SECONDS ? start - CUE_SECONDS : null;
+  }
   const gap =
     seg.start +
     (seg.line_offset ?? 0) -

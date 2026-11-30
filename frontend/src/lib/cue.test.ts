@@ -20,6 +20,13 @@ describe("cueWindowStart", () => {
     expect(cueWindowStart([seg(0, 10)], 0)).toBeNull();
   });
 
+  it("opens a cue before the first line when the intro is long enough", () => {
+    expect(cueWindowStart([seg(8, 20)], 0, true)).toBe(8 - CUE_SECONDS);
+    expect(cueWindowStart([seg(8, 20)], 0, true)).toBe(2);
+    // 前奏不到 6.3 秒时,首句字幕本来就不会提前淡入,也就不需要圆点
+    expect(cueWindowStart([seg(6.2, 20)], 0, true)).toBeNull();
+  });
+
   it("measures the gap with the per-line offset applied", () => {
     // 上一句显示上延后 2 秒 => 实际只空了 4 秒
     const segments = [seg(0, 10, { line_offset: 2 }), seg(16, 20)];

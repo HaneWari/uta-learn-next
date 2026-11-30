@@ -129,7 +129,7 @@ export function KaraokeStage({
   const splits = useMemo(
     () =>
       segments.map((seg, i) => {
-        const lead = cueWindowStart(segments, i);
+        const lead = cueWindowStart(segments, i, true);
         const budget = Math.max(
           4,
           Math.floor(
@@ -271,7 +271,7 @@ export function KaraokeStage({
     if (!seg || !words.length) return null;
     const idx = segments.findIndex((s) => s.id === seg.id);
     if (idx < 0 || effectiveWords(seg)[0] !== words[0]) return null;
-    return cueWindowStart(segments, idx);
+    return cueWindowStart(segments, idx, true);
   };
   // `text-shadow: <glow>, none` is invalid, so the browser drops the whole
   // declaration and the glow disappears whenever the shadow switch is off.

@@ -221,14 +221,11 @@ export function useSyncEngine(
           }
         }
 
-        // The curtain must never cover a lyric line. Basing it on the total
-        // duration is wrong when the last line sits inside the tail: an 84s
-        // cut whose final line starts at 78s would hide that line completely.
-        // Start the bow-out only after the last line has been sung.
+        // 谢幕卡固定在离歌曲结尾 4.3 秒时淡入,不再跟着最后一句唱完就出现。
         const lastLineEnd = segments.length
           ? segments[segments.length - 1].end
           : 0;
-        const outro = total > 0 && lastLineEnd > 0 && time > lastLineEnd - 0.4;
+        const outro = total > 0 && lastLineEnd > 0 && time >= total - 4.3;
 
         const last = lastRef.current;
         if (

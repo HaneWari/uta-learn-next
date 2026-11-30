@@ -75,22 +75,27 @@ function pairAt(
   }
   const next = index + 1 < segments.length ? index + 1 : null;
   const parity = localSlot(index, origin);
-  const a = parity === 0 ? index : next;
-  const b = parity === 1 ? index : next;
+  let a: number | null = parity === 0 ? index : next;
+  let b: number | null = parity === 1 ? index : next;
+  /*
+   * 最后一句唱响时,另一栏保留倒数第二句,让上下两栏在片尾一起淡出。
+   * 否则上一句会在自己结束的那一刻直接消失,片尾只剩孤零零一句。
+   */
+  const tailPrev =
+    index === segments.length - 1 && index > 0 ? index - 1 : null;
+  if (tailPrev !== null) {
+    if (a === null) a = tailPrev;
+    else if (b === null) b = tailPrev;
+  }
   // 预告一句超长歌词时只放第一半:整句放进去会横向溢出,而下一拍
   // 它真正起唱时两半会分别占据上下栏。
-  const previewPart = (i: number | null) =>
-    i !== null && isSplit(i) ? 0 : null;
-  return {
-    a:
-      a === null
-        ? null
-        : slot(a, a === index ? null : previewPart(a), a === index),
-    b:
-      b === null
-        ? null
-        : slot(b, b === index ? null : previewPart(b), b === index),
+  const content = (i: number | null): SlotSpec | null => {
+    if (i === null) return null;
+    if (i === index) return slot(i, null, true);
+    if (i === tailPrev) return slot(i, isSplit(i) ? 1 : null, true);
+    return slot(i, isSplit(i) ? 0 : null, false);
   };
+  return { a: content(a), b: content(b) };
 }
 
 /** 间奏冻结时强制显示“上两句”,不显示间奏后的歌词。 */
