@@ -1262,10 +1262,10 @@ html[data-theme="dark"] .cue-dot {
   opacity: 1;
   /* 只做入场动画;跳回正片时移除 .outro 会立即撤销 animation,
      不会留下缓慢淡出的谢幕卡挡住画面。 */
-  animation: curtainIn 0.3s var(--ease-out) both;
+  animation: curtainIn 3s var(--ease-out) both;
 }
 
-/* 谢幕卡固定在离结尾 4.3 秒时开始,0.3 秒淡入(见 useSyncEngine). */
+/* 谢幕卡固定在离结尾 6 秒时开始,3 秒淡入后停留 3 秒(见 useSyncEngine). */
 .app.karaoke-style.outro .curtain {
   /* 卡拉OK底下是视频/图片,谢幕卡需要一层压暗才读得清 */
   background: rgba(0, 0, 0, 0.5);

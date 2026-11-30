@@ -221,11 +221,11 @@ export function useSyncEngine(
           }
         }
 
-        // 谢幕卡固定在离歌曲结尾 4.3 秒时淡入,不再跟着最后一句唱完就出现。
+        // 谢幕卡固定在离歌曲结尾 6 秒时淡入:3 秒淡入 + 3 秒停留。
         const lastLineEnd = segments.length
           ? segments[segments.length - 1].end
           : 0;
-        const outro = total > 0 && lastLineEnd > 0 && time >= total - 4.3;
+        const outro = total > 0 && lastLineEnd > 0 && time >= total - 6;
 
         const last = lastRef.current;
         if (

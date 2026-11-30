@@ -1634,7 +1634,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                 <Section title="版本更新" hint="检查 GitHub 上的最新发行版">
                 <div className="setrow">
                   <span className="setlabel">
-                    版本更新
+                    更新状态
                     <span className="sethint">
                       {upd.ready
                         ? upd.ready
