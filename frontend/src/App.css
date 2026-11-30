@@ -738,8 +738,16 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .karaoke-line.muted {
-  /* 与当前句同字号;只把字重降一档,形成主次而不缩字 */
-  font-weight: 700;
+  /* 不用改字重来区分预告句:字重变化会让整行在起唱时重新排版,
+     扫字锋面就可能在第一帧落到字中间。透明度只影响绘制,不触发重排。 */
+  opacity: 0.86;
+}
+
+/* 预告句也用同一套三层结构提前挂载,起唱时不再重建 DOM;
+   已唱层和扫光层在预告阶段只算位置,不可见。 */
+.karaoke-line.muted .karaoke-layer.after,
+.karaoke-line.muted .karaoke-layer.scan {
+  visibility: hidden;
 }
 
 /* 对齐跟工位走,不跟“当前/预告”走:画面位左起,底栏位右起。 */

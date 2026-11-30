@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, RefObject } from "react";
 import type { Segment, WordTiming } from "../types";
 import type { SyncState } from "../hooks/useSyncEngine";
@@ -356,6 +356,10 @@ export function KaraokeStage({
         showFurigana={showFurigana}
         showRomaji={showRomaji}
         settings={settings}
+        audioRef={audioRef}
+        clockRef={clockRef}
+        offset={offset}
+        syncState={syncState}
         onPick={pickWordFor(seg)}
         pickTimerRef={pickTimerRef}
         leadIn={leadIn}
@@ -542,7 +546,7 @@ function KaraokeLine({
   // 预告句没有 .karaoke-layer,如果只在当前句测量 --k-scale,它起唱时描边
   // 会从 1x 突然缩到字号比例(例如 84px 下 0.78x),看起来像描边变细。
   // 在整句根节点统一测一次,预告和起唱使用同一个缩放比例。
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = rootRef.current;
     if (!root) return;
     const measure = () => {
@@ -556,8 +560,8 @@ function KaraokeLine({
     return () => ro.disconnect();
   }, [settings.karaoke_lyric_size, segment.id]);
 
-  useEffect(() => {
-    if (muted || !audioRef || !clockRef || !hasClock) return;
+  useLayoutEffect(() => {
+    if (!audioRef || !clockRef || !hasClock) return;
     const before = beforeRef.current;
     const after = afterRef.current;
     const scan = scanRef.current;
@@ -567,14 +571,22 @@ function KaraokeLine({
     let boxes: { left: number; right: number; height: number }[] = [];
     const measure = () => {
       const root = before.getBoundingClientRect();
+      /*
+       * `getBoundingClientRect()` 返回的是页面缩放后的视觉坐标,而
+       * `clip-path: inset(...)` 和 `before.clientWidth` 用的是元素布局
+       * 坐标。页面缩放 1.1 倍时两者相差 10%,锋面会在起唱的第一帧就
+       * 落到第一个字内部。统一乘回布局比例再参与裁切。
+       */
+      const scale =
+        root.width > 0 ? before.clientWidth / root.width : 1;
       boxes = Array.from(
         before.querySelectorAll<HTMLElement>("[data-gi]"),
       ).map((el) => {
         const r = el.getBoundingClientRect();
         return {
-          left: r.left - root.left,
-          right: r.right - root.left,
-          height: r.height,
+          left: (r.left - root.left) * scale,
+          right: (r.right - root.left) * scale,
+          height: r.height * scale,
         };
       });
     };
@@ -652,7 +664,6 @@ function KaraokeLine({
     segment.id,
     segment.line_offset,
     glyphs,
-    muted,
     audioRef,
     clockRef,
     offset,
@@ -674,25 +685,12 @@ function KaraokeLine({
     if (pickTimerRef) pickTimerRef.current = timer;
   };
 
-  if (muted) {
-    return (
-      <div className="karaoke-line muted" lang="ja" ref={rootRef}>
-        <SweepLayer
-          words={sweepWords}
-          glyphs={glyphs}
-          wordTimes={words}
-          showFurigana={showFurigana}
-          showRomaji={showRomaji}
-          settings={settings}
-          onPick={onPick ? pick : undefined}
-          muted
-        />
-      </div>
-    );
-  }
-
   return (
-    <div className="karaoke-line" lang="ja" ref={rootRef}>
+    <div
+      className={`karaoke-line${muted ? " muted" : ""}`}
+      lang="ja"
+      ref={rootRef}
+    >
       <div className="karaoke-sweep">
         <div className="karaoke-layer before" ref={beforeRef}>
           <SweepLayer
@@ -702,7 +700,7 @@ function KaraokeLine({
             showFurigana={showFurigana}
             showRomaji={showRomaji}
             settings={settings}
-            onPick={pick}
+            onPick={onPick ? pick : undefined}
           />
         </div>
         <div className="karaoke-layer after" ref={afterRef} aria-hidden>
@@ -737,7 +735,6 @@ function SweepLayer({
   showFurigana,
   showRomaji,
   settings,
-  muted = false,
   onPick,
 }: {
   words: SweepWord[];
@@ -746,7 +743,6 @@ function SweepLayer({
   showFurigana: boolean;
   showRomaji: boolean;
   settings: ReturnType<typeof useSettings>[0];
-  muted?: boolean;
   onPick?: (word: WordTiming, e: React.MouseEvent) => void;
 }) {
   return (
@@ -793,7 +789,7 @@ function SweepLayer({
                   <span className="ruby-chars">
                     {glyphs.slice(group.from, group.to).map((ch, k) => (
                       <span
-                        className={`kch${muted ? " muted" : ""}`}
+                        className="kch"
                         key={k}
                         data-gi={group.from + k}
                       >
