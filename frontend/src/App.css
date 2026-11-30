@@ -3353,6 +3353,12 @@ html[data-theme="dark"] .btn.danger {
   margin-left: 0;
 }
 
+/* 设置/可更新紧贴左侧之后,原有按钮组仍要整体靠右:
+   第一个原有按钮重新吃下 auto 间距,后面的兄弟再归零。 */
+.tabbar .navaction + .bgbtn {
+  margin-left: auto;
+}
+
 .tabbar .exportbtn {
   flex: 0 0 auto;
 }
@@ -5380,7 +5386,7 @@ html[data-theme="dark"] .segmented {
 }
 
 html[data-theme="dark"] .segmented button.on {
-  background: #3a2d24;
+  background: rgba(255, 138, 61, 0.2);
   color: #ffb27a;
 }
 
@@ -5595,6 +5601,35 @@ html[data-theme="dark"] .btn.primary:hover:not(:disabled) {
   background: linear-gradient(160deg, var(--coral), var(--coral-deep));
 }
 
+/* 禁用态仍要是灰的:上面的 .btn.primary 会盖掉通用的 disabled 样式 */
+html[data-theme="dark"] .btn.primary:disabled {
+  color: #b9a894;
+  background: rgba(178, 146, 116, 0.16);
+}
+
+/* 「去点Star」是主行动按钮,深色下不能被 .btn 的灰底吞掉 */
+html[data-theme="dark"] .btn.star-btn {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(160deg, var(--coral), var(--coral-deep));
+}
+
+/* 选中态的主按钮/步骤/分段:深色下也要保留珊瑚色描边与底色 */
+html[data-theme="dark"] .mode-switch button.on {
+  border-color: var(--coral);
+  background: rgba(255, 138, 61, 0.16);
+  color: #ffb27a;
+}
+
+html[data-theme="dark"] .mode-switch button.on em {
+  color: rgba(255, 178, 122, 0.9);
+}
+
+html[data-theme="dark"] .step-item.active button {
+  border-color: var(--coral);
+  background: rgba(255, 138, 61, 0.12);
+}
+
 html[data-theme="dark"] .btn.ghost {
   background: transparent;
 }
@@ -5747,7 +5782,7 @@ html[data-theme="dark"] .tabbar-brand .brand-mark {
 }
 
 html[data-theme="dark"] .segmented button.on {
-  background: #3a2d24;
+  background: rgba(255, 138, 61, 0.2);
   color: #ffb27a;
 }
 
