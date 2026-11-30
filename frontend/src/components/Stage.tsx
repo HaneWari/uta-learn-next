@@ -234,7 +234,8 @@ const toggleTrans = () => {
   const bgVars = {
     "--bg-dim": String(bgDim / 100),
     "--bg-blur": `${bgBlurPx.toFixed(1)}px`,
-    "--bg-over": `${(bgBlurPx * 1.25 + 2).toFixed(1)}px`,
+    // 3 倍模糊半径刚好遮住高斯模糊的采样边,50% 时约等于旧版的 6% 外扩。
+    "--bg-over": `${(bgBlurPx * 3 + 2).toFixed(1)}px`,
   } as CSSProperties;
   const [karaokeMenu, setKaraokeMenu] = useState<
     { x: number; y: number } | null

@@ -84,7 +84,9 @@ export function BackgroundModal({ current, onClose, onApplied }: Props) {
   const effectStyle = {
     "--bg-dim": String(dim / 100),
     "--bg-blur": `${(blur * 0.36).toFixed(1)}px`,
-    "--bg-over": `${(blur * 0.36 * 1.25 + 2).toFixed(1)}px`,
+    "--bg-over": `${(blur * 0.36 * 3 + 2).toFixed(1)}px`,
+    // 预览只有 150px 高,按一半半径模拟全尺寸画面里的观感。
+    "--bg-preview-blur": `${(blur * 0.18).toFixed(1)}px`,
   } as CSSProperties;
 
   // Esc closes; the modal is a hard overlay so nothing behind it is reachable
@@ -141,7 +143,7 @@ export function BackgroundModal({ current, onClose, onApplied }: Props) {
         </header>
 
         <p className="bghint">
-          只改播放页的背景。图片或视频会铺在毛玻璃界面后面,压暗和模糊按当前播放样式分别保存。
+          只改播放页的背景。图片或视频铺满播放页,压暗和模糊按当前播放样式分别保存。
           视频会静音循环。
         </p>
 
