@@ -20,7 +20,8 @@ export const KARAOKE_PRESETS: Record<
   KaraokePreset
 > = {
   red: { after: "#FF2020", glow: "rgba(255, 32, 32, 0.55)" },
-  coral: { after: "#FF8A3D", glow: "rgba(255, 138, 61, 0.55)" },
+  // 与默认样式的已唱主色(--coral-deep)保持一致
+  coral: { after: "#F2621F", glow: "rgba(242, 98, 31, 0.55)" },
   blue: { after: "#3FA9FF", glow: "rgba(63, 169, 255, 0.55)" },
   green: { after: "#45D98A", glow: "rgba(69, 217, 138, 0.5)" },
 };

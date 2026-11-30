@@ -404,40 +404,41 @@ html[data-theme="dark"] .cue-dot {
   display: none;
 }
 
-/* 卡拉OK播放页是暗场,导航栏也要跟着压暗,否则顶部一条白带把画面切断 */
-.shell:has(.app.karaoke-style[data-bg="custom"]) {
+/* 卡拉OK播放页是暗场,深色主题下导航栏也跟着压暗,否则顶部一条白带把画面
+   切断;浅色主题仍然保留纸感导航,让主题切换看得见。 */
+html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) {
   background: #000;
 }
 
-.shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar {
+html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar {
   border-bottom-color: rgba(255, 246, 234, 0.12);
   background: #000;
 }
 
-.shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .tab,
-.shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar-brand .brand-word {
+html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .tab,
+html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar-brand .brand-word {
   color: rgba(240, 232, 220, 0.72);
 }
 
-.shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .tab.on {
+html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .tab.on {
   color: #fff;
 }
 
-.shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .exportbtn,
-.shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .bgbtn,
-.shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .gearbtn {
+html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .exportbtn,
+html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .bgbtn,
+html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .gearbtn {
   color: rgba(240, 232, 220, 0.82);
   border-color: rgba(255, 246, 234, 0.22);
   background: rgba(255, 255, 255, 0.04);
 }
 
-.shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .exportbtn:hover:not(:disabled),
-.shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .bgbtn:hover:not(:disabled) {
+html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .exportbtn:hover:not(:disabled),
+html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .bgbtn:hover:not(:disabled) {
   color: #fff;
   border-color: rgba(255, 138, 61, 0.7);
 }
 
-.shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .brand-mark {
+html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .brand-mark {
   color: #ffb07a;
   border-color: rgba(255, 138, 61, 0.55);
   background: rgba(255, 255, 255, 0.06);
@@ -470,9 +471,9 @@ html[data-theme="dark"] .cue-dot {
 }
 
 .karaoke-stage[data-color="coral"] {
-  --k-color: #ff8a3d;
+  --k-color: #f2621f;
   --k-deep: #f2621f;
-  --k-glow: rgba(255, 138, 61, 0.55);
+  --k-glow: rgba(242, 98, 31, 0.55);
 }
 
 .karaoke-stage[data-color="blue"] {
@@ -1613,6 +1614,7 @@ html[data-theme="dark"] .cue-dot {
   color: #6d5642;
   cursor: pointer;
   white-space: nowrap;
+  text-decoration: none;
   transition: transform 0.16s var(--ease-out), box-shadow 0.2s ease,
     border-color 0.2s ease, background 0.2s ease;
 }
@@ -3381,7 +3383,7 @@ html[data-theme="dark"] .btn.danger {
 }
 
 html[data-theme="dark"] .tabbar .updatebtn,
-.shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .updatebtn {
+html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .updatebtn {
   color: #ffa366;
   border-color: rgba(255, 138, 61, 0.6);
   background: rgba(255, 138, 61, 0.12);
@@ -5090,13 +5092,14 @@ html[data-theme="dark"] .modetoggle.on {
 .layer-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
-  padding: 4px 2px 12px;
+  justify-content: flex-end;
+  gap: 6px;
+  padding: 0;
   border-bottom: 0;
 }
 
 .layer-tag {
-  padding: 8px 16px;
+  padding: 6px 13px;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: var(--surface-2);
@@ -5119,9 +5122,13 @@ html[data-theme="dark"] .modetoggle.on {
 
 .layer-tag.on {
   border-color: var(--coral);
-  background: var(--coral);
-  color: #fff;
-  box-shadow: 0 5px 14px rgba(255, 138, 61, 0.28);
+  background: var(--surface-2);
+  color: var(--coral-deep);
+  box-shadow: none;
+}
+
+html[data-theme="dark"] .layer-tag.on {
+  color: #ffb27a;
 }
 
 .setnote {
@@ -5612,6 +5619,14 @@ html[data-theme="dark"] .btn.star-btn {
   color: #fff;
   border-color: transparent;
   background: linear-gradient(160deg, var(--coral), var(--coral-deep));
+}
+
+/* 悬停时也保持珊瑚底,否则会被深色 .btn:hover 换成灰面 */
+html[data-theme="dark"] .btn.star-btn:hover:not(:disabled) {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(160deg, var(--coral), var(--coral-deep));
+  filter: brightness(1.05);
 }
 
 /* 选中态的主按钮/步骤/分段:深色下也要保留珊瑚色描边与底色 */

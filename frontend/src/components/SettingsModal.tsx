@@ -804,7 +804,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                 >
                 <Radio
                   label="播放样式"
-                  hint="学习样式含词条卡片和下一句;卡拉OK样式为全屏点唱画面"
+                  hint="默认样式含词条卡片和下一句;卡拉OK样式为全屏点唱画面"
                   value={settings.play_style}
                   options={[
                     { value: "default", label: "默认样式" },
@@ -817,13 +817,13 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                 {settings.play_style === "default" ? (
                   <>
                     <Section
-                      title="学习样式"
+                      title="默认样式"
                       hint="当前使用"
                       action={
                         <ResetButton
                           onClick={() =>
                             askReset(
-                              "恢复学习样式设置",
+                              "恢复默认样式设置",
                               "字号与高亮选项会恢复默认。",
                               DEFAULT_STYLE_KEYS,
                             )
@@ -836,19 +836,19 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                         新歌默认显示
                         <span className="sethint">只影响之后新生成的歌曲</span>
                       </span>
+                      <LayerTags
+                        layers={settings.default_layers}
+                        items={DEFAULT_LAYER_ITEMS}
+                        onChange={(key, value) =>
+                          update({
+                            default_layers: {
+                              ...settings.default_layers,
+                              [key]: value,
+                            },
+                          })
+                        }
+                      />
                     </div>
-                    <LayerTags
-                      layers={settings.default_layers}
-                      items={DEFAULT_LAYER_ITEMS}
-                      onChange={(key, value) =>
-                        update({
-                          default_layers: {
-                            ...settings.default_layers,
-                            [key]: value,
-                          },
-                        })
-                      }
-                    />
                     <h5 className="subset">
                       字号
                       <span className="sethint">
@@ -923,19 +923,19 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                           只影响之后新生成的歌曲;卡拉OK固定显示下一句,不显示词条卡片
                         </span>
                       </span>
+                      <LayerTags
+                        layers={settings.default_layers}
+                        items={KARAOKE_LAYER_ITEMS}
+                        onChange={(key, value) =>
+                          update({
+                            default_layers: {
+                              ...settings.default_layers,
+                              [key]: value,
+                            },
+                          })
+                        }
+                      />
                     </div>
-                    <LayerTags
-                      layers={settings.default_layers}
-                      items={KARAOKE_LAYER_ITEMS}
-                      onChange={(key, value) =>
-                        update({
-                          default_layers: {
-                            ...settings.default_layers,
-                            [key]: value,
-                          },
-                        })
-                      }
-                    />
                     <h5 className="subset">配色</h5>
                     <Radio
                       label="自定义配色"
