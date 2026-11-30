@@ -219,7 +219,8 @@ export function Player({
                 <span className={`glyph ${paused ? "play" : "pause"}`} />
               </button>
               <span className="hint">
-                空格 播放/暂停 · ← → 上/下一句 · Shift + ← → 后退/前进 3 秒
+                ← → 上/下一句 · Shift + ← → 后退/前进 3 秒 · Shift +
+                左键拖动 设置播放区间
               </span>
               <button
                 className={`modetoggle${looping ? " on" : ""}`}

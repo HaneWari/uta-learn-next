@@ -40,6 +40,11 @@ describe("resolveShortcut", () => {
     expect(resolveShortcut(key("]"))).toBe("rate-up");
   });
 
+  it("opens help with ? even though the character needs Shift", () => {
+    expect(resolveShortcut(key("?"))).toBe("help");
+    expect(resolveShortcut(key("?", { shiftKey: true }))).toBe("help");
+  });
+
   it("ignores everything while typing in a field", () => {
     const input = document.createElement("input");
     const event = { ...key(" "), target: input } as unknown as KeyboardEvent;

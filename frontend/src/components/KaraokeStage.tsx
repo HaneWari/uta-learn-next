@@ -535,8 +535,26 @@ function KaraokeLine({
   const beforeRef = useRef<HTMLDivElement | null>(null);
   const afterRef = useRef<HTMLDivElement | null>(null);
   const scanRef = useRef<HTMLDivElement | null>(null);
+  const rootRef = useRef<HTMLDivElement | null>(null);
   const rafRef = useRef(0);
   const hasClock = Boolean(syncState);
+
+  // 预告句没有 .karaoke-layer,如果只在当前句测量 --k-scale,它起唱时描边
+  // 会从 1x 突然缩到字号比例(例如 84px 下 0.78x),看起来像描边变细。
+  // 在整句根节点统一测一次,预告和起唱使用同一个缩放比例。
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    const measure = () => {
+      const fontPx = parseFloat(getComputedStyle(root).fontSize) || 108;
+      root.style.setProperty("--k-scale", (fontPx / 108).toFixed(3));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(root);
+    void document.fonts?.ready.then(measure);
+    return () => ro.disconnect();
+  }, [settings.karaoke_lyric_size, segment.id]);
 
   useEffect(() => {
     if (muted || !audioRef || !clockRef || !hasClock) return;
@@ -549,13 +567,6 @@ function KaraokeLine({
     let boxes: { left: number; right: number; height: number }[] = [];
     const measure = () => {
       const root = before.getBoundingClientRect();
-      // 描边宽度以 1080p 字幕为基准:字号变大(4K 导出 / 大屏)时同比放大,
-      // 否则 4K 下 2px 描边会细得几乎看不见。
-      const fontPx = parseFloat(getComputedStyle(before).fontSize) || 108;
-      before.parentElement?.style.setProperty(
-        "--k-scale",
-        (fontPx / 108).toFixed(3),
-      );
       boxes = Array.from(
         before.querySelectorAll<HTMLElement>("[data-gi]"),
       ).map((el) => {
@@ -665,7 +676,7 @@ function KaraokeLine({
 
   if (muted) {
     return (
-      <div className="karaoke-line muted" lang="ja">
+      <div className="karaoke-line muted" lang="ja" ref={rootRef}>
         <SweepLayer
           words={sweepWords}
           glyphs={glyphs}
@@ -681,7 +692,7 @@ function KaraokeLine({
   }
 
   return (
-    <div className="karaoke-line" lang="ja">
+    <div className="karaoke-line" lang="ja" ref={rootRef}>
       <div className="karaoke-sweep">
         <div className="karaoke-layer before" ref={beforeRef}>
           <SweepLayer

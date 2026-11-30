@@ -108,7 +108,7 @@ export function LyricsRail({
           </button>
         </header>
         <div className="rail-list" ref={listRef}>
-          {segments.map((seg) => {
+          {segments.map((seg, index) => {
             const text =
               (seg.lyric_override?.text ?? seg.text) ||
               effectiveWords(seg)
@@ -123,7 +123,8 @@ export function LyricsRail({
                 title={text}
                 lang="ja"
               >
-                {text || "（空行）"}
+                <span className="rail-text">{text || "（空行）"}</span>
+                <span className="rail-num">{index + 1}</span>
               </button>
             );
           })}

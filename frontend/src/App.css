@@ -3929,9 +3929,11 @@ html[data-theme="dark"] .legacy-card header {
 }
 
 .rail-line {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 8px;
   width: 100%;
-  padding: 5px 14px;
+  padding: 5px 10px 5px 14px;
   border: 0;
   background: transparent;
   text-align: left;
@@ -3940,6 +3942,28 @@ html[data-theme="dark"] .legacy-card header {
   line-height: 1.6;
   color: rgba(70, 56, 44, 0.9);
   cursor: pointer;
+}
+
+.rail-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 行号固定宽度并居中:1 位和 2 位数字的中点落在同一条垂线上。 */
+.rail-num {
+  flex: none;
+  width: 2.4em;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  font-size: 0.82em;
+  color: rgba(110, 89, 70, 0.55);
+}
+
+.rail-line.on .rail-num {
+  color: rgba(183, 84, 28, 0.72);
 }
 
 .rail-line:hover {
@@ -3988,6 +4012,10 @@ html[data-theme="dark"] .lyrics-rail {
 html[data-theme="dark"] .rail-head h3,
 html[data-theme="dark"] .rail-line {
   color: #ecdfd0;
+}
+
+html[data-theme="dark"] .rail-num {
+  color: rgba(224, 206, 187, 0.5);
 }
 
 html[data-theme="dark"] .rail-toggle {
@@ -5966,7 +5994,7 @@ html[data-zoom="on"] .bgmodal.setmodal {
   background-image: linear-gradient(
     90deg,
     var(--coral-deep) 0%,
-    var(--coral) calc(var(--rp, 0) * 100%),
+    var(--coral-deep) calc(var(--rp, 0) * 100%),
     var(--ink) calc(var(--rp, 0) * 100%),
     var(--ink) 100%
   );
@@ -5979,7 +6007,7 @@ html[data-zoom="on"] .bgmodal.setmodal {
   background-image: linear-gradient(
     90deg,
     var(--coral-deep) 0%,
-    var(--coral) calc(var(--ruby-p, 0) * 100%),
+    var(--coral-deep) calc(var(--ruby-p, 0) * 100%),
     var(--ink) calc(var(--ruby-p, 0) * 100%),
     var(--ink) 100%
   );

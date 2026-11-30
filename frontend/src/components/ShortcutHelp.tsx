@@ -40,6 +40,12 @@ export function ShortcutGroups() {
                 <span>{s.label}</span>
               </div>
             ))}
+            {group === "播放" && (
+              <div className="keyrow" key="seek-range">
+                <kbd>Shift + 左键拖动</kbd>
+                <span>设置播放区间</span>
+              </div>
+            )}
           </section>
         );
       })}

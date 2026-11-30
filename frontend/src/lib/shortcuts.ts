@@ -87,7 +87,10 @@ export function resolveShortcut(e: KeyboardEvent): ShortcutAction | null {
   const ctrl = e.ctrlKey || e.metaKey;
   for (const s of SHORTCUTS) {
     if (!s.keys.includes(e.key)) continue;
-    if (!!s.shift !== e.shiftKey) continue;
+    // "?" is produced by Shift+/ on a US layout (and similar chords elsewhere),
+    // so matching the character must not also require Shift.
+    const shiftOptional = s.keys.includes("?");
+    if (!shiftOptional && !!s.shift !== e.shiftKey) continue;
     if (!!s.ctrl !== ctrl) continue;
     return s.action;
   }
