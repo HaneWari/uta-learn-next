@@ -208,6 +208,10 @@ export interface AppSettings {
   page_zoom: number;
   /** 播放页样式:默认的学习版,或仿卡拉OK机的字幕版 */
   play_style: "default" | "karaoke";
+  bg_dim: number;
+  bg_blur: number;
+  karaoke_bg_dim: number;
+  karaoke_bg_blur: number;
   /** 两种播放样式的字号，单位 px，全曲固定 */
   default_lyric_size: number;
   default_furigana_size: number;

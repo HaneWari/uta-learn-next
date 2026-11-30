@@ -1,4 +1,5 @@
 import { useCallback, useRef, useEffect, useMemo, useState } from "react";
+import type { CSSProperties } from "react";
 import type { Segment, SongData, StageBackground } from "../types";
 import { useSyncEngine } from "../hooks/useSyncEngine";
 import { usePlayback } from "../hooks/usePlayback";
@@ -220,6 +221,21 @@ const toggleTrans = () => {
   const [wordHit, setWordHit] = useState<WordHit | null>(null);
   const [settings] = useSettings();
   const karaoke = settings.play_style === "karaoke";
+  const bgDim = Math.min(
+    100,
+    Math.max(0, Number(karaoke ? settings.karaoke_bg_dim : settings.bg_dim) || 0),
+  );
+  const bgBlur = Math.min(
+    100,
+    Math.max(0, Number(karaoke ? settings.karaoke_bg_blur : settings.bg_blur) || 0),
+  );
+  // 0-100 的模糊强度映射到 0-36px;50 对应旧版默认的 18px。
+  const bgBlurPx = bgBlur * 0.36;
+  const bgVars = {
+    "--bg-dim": String(bgDim / 100),
+    "--bg-blur": `${bgBlurPx.toFixed(1)}px`,
+    "--bg-over": `${(bgBlurPx * 1.25 + 2).toFixed(1)}px`,
+  } as CSSProperties;
   const [karaokeMenu, setKaraokeMenu] = useState<
     { x: number; y: number } | null
   >(null);
@@ -337,6 +353,7 @@ const toggleTrans = () => {
     <div
       className={`app${render ? " render-mode" : ""}${karaoke ? " karaoke-style" : ""}${syncState.outro ? " outro" : ""}`}
       data-bg={custom ? "custom" : "default"}
+      style={bgVars}
     >
       {custom &&
         (customVideo ? (

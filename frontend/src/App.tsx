@@ -39,16 +39,14 @@ export default function App() {
   const [envOpen, setEnvOpen] = useState(false);
   const [envChecking, setEnvChecking] = useState(false);
   const [background, setBackground] = useState<StageBackground>(DEFAULT_BG);
-  // a custom stage photo is dark; the theme follows it unless the user pinned
-  // light/dark explicitly
-  useTheme(background.mode === "custom", renderMode);
+  useTheme(renderMode);
   const [bgOpen, setBgOpen] = useState(false);
   const [offsetOpen, setOffsetOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [updInfo, setUpdInfo] = useState<UpdateInfo | null>(null);
   const [updOpen, setUpdOpen] = useState(false);
   const [updApplied, setUpdApplied] = useState(false);
-  const [settings, updateSettings] = useSettings();
+  const [settings] = useSettings();
   const [saveFailure, setSaveFailure] = useState<SaveFailure | null>(null);
   const [bookOpen, setBookOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
@@ -375,17 +373,7 @@ export default function App() {
         <BackgroundModal
           current={background}
           onClose={() => setBgOpen(false)}
-          // A custom photo is dark, so applying one switches the theme once.
-          // `useTheme` also derives dark while 跟随系统 is selected, but an
-          // explicit 浅色 choice used to win — which is why the stage stayed
-          // light for users who had picked light before. Persisting the switch
-          // here also makes 设置 show the truth; 浅色 can still be picked later.
-          onApplied={(bg) => {
-            setBackground(bg);
-            if (bg.mode === "custom" && settings.theme !== "dark") {
-              updateSettings({ theme: "dark" });
-            }
-          }}
+          onApplied={setBackground}
         />
       )}
 

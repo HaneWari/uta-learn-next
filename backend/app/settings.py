@@ -34,6 +34,12 @@ DEFAULTS: dict[str, Any] = {
     "ui_font": "m",                  # s | m | l : 界面字号
     "page_zoom": 1.0,                # 0.8 - 1.5 : 整页缩放
     "play_style": "default",         # default | karaoke : 播放页样式
+    # 自定义背景的压暗 / 模糊强度,0 - 100。默认样式保留纸面年代感,
+    # 卡拉OK样式默认原样显示;两套值分开存,切换样式不会互相覆盖。
+    "bg_dim": 56,
+    "bg_blur": 50,
+    "karaoke_bg_dim": 0,
+    "karaoke_bg_blur": 0,
     # 字号以 px 计,全曲固定;超长句由布局折行或分句
     "default_lyric_size": 84,
     "default_furigana_size": 20,

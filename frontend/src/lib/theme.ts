@@ -9,20 +9,12 @@ import { useSettings } from "./settings";
  * can override the OS, and the export page has to render whatever the stage
  * shows (a system-follow mode would otherwise flip per-machine).
  */
-export function useTheme(customBackground = false, renderMode = false) {
+export function useTheme(renderMode = false) {
   const [settings] = useSettings();
   const { theme, reduce_motion, ui_font, page_zoom } = settings;
-  const custom = customBackground;
 
   useEffect(() => {
     const root = document.documentElement;
-    // A custom photo is a dark, blurred backdrop. Keeping a light theme on top
-    // of it made the lyric text fight the image, so a custom background implies
-    // dark unless the user explicitly picked light.
-    if (custom && theme === "system") {
-      root.dataset.theme = "dark";
-      return undefined;
-    }
     if (theme === "system") {
       const mq = window.matchMedia("(prefers-color-scheme: dark)");
       const apply = () => {
@@ -34,7 +26,7 @@ export function useTheme(customBackground = false, renderMode = false) {
     }
     root.dataset.theme = theme;
     return undefined;
-  }, [theme, custom]);
+  }, [theme]);
 
   useEffect(() => {
     const root = document.documentElement;

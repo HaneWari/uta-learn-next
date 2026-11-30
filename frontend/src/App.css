@@ -70,6 +70,29 @@
   --shadow-s: 0 2px 8px -4px rgba(90, 60, 30, 0.4);
   --shadow-m: 0 12px 30px -20px rgba(60, 40, 24, 0.6);
   --shadow-l: 0 30px 70px -40px rgba(60, 40, 24, 0.8);
+
+  /* Liquid-glass surface tokens. The chrome is a translucent material with
+     its own light edge; the page/content behind it supplies the colour. */
+  --glass-blur: 26px;
+  --glass-sat: 1.35;
+  --glass-tint: rgba(255, 253, 248, 0.44);
+  --glass-tint-strong: rgba(255, 253, 248, 0.68);
+  --glass-tint-soft: rgba(255, 255, 255, 0.24);
+  --glass-modal: rgba(255, 253, 248, 0.86);
+  --glass-modal-soft: rgba(255, 253, 248, 0.72);
+  --glass-border: rgba(120, 82, 54, 0.18);
+  --glass-edge: rgba(120, 82, 54, 0.12);
+  --glass-ring: rgba(120, 82, 54, 0.10);
+  --glass-highlight: rgba(255, 255, 255, 0.86);
+  --glass-sheen: rgba(255, 255, 255, 0.55);
+  --glass-shadow: 0 24px 60px -34px rgba(60, 40, 24, 0.55),
+    0 2px 8px -4px rgba(60, 40, 24, 0.18);
+  --glass-ink: var(--ink);
+  --glass-ink-soft: var(--ink-soft);
+  --glass-track: rgba(51, 41, 31, 0.16);
+  --glass-input: rgba(255, 255, 255, 0.46);
+  --glass-scrim: rgba(20, 15, 11, 0.38);
+
   /* three breakpoints, not twelve: the stage's card row already steps at
      900 / 1300, so the layout follows those two plus a phone width */
   --bp-phone: 720px;
@@ -3625,34 +3648,22 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 
 /* ---------- custom stage background ---------- */
 
-/* The photo sits behind everything and is scaled up a little: a blur samples
-   past the edges, which would otherwise leave a bright rim all round. */
+/* 背景图向四周多铺一点,给模糊留出采样边;强度由设置里的压暗/模糊滑块
+   驱动,0% 时只剩 2px 的安全边,不会再把画面明显放大。 */
 .bg-photo {
   position: absolute;
-  inset: -6%;
+  top: calc(-1 * var(--bg-over, 20px));
+  left: calc(-1 * var(--bg-over, 20px));
+  width: calc(100% + var(--bg-over, 20px) + var(--bg-over, 20px));
+  height: calc(100% + var(--bg-over, 20px) + var(--bg-over, 20px));
   z-index: 0;
   pointer-events: none;
-  background-size: cover;
-  background-position: center;
-  filter: blur(18px) brightness(0.44) saturate(0.92);
-  transform: scale(1.04);
-}
-
-/* 视频背景与图片同一套比例适配(object-fit: cover)和默认样式的模糊压暗 */
-video.bg-photo {
-  width: 112%;
-  height: 112%;
   object-fit: cover;
   object-position: center;
-}
-
-/* 卡拉OK样式:原样显示用户素材,不模糊、不压暗,也不做裁边放大 */
-.app.karaoke-style[data-bg="custom"] .bg-photo {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  transform: none;
-  filter: none;
+  background-size: cover;
+  background-position: center;
+  filter: blur(var(--bg-blur, 18px))
+    brightness(calc(1 - var(--bg-dim, 0.56)));
 }
 
 /* 中间画面区原本自带暗场渐变,会盖住视频;自定义背景时让出来 */
@@ -3669,10 +3680,7 @@ video.bg-photo {
 }
 
 .app[data-bg="custom"] {
-  background: #14100c;
-  /* light ink so the lyrics stay readable over a darkened photo */
-  --ink: #f4ece0;
-  --line: rgba(255, 246, 234, 0.22);
+  background: var(--paper);
 }
 
 /* Only the not-yet-sung characters take the light ink. `.sung` / `.active` paint
@@ -3711,61 +3719,6 @@ video.bg-photo {
   color: rgba(240, 229, 214, 0.82);
 }
 
-/* glass surfaces: the components float above the photo instead of sitting on
-   an opaque card */
-.app[data-bg="custom"] .vcard {
-  background: rgba(28, 23, 19, 0.42);
-  border-color: rgba(255, 246, 234, 0.18);
-  backdrop-filter: blur(14px) saturate(1.05);
-  -webkit-backdrop-filter: blur(14px) saturate(1.05);
-  box-shadow: 0 18px 40px -26px rgba(0, 0, 0, 0.75);
-}
-
-.app[data-bg="custom"] .vw,
-.app[data-bg="custom"] .vzh {
-  color: #f6eee2;
-}
-
-.app[data-bg="custom"] .vkana,
-.app[data-bg="custom"] .vpos,
-.app[data-bg="custom"] .vroma,
-.app[data-bg="custom"] .vused {
-  color: rgba(232, 220, 204, 0.72);
-}
-
-.app[data-bg="custom"] .vtag {
-  background: rgba(255, 150, 90, 0.18);
-  color: #ffc49b;
-}
-
-.app[data-bg="custom"] .dock {
-  background: linear-gradient(
-    180deg,
-    transparent,
-    rgba(16, 12, 9, 0.42) 45%,
-    rgba(16, 12, 9, 0.86) 100%
-  );
-}
-
-.app[data-bg="custom"] .playbtn {
-  background: rgba(30, 24, 19, 0.5);
-  border-color: rgba(255, 246, 234, 0.28);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-}
-
-.app[data-bg="custom"] .speed-toggle,
-.app[data-bg="custom"] .speed {
-  background: rgba(30, 24, 19, 0.5);
-  border-color: rgba(255, 246, 234, 0.24);
-  color: #f2e9dc;
-}
-
-.app[data-bg="custom"] .curtain,
-.app.karaoke-style[data-bg="custom"].outro .curtain {
-  background: #14100c;
-}
-
 /* these three keep their paper-theme ink and would disappear on a photo */
 .app[data-bg="custom"] .cur-block .furi,
 .app[data-bg="custom"] .next-line .furi {
@@ -3775,15 +3728,6 @@ video.bg-photo {
 .app[data-bg="custom"] .zh-line {
   color: rgba(246, 236, 222, 0.86);
   --trans-before: rgba(246, 236, 222, 0.86);
-}
-
-.app[data-bg="custom"] .time,
-.app[data-bg="custom"] .hint {
-  color: rgba(235, 224, 208, 0.8);
-}
-
-.app[data-bg="custom"] .progress .track {
-  background: rgba(255, 246, 234, 0.24);
 }
 
 .app[data-bg="custom"] .grain {
@@ -5488,11 +5432,31 @@ html[data-theme="dark"] {
   --shadow-s: 0 2px 8px -4px rgba(0, 0, 0, 0.5);
   --shadow-m: 0 12px 30px -20px rgba(0, 0, 0, 0.7);
   --shadow-l: 0 30px 70px -40px rgba(0, 0, 0, 0.85);
+  --glass-blur: 28px;
+  --glass-sat: 1.24;
+  --glass-tint: rgba(38, 30, 24, 0.42);
+  --glass-tint-strong: rgba(52, 42, 34, 0.62);
+  --glass-tint-soft: rgba(255, 246, 234, 0.055);
+  --glass-modal: rgba(52, 42, 34, 0.86);
+  --glass-modal-soft: rgba(38, 30, 24, 0.74);
+  --glass-border: rgba(255, 246, 234, 0.16);
+  --glass-edge: rgba(0, 0, 0, 0.55);
+  --glass-ring: rgba(255, 255, 255, 0.06);
+  --glass-highlight: rgba(255, 255, 255, 0.16);
+  --glass-sheen: rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 26px 64px -30px rgba(0, 0, 0, 0.85),
+    0 2px 8px -4px rgba(0, 0, 0, 0.5);
+  --glass-ink: #f2e8dc;
+  --glass-ink-soft: rgba(236, 223, 208, 0.76);
+  --glass-track: rgba(214, 178, 140, 0.20);
+  --glass-input: rgba(255, 255, 255, 0.06);
+  --glass-scrim: rgba(8, 6, 4, 0.58);
   color-scheme: dark;
 }
 
 html[data-theme="dark"] body,
-html[data-theme="dark"] .app {
+html[data-theme="dark"] .app,
+html[data-theme="dark"] .shell {
   background: var(--paper);
   color: var(--ink);
 }
@@ -6004,18 +5968,77 @@ video.bgopt-thumb {
   border-radius: 12px;
   background-size: cover;
   background-position: center;
-  /* the same treatment the stage applies, so the preview does not lie */
-  filter: blur(9px) brightness(0.5) saturate(0.92);
+  /* 与舞台共用同一组变量,预览和成片不会说谎 */
+  filter: blur(var(--bg-blur, 18px))
+    brightness(calc(1 - var(--bg-dim, 0.56)));
 }
 
 video.bgpreview-img {
   object-fit: cover;
 }
 
-/* 卡拉OK样式在舞台上原样显示素材,预览也必须一致 */
-.bgpreview-img.karaoke,
-video.bgpreview-img.karaoke {
-  filter: none;
+.bgeffects {
+  margin-top: 16px;
+  padding: 14px 16px 12px;
+  border-radius: 16px;
+  border: 1px solid var(--glass-border);
+  background: var(--glass-tint-soft);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.bgeffect-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  font-size: calc(12.5px * var(--ui-scale, 1));
+  color: var(--glass-ink-soft);
+}
+
+.bgeffect-head b {
+  font-size: calc(13.5px * var(--ui-scale, 1));
+  color: var(--glass-ink);
+}
+
+.bgslider {
+  display: grid;
+  grid-template-columns: 44px 1fr 48px;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 0;
+  font-size: calc(12.5px * var(--ui-scale, 1));
+  color: var(--glass-ink-soft);
+}
+
+.bgslider-name {
+  letter-spacing: 0.08em;
+}
+
+.bgslider input[type="range"] {
+  width: 100%;
+  height: 22px;
+  margin: 0;
+  accent-color: var(--coral);
+  background: transparent;
+  cursor: pointer;
+}
+
+.bgslider-val {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--glass-ink);
+}
+
+.bgeffect-note {
+  margin: 8px 0 0;
+  font-size: calc(11.5px * var(--ui-scale, 1));
+  line-height: 1.65;
+  color: var(--glass-ink-soft);
+}
+
+.bgeffect-note.separate {
+  margin-top: 14px;
 }
 
 .bgpreview-note {
@@ -6309,4 +6332,515 @@ html[data-zoom="on"] .bgmodal.setmodal {
 .app .cur-block .furi.sung,
 .app .cur-block .romaji.sung {
   color: var(--coral-deep);
+}
+
+/* ==========================================================================
+   Liquid-glass UI
+   --------------------------------------------------------------------------
+   Every chrome surface is a translucent material: a soft tint, a bright top
+   edge, a darker outer edge and a backdrop blur. Light/dark themes choose the
+   material family, not the background photo. Subtitles are deliberately
+   excluded: they sit directly on the stage and keep their stroke/shadow.
+
+   Nested surfaces use a flat tonal tint instead of another backdrop blur —
+   stacking blurs inside a modal is the "double translucency" Apple warns
+   about, and it is also expensive during 4K export.
+   ========================================================================== */
+
+/* Ambient colour behind the chrome, so the glass has something to refract
+   even when the user has not picked a custom background. */
+.app,
+.shell {
+  background:
+    radial-gradient(1100px 760px at 10% -8%, rgba(255, 138, 61, 0.22), transparent 62%),
+    radial-gradient(860px 620px at 92% 4%, rgba(96, 150, 205, 0.16), transparent 64%),
+    radial-gradient(760px 560px at 42% 108%, rgba(255, 206, 160, 0.22), transparent 60%),
+    linear-gradient(170deg, var(--paper-2) 0%, var(--paper) 52%, var(--page-grad-c) 100%) !important;
+}
+
+html[data-theme="dark"] .app,
+html[data-theme="dark"] .shell {
+  background:
+    radial-gradient(1100px 760px at 10% -8%, rgba(255, 138, 61, 0.14), transparent 62%),
+    radial-gradient(860px 620px at 92% 4%, rgba(100, 150, 190, 0.13), transparent 64%),
+    linear-gradient(170deg, var(--paper-2) 0%, var(--paper) 58%, var(--page-grad-c) 100%) !important;
+}
+
+.app[data-bg="custom"] {
+  background: var(--paper) !important;
+}
+
+/* ---------- top bar ---------- */
+
+.tabbar {
+  background:
+    radial-gradient(90% 140% at 12% -40%, var(--glass-sheen), transparent 58%),
+    linear-gradient(180deg, var(--glass-tint-strong), var(--glass-tint)) !important;
+  border-bottom: 1px solid var(--glass-border) !important;
+  backdrop-filter: blur(30px) saturate(1.45) !important;
+  -webkit-backdrop-filter: blur(30px) saturate(1.45) !important;
+  box-shadow: 0 12px 34px -26px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 var(--glass-highlight) !important;
+}
+
+.tabbar-brand .brand-word {
+  color: var(--glass-ink-soft) !important;
+}
+
+.brand-mark {
+  background: var(--glass-tint-soft);
+  border-color: var(--glass-border) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+.tabs {
+  background: var(--glass-tint-soft) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(14px) saturate(1.25);
+  -webkit-backdrop-filter: blur(14px) saturate(1.25);
+}
+
+.tab {
+  color: var(--glass-ink-soft) !important;
+}
+
+.tab.on {
+  color: #fff !important;
+  background: linear-gradient(160deg, var(--coral), var(--coral-deep)) !important;
+  box-shadow: 0 8px 20px -14px var(--coral-deep),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34) !important;
+}
+
+.exportbtn,
+.bgbtn,
+.navaction {
+  color: var(--glass-ink) !important;
+  background: var(--glass-tint-soft) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight),
+    0 8px 22px -20px rgba(0, 0, 0, 0.55) !important;
+  backdrop-filter: blur(16px) saturate(1.25);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+}
+
+.exportbtn:hover:not(:disabled),
+.bgbtn:hover:not(:disabled) {
+  border-color: var(--coral) !important;
+  color: var(--coral-deep) !important;
+}
+
+.updatebtn {
+  color: var(--coral-deep) !important;
+  border-color: rgba(255, 138, 61, 0.55) !important;
+}
+
+/* ---------- primary floating surfaces ---------- */
+
+.panel,
+.bgmodal,
+.lyrics-rail,
+.vcard,
+.wordpop,
+.ctx-menu,
+.toast,
+.export-toast,
+.vocab-collapsed-bar,
+.rail-toggle,
+.playbtn,
+.speed-toggle,
+.speed-list,
+.crash {
+  background:
+    radial-gradient(120% 90% at 18% -12%, var(--glass-sheen), transparent 58%),
+    linear-gradient(145deg, var(--glass-tint-strong), var(--glass-tint)) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: 0 0 0 1px var(--glass-ring), var(--glass-shadow),
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 -1px 0 var(--glass-edge) !important;
+  backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(var(--glass-sat)) !important;
+}
+
+.panel {
+  border-radius: 24px !important;
+}
+
+.bgmodal {
+  border-radius: 24px !important;
+  background:
+    radial-gradient(120% 90% at 18% -12%, var(--glass-sheen), transparent 58%),
+    linear-gradient(155deg, var(--glass-modal), var(--glass-modal-soft)) !important;
+}
+
+.lyrics-rail {
+  border-radius: 22px !important;
+}
+
+.vcard {
+  border-radius: 18px !important;
+  border-left: 3px solid var(--coral) !important;
+  background:
+    radial-gradient(120% 90% at 18% -12%, var(--glass-sheen), transparent 58%),
+    linear-gradient(155deg, var(--glass-tint-strong), var(--glass-tint)) !important;
+}
+
+.wordpop,
+.ctx-menu {
+  border-radius: 16px !important;
+}
+
+.vocab-collapsed-bar,
+.rail-toggle,
+.playbtn,
+.speed-toggle {
+  border-radius: 999px !important;
+}
+
+/* ---------- nested tonal surfaces (no second blur) ---------- */
+
+.steps .step-item,
+.hit,
+.hits-empty,
+.model-banner,
+.local-preview,
+.job,
+.file-drop,
+.crop-box,
+.drop,
+.bgopt,
+.bgeffects,
+.setfold,
+.packrow,
+.legacy-card,
+.exportrow,
+.book-item,
+.keymodal .keycol,
+.setnav {
+  background: var(--glass-tint-soft) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+}
+
+.steps .step-item,
+.hit,
+.hits-empty,
+.model-banner,
+.local-preview,
+.job,
+.file-drop,
+.crop-box,
+.drop,
+.bgopt,
+.setfold,
+.packrow,
+.legacy-card,
+.exportrow,
+.book-item {
+  border-radius: 16px;
+}
+
+.steps .step-item {
+  border-radius: 18px;
+}
+
+/* ---------- settings sheet ---------- */
+
+.setnav {
+  border-radius: 18px;
+}
+
+.setnav button {
+  color: var(--glass-ink-soft) !important;
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.setnav button.on {
+  color: var(--coral-deep) !important;
+  background: rgba(255, 138, 61, 0.14) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+}
+
+.setfold {
+  border-radius: 18px;
+}
+
+.setrow {
+  border-bottom-color: var(--glass-border) !important;
+}
+
+.setsec-title,
+.setfold-title,
+.setlabel,
+.subset,
+.about-name,
+.about-ver {
+  color: var(--glass-ink) !important;
+}
+
+.sethint,
+.setnote,
+.set-unit,
+.zoom-unit,
+.bgfoot-note,
+.bgpreview-note,
+.bghint,
+.bgopt-note {
+  color: var(--glass-ink-soft) !important;
+}
+
+/* ---------- inputs / buttons / chips ---------- */
+
+.field-row input,
+.search-row input,
+.lyric-field textarea,
+.crop-num,
+.setinput,
+.setselect,
+.zoom-input,
+.color-hex,
+.book-tools input,
+.wordpop-body input,
+.wordpop-body textarea {
+  color: var(--glass-ink) !important;
+  background: var(--glass-input) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(10px) saturate(1.15);
+  -webkit-backdrop-filter: blur(10px) saturate(1.15);
+}
+
+.field-row input::placeholder,
+.search-row input::placeholder,
+.lyric-field textarea::placeholder,
+.setinput::placeholder {
+  color: var(--glass-ink-soft) !important;
+}
+
+.btn:not(.primary),
+.btn.small,
+.exportbtn,
+.bgbtn,
+.navaction,
+.segmented,
+.layer-tag,
+.srcstate,
+.kind,
+.vtag,
+.rail-toggle,
+.vocab-collapsed-bar {
+  color: var(--glass-ink) !important;
+}
+
+.btn:not(.primary):not(.ghost),
+.btn.small,
+.layer-tag,
+.srcstate,
+.kind,
+.vtag {
+  background: var(--glass-tint-soft) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+
+.btn.ghost {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+.segmented {
+  background: var(--glass-tint-soft) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+}
+
+.segmented button.on,
+.layer-tag.on,
+.srcstate.ok {
+  color: var(--coral-deep) !important;
+  background: rgba(255, 138, 61, 0.16) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+}
+
+.switch {
+  background: var(--glass-track) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.12) !important;
+}
+
+.switch.on {
+  background: linear-gradient(160deg, var(--coral), var(--coral-deep)) !important;
+  border-color: rgba(255, 138, 61, 0.55) !important;
+}
+
+.switch-knob {
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28), inset 0 1px 0 #fff !important;
+}
+
+/* ---------- config page ---------- */
+
+.steps .step-item.on {
+  border-color: rgba(255, 138, 61, 0.48) !important;
+  background: var(--glass-tint) !important;
+}
+
+.drop {
+  border-style: dashed !important;
+}
+
+.mode-switch {
+  background: var(--glass-tint-soft) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+}
+
+.mode-switch button.on {
+  background: rgba(255, 138, 61, 0.14) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+}
+
+.songlist {
+  background: var(--glass-tint-soft) !important;
+  border: 1px solid var(--glass-border) !important;
+  border-radius: 16px;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+}
+
+.songrow:hover {
+  background: rgba(255, 138, 61, 0.08) !important;
+}
+
+/* ---------- stage chrome ---------- */
+
+.dock {
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    var(--glass-tint) 40%,
+    var(--glass-tint-strong) 100%
+  ) !important;
+  border-top: 1px solid var(--glass-border) !important;
+  backdrop-filter: blur(24px) saturate(1.3) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(1.3) !important;
+  box-shadow: 0 -24px 60px -42px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 var(--glass-highlight) !important;
+}
+
+.hint,
+.time,
+.speed,
+.speed-toggle {
+  color: var(--glass-ink-soft) !important;
+}
+
+.speed.on {
+  color: var(--coral-deep) !important;
+}
+
+.progress .track {
+  background: var(--glass-track) !important;
+  height: 4px !important;
+}
+
+.progress .fill {
+  height: 4px !important;
+}
+
+.rail-head,
+.rail-line {
+  color: var(--glass-ink-soft) !important;
+}
+
+.rail-line.on {
+  color: var(--coral-deep) !important;
+  background: rgba(255, 138, 61, 0.14) !important;
+}
+
+.rail-num {
+  color: var(--glass-ink-soft) !important;
+  opacity: 0.6;
+}
+
+/* ---------- closing card ---------- */
+
+.app.outro .curtain,
+.app.karaoke-style.outro .curtain {
+  background: linear-gradient(160deg, var(--glass-tint-strong), var(--glass-tint)) !important;
+  border: 0 !important;
+  backdrop-filter: blur(34px) saturate(1.2) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(1.2) !important;
+  box-shadow: inset 0 0 160px rgba(0, 0, 0, 0.16) !important;
+}
+
+.curtain-title {
+  color: var(--glass-ink) !important;
+}
+
+.curtain-sub,
+.curtain-tail {
+  color: var(--glass-ink-soft) !important;
+}
+
+.curtain-mark {
+  color: var(--coral-deep) !important;
+  border-color: rgba(255, 138, 61, 0.55) !important;
+  background: var(--glass-tint-soft);
+  box-shadow: inset 0 1px 0 var(--glass-highlight);
+}
+
+/* ---------- modals and menus ---------- */
+
+.bgmask {
+  background: var(--glass-scrim) !important;
+  backdrop-filter: blur(12px) saturate(1.1) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(1.1) !important;
+}
+
+.bgclose {
+  color: var(--glass-ink-soft) !important;
+  background: var(--glass-tint-soft) !important;
+  border: 1px solid var(--glass-border) !important;
+  box-shadow: inset 0 1px 0 var(--glass-highlight) !important;
+}
+
+.bghead h2 {
+  color: var(--glass-ink) !important;
+}
+
+.ctx-item {
+  color: var(--glass-ink) !important;
+}
+
+.ctx-item:hover {
+  background: rgba(255, 138, 61, 0.12) !important;
+}
+
+/* ---------- export / diagnostics ---------- */
+
+.crash {
+  border-radius: 24px !important;
+}
+
+.exportrow,
+.book-item {
+  color: var(--glass-ink) !important;
+}
+
+/* Keep the glass readable if the browser cannot blur (rare, but a solid tint
+   is better than transparent text on a photo). */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass-tint: rgba(255, 253, 248, 0.92);
+    --glass-tint-strong: rgba(255, 253, 248, 0.97);
+  }
+  html[data-theme="dark"] {
+    --glass-tint: rgba(38, 30, 24, 0.94);
+    --glass-tint-strong: rgba(52, 42, 34, 0.97);
+  }
 }

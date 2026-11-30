@@ -123,6 +123,14 @@ def api_settings_patch(patch: SettingsPatch, response: Response):
         raise HTTPException(status_code=400, detail="页面缩放无效")
     if zoom is not None and not 0.8 <= float(zoom) <= 1.5:
         raise HTTPException(status_code=400, detail="页面缩放需在 0.8 - 1.5 之间")
+    for key in ("bg_dim", "bg_blur", "karaoke_bg_dim", "karaoke_bg_blur"):
+        value = data.get(key)
+        if value is None:
+            continue
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise HTTPException(status_code=400, detail=f"{key} 需为数字")
+        if not 0 <= float(value) <= 100:
+            raise HTTPException(status_code=400, detail=f"{key} 需在 0 - 100 之间")
     return settings.save(data)
 
 

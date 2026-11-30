@@ -63,6 +63,42 @@ def test_display_defaults_include_the_playback_style(client):
     data = client.get("/api/settings").json()
     assert data["play_style"] == "default"
     assert data["karaoke_color"] == "coral"
+    assert data["bg_dim"] == 56
+    assert data["bg_blur"] == 50
+    assert data["karaoke_bg_dim"] == 0
+    assert data["karaoke_bg_blur"] == 0
+
+
+def test_background_effect_values_are_validated(client):
+    # 两套播放样式各自保存,互不覆盖
+    assert (
+        client.patch(
+            "/api/settings", json={"bg_dim": 30, "bg_blur": 80}
+        ).status_code
+        == 200
+    )
+    assert (
+        client.patch(
+            "/api/settings", json={"karaoke_bg_dim": 100, "karaoke_bg_blur": 0}
+        ).status_code
+        == 200
+    )
+    saved = client.get("/api/settings").json()
+    assert saved["bg_dim"] == 30
+    assert saved["bg_blur"] == 80
+    assert saved["karaoke_bg_dim"] == 100
+    assert saved["karaoke_bg_blur"] == 0
+
+    assert client.patch("/api/settings", json={"bg_dim": -1}).status_code == 400
+    assert client.patch("/api/settings", json={"bg_blur": 101}).status_code == 400
+    assert (
+        client.patch("/api/settings", json={"karaoke_bg_dim": "50"}).status_code
+        == 400
+    )
+    assert (
+        client.patch("/api/settings", json={"karaoke_bg_blur": True}).status_code
+        == 400
+    )
 
 
 def test_translation_and_position_defaults_are_validated(client):

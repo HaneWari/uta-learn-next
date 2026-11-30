@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { api } from "../api";
 import type { StageBackground } from "../types";
 import { useSettings } from "../lib/settings";
@@ -18,8 +19,10 @@ interface Props {
  * picked. 图片与视频共用一套状态,`kind` 决定用 <span> 还是 <video> 预览。
  */
 export function BackgroundModal({ current, onClose, onApplied }: Props) {
-  const [settings] = useSettings();
+  const [settings, update] = useSettings();
   const karaoke = settings.play_style === "karaoke";
+  const dimKey = karaoke ? "karaoke_bg_dim" : "bg_dim";
+  const blurKey = karaoke ? "karaoke_bg_blur" : "bg_blur";
   const [mode, setMode] = useState<StageBackground["mode"]>(current.mode);
   const [preview, setPreview] = useState<string | null>(current.url);
   const [kind, setKind] = useState<StageBackground["kind"]>(
@@ -27,7 +30,62 @@ export function BackgroundModal({ current, onClose, onApplied }: Props) {
   );
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [dim, setDim] = useState(settings[dimKey]);
+  const [blur, setBlur] = useState(settings[blurKey]);
   const fileRef = useRef<HTMLInputElement>(null);
+  const commitRef = useRef<number | null>(null);
+  const pendingRef = useRef<Partial<Record<"bg_dim" | "karaoke_bg_dim" | "bg_blur" | "karaoke_bg_blur", number>>>({});
+  const savedDim = settings[dimKey];
+  const savedBlur = settings[blurKey];
+
+  // 切换播放样式时,滑块跟着切到那一套值;拖动过程中的乐观更新不会
+  // 把正在拖的值弹回去,因为服务端返回的也是同一个数。
+  useEffect(() => {
+    setDim(savedDim);
+    setBlur(savedBlur);
+  }, [savedDim, savedBlur]);
+
+  useEffect(
+    () => () => {
+      if (commitRef.current) window.clearTimeout(commitRef.current);
+      // 关闭弹窗时把尚未发出的防抖写回,避免最后一下拖动丢失。
+      if (Object.keys(pendingRef.current).length) {
+        update(pendingRef.current);
+        pendingRef.current = {};
+      }
+    },
+    [update],
+  );
+
+  const commitEffect = (
+    patch: Partial<Record<"bg_dim" | "karaoke_bg_dim" | "bg_blur" | "karaoke_bg_blur", number>>,
+  ) => {
+    pendingRef.current = { ...pendingRef.current, ...patch };
+    if (commitRef.current) window.clearTimeout(commitRef.current);
+    commitRef.current = window.setTimeout(() => {
+      commitRef.current = null;
+      const pending = pendingRef.current;
+      pendingRef.current = {};
+      update(pending);
+    }, 160);
+  };
+
+  const onDim = (value: number) => {
+    setDim(value);
+    commitEffect({ [dimKey]: value });
+  };
+
+  const onBlur = (value: number) => {
+    setBlur(value);
+    commitEffect({ [blurKey]: value });
+  };
+
+  // 舞台和预览共用同一组 CSS 变量,避免预览与成片不一致。
+  const effectStyle = {
+    "--bg-dim": String(dim / 100),
+    "--bg-blur": `${(blur * 0.36).toFixed(1)}px`,
+    "--bg-over": `${(blur * 0.36 * 1.25 + 2).toFixed(1)}px`,
+  } as CSSProperties;
 
   // Esc closes; the modal is a hard overlay so nothing behind it is reachable
   useEffect(() => {
@@ -70,7 +128,7 @@ export function BackgroundModal({ current, onClose, onApplied }: Props) {
     }
   };
 
-  const previewClass = `bgpreview-img${karaoke ? " karaoke" : ""}`;
+  const previewClass = "bgpreview-img";
 
   return (
     <div className="bgmask" role="dialog" aria-modal="true" aria-label="设置背景">
@@ -83,8 +141,8 @@ export function BackgroundModal({ current, onClose, onApplied }: Props) {
         </header>
 
         <p className="bghint">
-          只改播放页的背景,配置页和导航栏不变。可以上传图片或视频,视频会静音循环。
-          默认样式会把素材模糊并压暗;卡拉OK样式按原样铺满画面,不模糊、不压暗。
+          只改播放页的背景。图片或视频会铺在毛玻璃界面后面,压暗和模糊按当前播放样式分别保存。
+          视频会静音循环。
         </p>
 
         <div className="bgoptions">
@@ -145,8 +203,48 @@ export function BackgroundModal({ current, onClose, onApplied }: Props) {
           }}
         />
 
+        {mode === "custom" ? (
+          <div className="bgeffects" style={effectStyle}>
+            <div className="bgeffect-head">
+              <b>背景效果</b>
+              <span>{karaoke ? "当前调节:卡拉OK样式" : "当前调节:默认样式"}</span>
+            </div>
+            <label className="bgslider">
+              <span className="bgslider-name">压暗</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={1}
+                value={dim}
+                onChange={(e) => onDim(Number(e.target.value))}
+              />
+              <span className="bgslider-val">{dim}%</span>
+            </label>
+            <label className="bgslider">
+              <span className="bgslider-name">模糊</span>
+              <input
+                type="range"
+                min={0}
+                max={100}
+                step={1}
+                value={blur}
+                onChange={(e) => onBlur(Number(e.target.value))}
+              />
+              <span className="bgslider-val">{blur}%</span>
+            </label>
+            <p className="bgeffect-note">
+              模糊 50% 约等于 18px;压暗 100% 会接近全黑。两套播放样式各自保存。
+            </p>
+          </div>
+        ) : (
+          <p className="bgeffect-note separate">
+            选择自定义背景后,可以在这里调节压暗与模糊。
+          </p>
+        )}
+
         {preview && (
-          <div className="bgpreview">
+          <div className="bgpreview" style={effectStyle}>
             {kind === "video" ? (
               <video
                 className={previewClass}
@@ -163,9 +261,7 @@ export function BackgroundModal({ current, onClose, onApplied }: Props) {
               />
             )}
             <span className="bgpreview-note">
-              {karaoke
-                ? "卡拉OK样式:原样铺满画面,实际效果与导出视频一致"
-                : "默认样式:模糊与压暗在这里实时预览,实际效果与导出视频一致"}
+              实时预览:压暗 {dim}% · 模糊 {blur}%;实际效果与导出视频一致
             </span>
           </div>
         )}
