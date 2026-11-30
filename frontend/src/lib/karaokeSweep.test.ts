@@ -52,6 +52,15 @@ describe("buildLine", () => {
     expect(line.glyphs.slice(0, 3).map((g) => g.ch)).toEqual(["●", "●", "●"]);
     expect(line.glyphs[0].start).toBe(4);
     expect(line.glyphs[2].end).toBe(10);
+    // 空隙也要占时间;锋面才会从上一个点平滑移到下一个点。
+    expect(line.glyphs[0].end).toBeLessThan(line.glyphs[1].start);
+    expect(line.glyphs[1].end).toBeLessThan(line.glyphs[2].start);
+    const gapMid = (line.glyphs[0].end + line.glyphs[1].start) / 2;
+    expect(sweepAt(line.glyphs, gapMid)).toMatchObject({
+      index: 0,
+      gap: true,
+    });
+    expect(sweepAt(line.glyphs, gapMid).frac).toBeCloseTo(0.5);
     expect(line.words[0].cue).toBe(true);
     // 真正的第一个词仍指向原始词序,点击/罗马音不会错位
     expect(line.words[1].wordIndex).toBe(0);

@@ -103,6 +103,22 @@ describe("karaokeFadePlan", () => {
     expect(karaokeFadePlan(segments, start + 0.3, noSplit).global).toBe(1);
   });
 
+  it("restarts the top slot after an interlude instead of keeping parity", () => {
+    // 前一句在第 3 句(上栏),间奏后的第 4 句是奇数索引;
+    // 它必须重新出现在上栏,而不是延续全曲奇偶位落到下栏。
+    const segments = [
+      seg(0, 2),
+      seg(2, 4),
+      seg(4, 6),
+      seg(30, 32),
+      seg(32, 34),
+    ];
+    const start = 30 - 6.3;
+    const mid = karaokeFadePlan(segments, start + 0.15, noSplit);
+    expect(mid.a?.index).toBe(3);
+    expect(mid.b?.index).toBe(4);
+  });
+
   it("keeps a split pre-interlude line in its two halves", () => {
     const segments = [
       seg(0, 2),

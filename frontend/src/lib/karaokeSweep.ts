@@ -75,15 +75,24 @@ export function buildLine(
   const glyphs: SweepGlyph[] = [];
   const out: SweepWord[] = [];
   // 圆点排在最前,时间固定为起唱点前 6 秒;之后才是真正的歌词。
+  // 6 秒要同时覆盖 3 个圆点和它们之间的空隙:按 CSS 的 0.4em 圆点 /
+  // 0.14em 间距分配时间,锋面才会匀速穿过空隙而不是瞬移。
   if (cueStart !== null) {
     const from = glyphs.length;
-    const span = CUE_SECONDS / CUE_DOTS;
+    const dotRatio = 0.4;
+    const gapRatio = 0.14;
+    const totalRatio = CUE_DOTS * dotRatio + (CUE_DOTS - 1) * gapRatio;
+    const dotSpan = (CUE_SECONDS * dotRatio) / totalRatio;
+    const gapSpan = (CUE_SECONDS * gapRatio) / totalRatio;
+    let at = cueStart;
     for (let i = 0; i < CUE_DOTS; i += 1) {
       glyphs.push({
         ch: "●",
-        start: cueStart + i * span,
-        end: cueStart + (i + 1) * span,
+        start: at,
+        end: at + dotSpan,
       });
+      at += dotSpan;
+      if (i < CUE_DOTS - 1) at += gapSpan;
     }
     out.push({ cue: true, groups: [{ from, to: glyphs.length }] });
   }

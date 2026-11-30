@@ -44,11 +44,29 @@ function slot(
 const withOpacity = (s: SlotSpec | null, opacity: number): SlotSpec | null =>
   s ? { ...s, opacity } : null;
 
-/** 常规两工位:偶数句在上栏 A,奇数句在下栏 B。 */
+/**
+ * 长间奏会把字幕切成新的“段”。间奏后的第一句重新落在上栏 A,而不是
+ * 延续全曲的奇偶位;否则前一句在上栏时,间奏后第一句会跑到下栏。
+ */
+function epochStartAt(segments: Segment[], index: number): number {
+  let origin = 0;
+  for (let i = 0; i < index && i < segments.length - 1; i += 1) {
+    if (startAt(segments[i + 1]) - endAt(segments[i]) >= INTERLUDE_SECONDS) {
+      origin = i + 1;
+    }
+  }
+  return origin;
+}
+
+const localSlot = (index: number, origin: number) =>
+  ((index - origin) % 2 + 2) % 2;
+
+/** 常规两工位:本段第 1 句在上栏 A,第 2 句在下栏 B,依次交替。 */
 function pairAt(
   segments: Segment[],
   index: number,
   isSplit: (i: number) => boolean,
+  origin = epochStartAt(segments, index),
 ): { a: SlotSpec | null; b: SlotSpec | null } {
   const seg = segments[index];
   if (!seg) return { a: null, b: null };
@@ -56,8 +74,9 @@ function pairAt(
     return { a: slot(index, 0, true), b: slot(index, 1, true) };
   }
   const next = index + 1 < segments.length ? index + 1 : null;
-  const a = index % 2 === 0 ? index : next;
-  const b = index % 2 === 1 ? index : next;
+  const parity = localSlot(index, origin);
+  const a = parity === 0 ? index : next;
+  const b = parity === 1 ? index : next;
   // 预告一句超长歌词时只放第一半:整句放进去会横向溢出,而下一拍
   // 它真正起唱时两半会分别占据上下栏。
   const previewPart = (i: number | null) =>
@@ -79,23 +98,25 @@ function frozenPair(
   segments: Segment[],
   index: number,
   isSplit: (i: number) => boolean,
+  origin = epochStartAt(segments, index),
 ): { a: SlotSpec | null; b: SlotSpec | null } {
-  if (isSplit(index)) return pairAt(segments, index, isSplit);
+  if (isSplit(index)) return pairAt(segments, index, isSplit, origin);
   // 上一句被拆成上下半句时,两个工位都被它占用。它唱完后不能把整句
   // 塞回一个工位(会横向溢出),也不能让另一工位预告间奏后的歌词;
   // 保留各工位原来的半句,只把该属于当前句的工位换成当前句。
   if (index > 0 && isSplit(index - 1)) {
     const prev = index - 1;
-    return index % 2 === 0
+    return localSlot(index, origin) === 0
       ? { a: slot(index, null, true), b: slot(prev, 1, true) }
       : { a: slot(prev, 0, true), b: slot(index, null, true) };
   }
-  if (index === 0) {
-    return { a: slot(0, null, true), b: null };
+  if (index === origin) {
+    return { a: slot(index, null, true), b: null };
   }
   const prev = index - 1;
-  const a = prev % 2 === 0 ? prev : index;
-  const b = prev % 2 === 1 ? prev : index;
+  const prevParity = localSlot(prev, origin);
+  const a = prevParity === 0 ? prev : index;
+  const b = prevParity === 1 ? prev : index;
   return { a: slot(a, null, true), b: slot(b, null, true) };
 }
 
