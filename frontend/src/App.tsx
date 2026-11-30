@@ -11,6 +11,8 @@ import { ExportEnvModal } from "./components/ExportEnvModal";
 import { OffsetModal } from "./components/OffsetModal";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { SettingsModal } from "./components/SettingsModal";
+import { UpdateDialog } from "./components/UpdateDialog";
+import type { UpdateInfo } from "./components/UpdateDialog";
 import { VocabBook } from "./components/VocabBook";
 import { ExportDialog } from "./components/ExportDialog";
 import { ExportList } from "./components/ExportList";
@@ -43,6 +45,9 @@ export default function App() {
   const [bgOpen, setBgOpen] = useState(false);
   const [offsetOpen, setOffsetOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [updInfo, setUpdInfo] = useState<UpdateInfo | null>(null);
+  const [updOpen, setUpdOpen] = useState(false);
+  const [updApplied, setUpdApplied] = useState(false);
   const [settings, updateSettings] = useSettings();
   const [saveFailure, setSaveFailure] = useState<SaveFailure | null>(null);
   const [bookOpen, setBookOpen] = useState(false);
@@ -87,9 +92,22 @@ export default function App() {
   }, []);
 
   // 启动时静默检查更新;后端会读取「自动检查更新」开关,关闭时不联网。
+  // 有新版时只在顶栏亮一个「可更新」,不打断当前操作。
   useEffect(() => {
     if (renderMode) return;
-    void api.updateCheck(false).catch(() => undefined);
+    void api
+      .updateCheck(false)
+      .then((r) => {
+        if (r.available && r.latest) {
+          setUpdInfo({
+            current: r.current,
+            latest: r.latest,
+            kind: r.kind,
+            size: r.asset?.size,
+          });
+        }
+      })
+      .catch(() => undefined);
   }, [renderMode]);
 
   // first visit: open the reference song, or whatever is available
@@ -262,15 +280,25 @@ export default function App() {
           </button>
         </div>
 
-        {/* the gear shows on both tabs — settings are not stage-only */}
+        {/* settings and the update flag sit right next to the tab switcher;
+            they are not stage-only */}
         <button
-          className="exportbtn bgbtn gearbtn"
+          className="exportbtn bgbtn navaction"
           onClick={() => setSettingsOpen(true)}
           title="设置"
           aria-label="设置"
         >
-          ⚙
+          设置
         </button>
+        {updInfo && !updApplied && (
+          <button
+            className="exportbtn bgbtn navaction updatebtn"
+            onClick={() => setUpdOpen(true)}
+            title={`有新版本 v${updInfo.latest}`}
+          >
+            可更新
+          </button>
+        )}
 
         {/* stage-only controls: meaningless (and confusing) on the config tab,
             so they only exist once a song is actually loaded for playback */}
@@ -372,6 +400,13 @@ export default function App() {
       )}
 
       {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
+      {updOpen && updInfo && (
+        <UpdateDialog
+          info={updInfo}
+          onClose={() => setUpdOpen(false)}
+          onApplied={() => setUpdApplied(true)}
+        />
+      )}
       {exportListOpen && (
         <ExportList onClose={() => setExportListOpen(false)} />
       )}

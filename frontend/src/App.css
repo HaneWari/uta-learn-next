@@ -3357,6 +3357,30 @@ html[data-theme="dark"] .btn.danger {
   flex: 0 0 auto;
 }
 
+/* 设置 / 可更新 紧挨着左侧页面切换开关,不吃右侧的 auto 间距 */
+.tabbar .bgbtn.navaction {
+  margin-left: 0;
+}
+
+.tabbar .updatebtn {
+  color: var(--coral-deep);
+  border-color: rgba(242, 98, 31, 0.55);
+  background: rgba(255, 138, 61, 0.1);
+}
+
+.tabbar .updatebtn:hover:not(:disabled) {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(160deg, var(--coral), var(--coral-deep));
+}
+
+html[data-theme="dark"] .tabbar .updatebtn,
+.shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .updatebtn {
+  color: #ffa366;
+  border-color: rgba(255, 138, 61, 0.6);
+  background: rgba(255, 138, 61, 0.12);
+}
+
 .export-toast {
   position: absolute;
   top: 74px;
@@ -4695,6 +4719,132 @@ html[data-theme="dark"] .modetoggle.on {
   padding-bottom: 10px;
 }
 
+/* ---------- 顶栏「可更新」弹窗 ---------- */
+
+.bgmodal.updatedlg {
+  width: min(520px, 100%);
+}
+
+.upd-vers {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 14px;
+  padding: 12px 0 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.upd-cur {
+  font-size: calc(18px * var(--ui-scale, 1));
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.upd-arrow {
+  color: var(--muted);
+}
+
+.upd-new {
+  font-size: calc(26px * var(--ui-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--coral-deep);
+}
+
+.upd-meta {
+  display: flex;
+  gap: 40px;
+  margin: 14px 0 0;
+  padding: 0 2px;
+}
+
+.upd-meta > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.upd-meta dt {
+  font-size: calc(11.5px * var(--ui-scale, 1));
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.upd-meta dd {
+  margin: 0;
+  font-size: calc(14.5px * var(--ui-scale, 1));
+  font-weight: 600;
+  color: var(--body);
+}
+
+.upd-notes {
+  margin: 16px 0 0;
+  font-size: calc(13.5px * var(--ui-scale, 1));
+  line-height: 1.7;
+  color: var(--body-soft);
+}
+
+.upd-notes a {
+  color: var(--coral-deep);
+  font-weight: 600;
+}
+
+.upd-note-warn {
+  margin: 10px 0 0;
+  font-size: calc(12.5px * var(--ui-scale, 1));
+  line-height: 1.7;
+  color: var(--accent-ink);
+}
+
+.upd-progress {
+  margin-top: 18px;
+}
+
+.upd-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--chip);
+  overflow: hidden;
+}
+
+.upd-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 138, 61, 0.75), var(--coral-deep));
+  transition: width 0.3s ease;
+}
+
+.upd-pct {
+  display: block;
+  margin-top: 6px;
+  font-size: calc(12px * var(--ui-scale, 1));
+  text-align: right;
+  color: var(--body-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.upd-error {
+  margin: 12px 0 0;
+  font-size: calc(13px * var(--ui-scale, 1));
+  line-height: 1.6;
+  color: #c0392b;
+}
+
+.upd-ready {
+  margin: 18px 0 0;
+  font-size: calc(15px * var(--ui-scale, 1));
+  line-height: 1.8;
+  color: var(--body);
+}
+
+.upd-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 22px;
+}
+
 .setbody {
   display: grid;
   grid-template-columns: 132px 1fr;
@@ -4873,6 +5023,62 @@ html[data-theme="dark"] .modetoggle.on {
   font-size: calc(11.5px * var(--ui-scale, 1));
   line-height: 1.6;
   color: rgba(110, 89, 70, 0.86);
+}
+
+/* 关于页:应用名 + 版本号居中对齐,右侧 Star 引导 */
+.setrow.about-hero {
+  align-items: center;
+  gap: 20px;
+}
+
+.about-id {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  text-align: center;
+}
+
+.about-name {
+  font-size: calc(17px * var(--ui-scale, 1));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--heading);
+}
+
+.about-ver {
+  font-size: calc(23px * var(--ui-scale, 1));
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: var(--coral-deep);
+  font-variant-numeric: tabular-nums;
+}
+
+.about-support {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-left: auto;
+}
+
+.star-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(160deg, var(--coral), var(--coral-deep));
+  text-decoration: none;
+  font-size: calc(13.5px * var(--ui-scale, 1));
+  box-shadow: 0 10px 22px -14px rgba(242, 98, 31, 0.95);
+}
+
+.star-btn:hover:not(:disabled) {
+  color: #fff;
+  border-color: transparent;
+  filter: brightness(1.05);
 }
 
 .layer-tags {
@@ -5372,8 +5578,21 @@ html[data-theme="dark"] .btn {
   color: var(--ink);
 }
 
+/* 主按钮在深色主题里也要保持珊瑚色,否则会被上面的 .btn 规则盖掉 */
+html[data-theme="dark"] .btn.primary {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(160deg, var(--coral), var(--coral-deep));
+}
+
 html[data-theme="dark"] .btn:hover:not(:disabled) {
   background: var(--surface-2);
+}
+
+/* hover 规则写在通用 .btn:hover 之后,否则会被它覆盖回深色底 */
+html[data-theme="dark"] .btn.primary:hover:not(:disabled) {
+  color: #fff;
+  background: linear-gradient(160deg, var(--coral), var(--coral-deep));
 }
 
 html[data-theme="dark"] .btn.ghost {

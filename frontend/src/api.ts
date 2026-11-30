@@ -217,6 +217,8 @@ export const api = {
         kind?: "patch" | "full";
         runtime_changed?: boolean;
         notes?: string;
+        /** the asset the updater would download (patch or full package) */
+        asset?: { name?: string; size?: number; version?: string };
         /** set when the latest release predates the updater (no manifest) */
         note?: string;
         error?: string;
