@@ -358,6 +358,14 @@ python tools/check_export_sync.py exports/xxx.mp4 --audio localdata/<歌名>/aud
 
 ---
 
+## 歌词分享卡片
+
+生成好的歌可以从右侧「歌词列表」打开分享卡片:整首或单句、六套版式、封面取色、
+振假名 / 罗马音 / 中文翻译、日期 / 进度 / 二维码 / 生词卡,导出 1080、1620、2160 px
+的 PNG。封面、配色与版式都能在预览里实时调整,所有处理都在本机完成。
+
+---
+
 ## 许可与署名
 
 本项目以 **GNU General Public License v3.0** 发布，全文见 [`LICENSE`](LICENSE)。

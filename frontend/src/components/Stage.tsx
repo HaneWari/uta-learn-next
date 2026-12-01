@@ -10,6 +10,7 @@ import { ShortcutHelp } from "./ShortcutHelp";
 import { WordPopover } from "./WordPopover";
 import type { WordHit } from "./WordPopover";
 import { LyricsRail } from "./LyricsRail";
+import { ShareCardModal } from "./ShareCardModal";
 import { useViewStore } from "../store/viewStore";
 import type { LayerKey } from "../store/viewStore";
 import { Player } from "./Player";
@@ -218,6 +219,10 @@ const toggleTrans = () => {
 
   const playback = usePlayback(audioRef, visibleSegments);
   const [helpOpen, setHelpOpen] = useState(false);
+  const [shareOpen, setShareOpen] = useState(false);
+  const [shareFocus, setShareFocus] = useState<number | null>(null);
+  const [shareAnchor, setShareAnchor] = useState<number | null>(null);
+  const [shareTime, setShareTime] = useState(0);
   const [wordHit, setWordHit] = useState<WordHit | null>(null);
   const [settings] = useSettings();
   const karaoke = settings.play_style === "karaoke";
@@ -338,7 +343,8 @@ const toggleTrans = () => {
   });
 
   useEffect(() => {
-    if (render) return;
+    // 分享卡片是模态编辑器,舞台快捷键在它打开时全部让位。
+    if (render || shareOpen) return;
     const onKey = (e: KeyboardEvent) => {
       const action = resolveShortcut(e);
       if (!action) return;
@@ -348,7 +354,7 @@ const toggleTrans = () => {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [render]);
+  }, [render, shareOpen]);
 
   return (
     <div
@@ -505,6 +511,17 @@ const toggleTrans = () => {
           open={railOpen}
           onOpen={() => setRailOpen(true)}
           onClose={() => setRailOpen(false)}
+          onShare={(segmentId) => {
+            setShareTime(audioRef.current?.currentTime ?? 0);
+            setShareAnchor(
+              segmentId ??
+                visibleSegments[syncState.displayIndex]?.id ??
+                null,
+            );
+            setShareFocus(segmentId ?? null);
+            setShareOpen(true);
+            setRailOpen(false);
+          }}
           onSeek={(seg) => {
             const a = audioRef.current;
             if (a) {
@@ -512,6 +529,17 @@ const toggleTrans = () => {
               void a.play();
             }
           }}
+        />
+      )}
+
+      {shareOpen && !render && (
+        <ShareCardModal
+          songData={songData}
+          song={song}
+          initialFocusId={shareFocus}
+          anchorSegmentId={shareAnchor}
+          currentTime={shareTime}
+          onClose={() => setShareOpen(false)}
         />
       )}
 

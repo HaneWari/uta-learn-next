@@ -26,6 +26,7 @@ Uta Learn Next 以 **GPL-3.0** 发布。下面列出随发行包分发的第三�
 | ffmpeg(essentials 静态构建) | 见 `BUILD_INFO.json` | **GPL-3.0**(含 libx264) | 音频探测、视频合成 |
 | ffprobe | 同上 | GPL-3.0 | 时长探测 |
 | React / React DOM | 见 `frontend/package.json` | MIT | 前端 |
+| qrcode | 见 `frontend/package.json` | MIT | 分享卡片二维码 |
 | Vite / TypeScript / ESLint | 见 lock | MIT | 构建工具(不进发行包) |
 
 ffmpeg 的静态构建来自 <https://www.gyan.dev/ffmpeg/builds/>,对应源码可从
