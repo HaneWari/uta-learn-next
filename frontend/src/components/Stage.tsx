@@ -512,13 +512,11 @@ const toggleTrans = () => {
           onOpen={() => setRailOpen(true)}
           onClose={() => setRailOpen(false)}
           onShare={(segmentId) => {
+            const currentId =
+              visibleSegments[syncState.displayIndex]?.id ?? null;
             setShareTime(audioRef.current?.currentTime ?? 0);
-            setShareAnchor(
-              segmentId ??
-                visibleSegments[syncState.displayIndex]?.id ??
-                null,
-            );
-            setShareFocus(segmentId ?? null);
+            setShareAnchor(segmentId ?? currentId);
+            setShareFocus(segmentId ?? currentId);
             setShareOpen(true);
             setRailOpen(false);
           }}

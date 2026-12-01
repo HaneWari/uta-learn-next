@@ -574,16 +574,34 @@ function KaraokeLine({
        */
       const scale =
         root.width > 0 ? before.clientWidth / root.width : 1;
-      boxes = Array.from(
-        before.querySelectorAll<HTMLElement>("[data-gi]"),
-      ).map((el) => {
-        const r = el.getBoundingClientRect();
-        return {
-          left: (r.left - root.left) * scale,
-          right: (r.right - root.left) * scale,
-          height: r.height * scale,
-        };
-      });
+      /*
+       * 注音可能比它覆盖的汉字宽:如果只量 `[data-gi]` 的字形盒,注音在
+       * 首字左侧、末字右侧多出来的部分会落在锋面之外,第一帧就被 after
+       * 层染成“已唱”。把每个 ruby 组的外接盒并入组内首/末字形即可。
+       */
+      const measured: typeof boxes = [];
+      before
+        .querySelectorAll<HTMLElement>(".ruby-group")
+        .forEach((group) => {
+          const gr = group.getBoundingClientRect();
+          const glyphsInGroup = Array.from(
+            group.querySelectorAll<HTMLElement>("[data-gi]"),
+          );
+          glyphsInGroup.forEach((el, index) => {
+            const r = el.getBoundingClientRect();
+            const left = index === 0 ? Math.min(r.left, gr.left) : r.left;
+            const right =
+              index === glyphsInGroup.length - 1
+                ? Math.max(r.right, gr.right)
+                : r.right;
+            measured.push({
+              left: (left - root.left) * scale,
+              right: (right - root.left) * scale,
+              height: r.height * scale,
+            });
+          });
+        });
+      boxes = measured;
     };
     measure();
     const ro = new ResizeObserver(measure);

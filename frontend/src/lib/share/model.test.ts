@@ -133,7 +133,7 @@ describe("scope and extras", () => {
     expect(scopeIds(doc, "all", 0)).toBeNull();
   });
 
-  it("hides extras a template cannot draw", () => {
+  it("keeps QR available in every template and hides unsupported extras", () => {
     const extras = {
       ...defaultShareState().extras,
       qr: true,
@@ -142,9 +142,10 @@ describe("scope and extras", () => {
       vocab: true,
     };
     const immersive = effectiveExtras("immersive", extras);
-    expect(immersive.qr).toBe(false);
+    expect(immersive.qr).toBe(true);
     expect(immersive.note).toBe(true);
     expect(immersive.progress).toBe(true);
+    expect(immersive.vocab).toBe(false);
     const compact = effectiveExtras("compact", extras);
     expect(compact.qr).toBe(true);
     expect(compact.vocab).toBe(true);

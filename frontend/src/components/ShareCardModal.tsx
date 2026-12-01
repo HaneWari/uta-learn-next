@@ -97,13 +97,21 @@ function initialState(
   const saved = loadShareState(song);
   const duration = songData.meta.duration_seconds ?? 0;
   const hasFocus = focusId != null && songData.segments.some((s) => s.id === focusId);
+  const visible = songData.segments.filter(
+    (s) => !s.hidden && (s.lyric_override?.text ?? s.text ?? "").trim(),
+  );
+  const focusIndex = hasFocus ? visible.findIndex((s) => s.id === focusId) : -1;
+  const picked =
+    focusIndex >= 0
+      ? visible.slice(focusIndex, focusIndex + 3)
+      : visible.slice(0, 3);
   return {
     ...saved,
     ratio: TEMPLATE_INFO[saved.template].ratios.includes(saved.ratio)
       ? saved.ratio
       : TEMPLATE_INFO[saved.template].defaultRatio,
-    pick: hasFocus ? [focusId] : null,
-    focus: hasFocus ? [focusId] : [],
+    pick: picked.length ? picked.map((s) => s.id) : null,
+    focus: focusIndex >= 0 ? [focusId as number] : [],
     extras: {
       ...saved.extras,
       dateText: saved.extras.dateText || todayText(),
@@ -230,6 +238,7 @@ export function ShareCardModal({
   const [exportSize, setExportSize] = useState(1080);
   const [result, setResult] = useState<ShareRenderResult | null>(null);
   const [fontEpoch, setFontEpoch] = useState(0);
+  const [qrLogo, setQrLogo] = useState<HTMLImageElement | null>(null);
 
   const previewRef = useRef<HTMLCanvasElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -245,9 +254,23 @@ export function ShareCardModal({
   }, []);
 
   const data = useMemo(
-    () => (analysis ? { cover, analysis } : { cover, analysis: null }),
-    [cover, analysis],
+    () => ({ cover, analysis: analysis ?? null, qrLogo }),
+    [cover, analysis, qrLogo],
   );
+
+  useEffect(() => {
+    let alive = true;
+    void loadImage("/share-qr-note.png")
+      .then((image) => {
+        if (!alive) return;
+        setQrLogo(image);
+        setFontEpoch((n) => n + 1);
+      })
+      .catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // 分享卡的非歌词文字固定用 Klee One / 霞鹜文楷;canvas 不会因为字体名
   // 出现在 ctx.font 里就自动加载 @font-face,加载完成后再重绘一次预览。
@@ -1265,18 +1288,6 @@ export function ShareCardModal({
                           disabled={!extras.qr}
                         />
                       </label>
-                      <label>
-                        <span>角标</span>
-                        <input
-                          type="text"
-                          value={extras.source}
-                          onChange={(e) =>
-                            patchExtra({ source: e.target.value })
-                          }
-                          placeholder="歌手 / 专辑"
-                          disabled={!extras.qr}
-                        />
-                      </label>
                     </div>
                     {doc.youtubeUrl && (
                       <button
@@ -1286,15 +1297,11 @@ export function ShareCardModal({
                           patchExtra({
                             qr: true,
                             link: doc.youtubeUrl,
-                            source: extras.source || doc.artist,
                           })
                         }
                       >
                         用歌曲链接
                       </button>
-                    )}
-                    {!info.qr && (
-                      <p className="sc-help">当前模板不绘制二维码。</p>
                     )}
                   </div>
 
@@ -1333,14 +1340,6 @@ export function ShareCardModal({
                     </p>
                   </div>
 
-                  <div className="sc-section">
-                    <h3>署名水印</h3>
-                    <Toggle
-                      label="显示 UTA LEARN NEXT 水印"
-                      checked={state.watermark}
-                      onChange={(watermark) => patch({ watermark })}
-                    />
-                  </div>
                 </>
               )}
             </div>

@@ -25,7 +25,7 @@ DEFAULTS: dict[str, Any] = {
     # 常规
     "update_check": True,
     "telemetry": True,
-    "confirm_close": True,
+    "confirm_close": False,
     # 显示
     "particle_reading": "pron",      # pron | literal
     "long_vowel": "ou",              # ou | macron | oo

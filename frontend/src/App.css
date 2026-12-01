@@ -445,7 +445,8 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .tab.on {
-  color: #fff;
+  color: var(--coral);
+  border-color: rgba(255, 138, 61, 0.8);
 }
 
 html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar .exportbtn,
@@ -1497,7 +1498,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .tab {
-  border: 0;
+  border: 1px solid transparent;
   cursor: pointer;
   padding: 9px 26px;
   border-radius: 999px;
@@ -1516,9 +1517,10 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .tab.on {
-  color: #fff;
-  background: linear-gradient(160deg, var(--coral), var(--coral-deep));
-  box-shadow: 0 6px 18px -8px rgba(242, 98, 31, 0.9);
+  color: var(--coral-deep);
+  border-color: var(--coral);
+  background: transparent;
+  box-shadow: 0 0 0 1px rgba(255, 138, 61, 0.16);
 }
 
 .tab:disabled {
@@ -3995,6 +3997,27 @@ html[data-theme="dark"] .legacy-card header {
   color: #3a2e22;
 }
 
+.rail-head .bgclose {
+  margin-left: auto;
+}
+
+.rail-share {
+  flex: none;
+  border: 1px solid rgba(242, 98, 31, 0.5);
+  border-radius: 7px;
+  padding: 4px 9px;
+  font: inherit;
+  font-size: calc(11.5px * var(--ui-scale, 1));
+  color: var(--coral-deep);
+  background: transparent;
+  cursor: pointer;
+}
+
+.rail-share:hover {
+  border-color: var(--coral);
+  background: var(--coral-soft);
+}
+
 .rail-list {
   flex: 1;
   overflow: auto;
@@ -5534,6 +5557,11 @@ html[data-theme="dark"] .tab {
   color: #cbb9a4;
 }
 
+html[data-theme="dark"] .tab.on {
+  color: var(--coral);
+  border-color: rgba(255, 138, 61, 0.75);
+}
+
 html[data-theme="dark"] .dock {
   background: linear-gradient(
     180deg,
@@ -5834,6 +5862,18 @@ html[data-theme="dark"] .segmented button.on {
 
 html[data-theme="dark"] .speed-list button {
   color: #e6d6c4;
+}
+
+/* 深色主题下速度胶囊和选中项曾被后面的暗色规则覆盖成灰底。 */
+html[data-theme="dark"] .speeds.open .speed-toggle {
+  color: #fff;
+  border-color: transparent;
+  background: linear-gradient(160deg, var(--coral), var(--coral-deep));
+}
+
+html[data-theme="dark"] .speed-list .speed.on {
+  color: #fff;
+  background: linear-gradient(160deg, var(--coral), var(--coral-deep));
 }
 
 /* ---------- dark: remaining small text ----------

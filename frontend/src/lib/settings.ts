@@ -14,7 +14,7 @@ import type { AppSettings } from "../types";
 export const DEFAULT_SETTINGS: AppSettings = {
   update_check: true,
   telemetry: true,
-  confirm_close: true,
+  confirm_close: false,
   particle_reading: "pron",
   long_vowel: "ou",
   theme: "system",

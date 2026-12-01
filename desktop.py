@@ -231,7 +231,7 @@ def confirm_close(base: str) -> bool:
     once. Running jobs add a line to the prompt instead of being the only
     reason to ask, which is what made the feature look dead on an idle app.
     """
-    if not _setting("confirm_close", True):
+    if not _setting("confirm_close", False):
         return True
     count = _active_jobs(base)
     text = "确定要退出 Uta Learn Next 吗?"

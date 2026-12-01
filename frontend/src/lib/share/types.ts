@@ -98,6 +98,8 @@ export interface ShareCardState {
 export interface ShareAssets {
   cover: CanvasImageSource | null;
   analysis: CoverAnalysis | null;
+  /** 圆形二维码中心的音符图;未加载时绘制字符兜底。 */
+  qrLogo?: CanvasImageSource | null;
 }
 
 export interface ShareHit {

@@ -77,7 +77,7 @@ export const TEMPLATE_INFO: Record<ShareTemplate, TemplateInfo> = {
     blur: true,
     crop: false,
     progress: true,
-    qr: false,
+    qr: true,
     note: true,
     vocab: false,
   },
@@ -90,7 +90,7 @@ export const TEMPLATE_INFO: Record<ShareTemplate, TemplateInfo> = {
     blur: true,
     crop: true,
     progress: true,
-    qr: false,
+    qr: true,
     note: true,
     vocab: false,
   },
@@ -116,18 +116,18 @@ export const TEMPLATE_INFO: Record<ShareTemplate, TemplateInfo> = {
     blur: false,
     crop: false,
     progress: true,
-    qr: false,
+    qr: true,
     note: true,
     vocab: false,
   },
 };
 
 export const TEMPLATE_ORDER: ShareTemplate[] = [
+  "quiet",
   "compact",
   "classic",
   "immersive",
   "depth",
-  "quiet",
   "stage",
 ];
 

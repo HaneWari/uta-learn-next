@@ -106,18 +106,16 @@ export function LyricsRail({
       >
         <header className="rail-head">
           <h3>歌词列表</h3>
-          <div className="rail-head-actions">
-            <button
-              className="rail-share"
-              onClick={() => onShare()}
-              title="把歌词做成分享卡片"
-            >
-              分享卡片
-            </button>
-            <button className="bgclose" onClick={onClose} aria-label="收回歌词列表">
-              ×
-            </button>
-          </div>
+          <button
+            className="rail-share"
+            onClick={() => onShare()}
+            title="把歌词做成分享卡片"
+          >
+            分享卡片
+          </button>
+          <button className="bgclose" onClick={onClose} aria-label="收回歌词列表">
+            ×
+          </button>
         </header>
         <div className="rail-list" ref={listRef}>
           {segments.map((seg, index) => {

@@ -468,8 +468,6 @@ function drawMeasured(
 /* 感言                                                                */
 /* ------------------------------------------------------------------ */
 
-const NOTE_GAP = 14;
-
 interface NoteMetrics {
   lines: Atom[][];
   size: number;
@@ -613,29 +611,111 @@ function drawQR(
   size: number,
   fg: string,
   bg: string,
+  logo: CanvasImageSource | null,
 ): boolean {
   if (!text.trim()) return false;
   try {
-    const qr = QRCode.create(text, { errorCorrectionLevel: "M" });
+    // H 级容错给中心音符留出遮挡空间;圆形码仍保留三只定位角。
+    const qr = QRCode.create(text, { errorCorrectionLevel: "H" });
     const n = qr.modules.size;
     const data = qr.modules.data;
-    const cell = size / (n + 4);
+    const cx = x + size / 2;
+    const cy = y + size / 2;
+    const side = size * 0.66;
+    const cell = side / n;
+    const ox = cx - side / 2;
+    const oy = cy - side / 2;
+    const inFinder = (r: number, c: number) =>
+      (r < 7 && c < 7) ||
+      (r < 7 && c >= n - 7) ||
+      (r >= n - 7 && c < 7);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, size / 2, 0, Math.PI * 2);
     ctx.fillStyle = bg;
-    roundRect(ctx, x, y, size, size, size * 0.14);
     ctx.fill();
+
+    // 逆时针旋转 90°:标准二维码缺失的右下定位角转到大图右上方。
+    ctx.translate(cx, cy);
+    ctx.rotate(-Math.PI / 2);
+    ctx.translate(-cx, -cy);
+
     ctx.fillStyle = fg;
     for (let r = 0; r < n; r += 1) {
       for (let c = 0; c < n; c += 1) {
-        if (data[r * n + c]) {
-          ctx.fillRect(
-            x + (c + 2) * cell,
-            y + (r + 2) * cell,
-            cell + 0.05,
-            cell + 0.05,
-          );
-        }
+        if (!data[r * n + c] || inFinder(r, c)) continue;
+        ctx.beginPath();
+        ctx.arc(
+          ox + (c + 0.5) * cell,
+          oy + (r + 0.5) * cell,
+          cell * 0.46,
+          0,
+          Math.PI * 2,
+        );
+        ctx.fill();
       }
     }
+
+    const finder = (row: number, col: number) => {
+      const fx = ox + col * cell;
+      const fy = oy + row * cell;
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      roundRect(ctx, fx, fy, 7 * cell, 7 * cell, cell * 1.35);
+      ctx.fill();
+      ctx.fillStyle = bg;
+      ctx.beginPath();
+      roundRect(
+        ctx,
+        fx + cell,
+        fy + cell,
+        5 * cell,
+        5 * cell,
+        cell * 0.9,
+      );
+      ctx.fill();
+      ctx.fillStyle = fg;
+      ctx.beginPath();
+      roundRect(
+        ctx,
+        fx + 2 * cell,
+        fy + 2 * cell,
+        3 * cell,
+        3 * cell,
+        cell * 0.55,
+      );
+      ctx.fill();
+    };
+    finder(0, 0);
+    finder(0, n - 7);
+    finder(n - 7, 0);
+    ctx.restore();
+
+    // 中心音符保持正向;白底圆环让图案不会压住关键模块的视觉边界。
+    const badge = size * 0.17;
+    ctx.save();
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.arc(cx, cy, badge, 0, Math.PI * 2);
+    ctx.fill();
+    if (logo) {
+      const logoSize = badge * 1.34;
+      ctx.drawImage(
+        logo,
+        cx - logoSize / 2,
+        cy - logoSize / 2,
+        logoSize,
+        logoSize,
+      );
+    } else {
+      ctx.fillStyle = fg;
+      ctx.font = `${Math.round(badge * 1.25)}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("♪", cx, cy + badge * 0.04);
+    }
+    ctx.restore();
     return true;
   } catch {
     return false;
@@ -650,7 +730,6 @@ function drawProgress(
   right: number,
   y: number,
   draw: boolean,
-  glow = false,
 ): number {
   const w = right - x;
   const frac = progressFraction(extras);
@@ -706,19 +785,11 @@ function drawProgress(
         ctx.lineTo(headX, baseY);
         ctx.stroke();
       }
-      if (glow) {
-        ctx.save();
-        ctx.shadowColor = colors.accent;
-        ctx.shadowBlur = 12;
+      // 波浪线只保留进度本身;直线样式保留一个小圆点,但不再发光。
+      if (!wave) {
         ctx.fillStyle = colors.accent;
         ctx.beginPath();
-        ctx.arc(headX, headY, 4.2, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      } else {
-        ctx.fillStyle = colors.accent;
-        ctx.beginPath();
-        ctx.arc(headX, headY, wave ? 3.6 : 4, 0, Math.PI * 2);
+        ctx.arc(headX, headY, 4, 0, Math.PI * 2);
         ctx.fill();
       }
     }
@@ -733,69 +804,72 @@ function drawProgress(
   return 36;
 }
 
-function drawQrRow(
-  ctx: CanvasRenderingContext2D,
-  extras: ShareExtras,
-  colors: ExtraColors,
-  x: number,
-  right: number,
-  y: number,
-  size: number,
-  draw: boolean,
-): number {
-  const text = extras.link.trim();
-  const ok = draw && text ? drawQR(ctx, text, x, y, size, colors.qrFg, colors.qrBg) : !!text;
-  if (!ok) return 0;
-  if (draw) {
-    const tx = x + size + 14;
-    const maxW = right - tx - 8;
-    setFont(ctx, 400, 13, uiZhFamily());
-    ctx.fillStyle = colors.text;
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    const source = extras.source.trim();
-    ctx.fillText(
-      ellipsize(ctx, "扫码听这首歌", maxW),
-      tx,
-      y + size / 2 - (source ? 9 : 0),
-    );
-    if (source) {
-      setFont(ctx, 400, 11, uiJpFamily());
-      ctx.fillStyle = colors.sub;
-      ctx.fillText(ellipsize(ctx, source, maxW), tx, y + size / 2 + 10);
-    }
-  }
-  return size;
+const FOOTER_GAP = 20;
+const FOOTER_ITEM_GAP = 12;
+const QR_BOTTOM_PAD = 24;
+
+function qrEnabled(env: RenderEnv): boolean {
+  return env.extras.qr && !!env.extras.link.trim();
 }
 
-function drawExtras(
+/** 页脚统一顺序:进度条 → 感言/签名 → 二维码。 */
+function footerFlowHeight(
+  env: RenderEnv,
+  note: NoteMetrics | null,
+  qrSize: number,
+): number {
+  let h = FOOTER_GAP;
+  if (env.extras.progress) h += 36 + FOOTER_ITEM_GAP;
+  if (note) h += note.height + FOOTER_ITEM_GAP;
+  if (qrEnabled(env)) h += qrSize + QR_BOTTOM_PAD + FOOTER_ITEM_GAP;
+  return h;
+}
+
+/**
+ * 绘制页脚并返回页脚底部坐标。固定比例时二维码贴在卡片左下角,
+ * 感言/签名与二维码冲突时返回一个超出 H 的坐标,让 fitParams 继续压缩内容。
+ */
+function drawFooter(
   ctx: CanvasRenderingContext2D,
   env: RenderEnv,
   colors: ExtraColors,
   x: number,
   right: number,
   y: number,
+  H: number,
   draw: boolean,
-  opts: { progress: boolean; qr: boolean; qrSize: number; glow?: boolean },
+  note: NoteMetrics | null,
+  noteW: number,
+  align: "left" | "center",
+  qrSize: number,
 ): number {
-  let cursor = y;
-  if (opts.progress) {
-    cursor += drawProgress(ctx, env.extras, colors, x, right, cursor, draw, opts.glow);
+  let cursor = y + FOOTER_GAP;
+  if (env.extras.progress) {
+    cursor += drawProgress(ctx, env.extras, colors, x, right, cursor, draw);
+    cursor += FOOTER_ITEM_GAP;
   }
-  if (opts.qr) {
-    const h = drawQrRow(
-      ctx,
-      env.extras,
-      colors,
-      x,
-      right,
-      cursor + 8,
-      opts.qrSize,
-      draw,
-    );
-    if (h) cursor += h + 14;
+  if (note) {
+    cursor += drawNote(ctx, colors, note, x, cursor, noteW, align, draw);
+    cursor += FOOTER_ITEM_GAP;
   }
-  return cursor - y;
+  if (!qrEnabled(env)) return cursor;
+
+  const link = env.extras.link.trim();
+  if (H) {
+    const qrY = H - QR_BOTTOM_PAD - qrSize;
+    if (cursor > qrY - FOOTER_ITEM_GAP) {
+      return H + (cursor - (qrY - FOOTER_ITEM_GAP));
+    }
+    if (draw) {
+      drawQR(ctx, link, x, qrY, qrSize, colors.qrFg, colors.qrBg, env.qrLogo);
+    }
+    return Math.max(cursor, qrY + qrSize + QR_BOTTOM_PAD);
+  }
+
+  if (draw) {
+    drawQR(ctx, link, x, cursor, qrSize, colors.qrFg, colors.qrBg, env.qrLogo);
+  }
+  return cursor + qrSize + QR_BOTTOM_PAD;
 }
 
 function drawDate(
@@ -817,13 +891,12 @@ function drawDate(
 
 function drawSignature(
   ctx: CanvasRenderingContext2D,
-  env: RenderEnv,
   color: string,
   right: number,
   y: number,
   draw: boolean,
 ): void {
-  if (!env.state.watermark || !draw) return;
+  if (!draw) return;
   setFont(ctx, 500, 9.5, uiZhFamily());
   ctx.fillStyle = color;
   drawSpaced(ctx, "UTA LEARN NEXT", right, y, 1.6, "right");
@@ -1023,6 +1096,7 @@ interface RenderEnv {
   pal: CardPalette;
   analysis: CoverAnalysis;
   cover: CanvasImageSource;
+  qrLogo: CanvasImageSource | null;
   dark: boolean;
   jpFont: ShareCardState["jpFont"];
   zhFont: ShareCardState["zhFont"];
@@ -1327,7 +1401,7 @@ const compact: LayoutFn = (env, p, H, draw) => {
     track: pal.track,
     qrBg: "#FFFFFF",
     qrFg: "#15110D",
-    signature: withAlpha(pal.on, 0.4),
+    signature: withAlpha(pal.on, 0.6),
   };
   y += drawLyricsBlock(
     ctx,
@@ -1345,23 +1419,28 @@ const compact: LayoutFn = (env, p, H, draw) => {
   const vocabH = drawVocab(ctx, env, x, y, maxW, draw, colors);
   if (vocabH) y += vocabH + 16;
   const note = measureNote(ctx, env, spec, maxW);
-  if (note) {
-    y += drawNote(ctx, colors, note, x, y, maxW, env.state.align, draw);
-    y += NOTE_GAP;
-  }
-  y += drawExtras(ctx, env, colors, x, x + maxW, y + 6, draw, {
-    progress: env.extras.progress,
-    qr: env.extras.qr,
-    qrSize: 68,
-  });
   const dateH = drawDate(ctx, env.extras, colors.sub, x + maxW, y + 10, draw);
   if (dateH) y += dateH;
+  y = drawFooter(
+    ctx,
+    env,
+    colors,
+    x,
+    x + maxW,
+    y,
+    H,
+    draw,
+    note,
+    maxW,
+    env.state.align,
+    68,
+  );
   if (H) {
-    drawSignature(ctx, env, colors.signature, x + maxW, H - 18, draw);
-    if (draw) return H;
+    drawSignature(ctx, colors.signature, x + maxW, H - 18, draw);
+    return y > H ? y + 20 : H;
   }
-  if (draw) drawSignature(ctx, env, colors.signature, x + maxW, y + 16, draw);
-  return y + 46;
+  if (draw) drawSignature(ctx, colors.signature, x + maxW, y + 16, draw);
+  return y + 28;
 };
 
 /* ---- 经典 ---- */
@@ -1412,7 +1491,7 @@ const classic: LayoutFn = (env, p, H, draw) => {
     track: pal.track,
     qrBg: "#FFFFFF",
     qrFg: "#15110D",
-    signature: withAlpha(pal.on, 0.38),
+    signature: withAlpha(pal.on, 0.58),
   };
   y += drawLyricsBlock(
     ctx,
@@ -1430,23 +1509,28 @@ const classic: LayoutFn = (env, p, H, draw) => {
   const vocabH = drawVocab(ctx, env, x, y, maxW, draw, colors);
   if (vocabH) y += vocabH + 16;
   const note = measureNote(ctx, env, spec, maxW);
-  if (note) {
-    y += drawNote(ctx, colors, note, x, y, maxW, env.state.align, draw);
-    y += NOTE_GAP;
-  }
-  y += drawExtras(ctx, env, colors, x, x + maxW, y + 8, draw, {
-    progress: env.extras.progress,
-    qr: env.extras.qr,
-    qrSize: 64,
-  });
   const dateH = drawDate(ctx, env.extras, colors.sub, x + maxW, y + 10, draw);
   if (dateH) y += dateH;
+  y = drawFooter(
+    ctx,
+    env,
+    colors,
+    x,
+    x + maxW,
+    y,
+    H,
+    draw,
+    note,
+    maxW,
+    env.state.align,
+    64,
+  );
   if (H) {
-    drawSignature(ctx, env, colors.signature, x + maxW, H - 20, draw);
-    if (draw) return H;
+    drawSignature(ctx, colors.signature, x + maxW, H - 20, draw);
+    return y > H ? y + 20 : H;
   }
-  if (draw) drawSignature(ctx, env, colors.signature, x + maxW, y + 16, draw);
-  return y + 50;
+  if (draw) drawSignature(ctx, colors.signature, x + maxW, y + 16, draw);
+  return y + 30;
 };
 
 /* ---- 照片模板共用部分 ---- */
@@ -1460,7 +1544,7 @@ function photoInk(dark: boolean) {
         tone: "0,0,0",
         wave: "#FFFFFF",
         track: "rgba(255,255,255,0.28)",
-        signature: "rgba(255,255,255,0.44)",
+        signature: "rgba(255,255,255,0.62)",
       }
     : {
         ink: "#15171C",
@@ -1469,7 +1553,7 @@ function photoInk(dark: boolean) {
         tone: "255,255,255",
         wave: "#15171C",
         track: "rgba(21,23,28,0.24)",
-        signature: "rgba(21,23,28,0.42)",
+        signature: "rgba(21,23,28,0.6)",
       };
 }
 
@@ -1539,6 +1623,7 @@ interface PhotoBlock {
   measures: MeasuredLine[];
   spec: LineSpec;
   note: NoteMetrics | null;
+  footerH: number;
 }
 
 function photoBlock(
@@ -1566,8 +1651,8 @@ function photoBlock(
     measures.reduce((sum, m) => sum + m.total, 0) +
     Math.max(0, measures.length - 1) * gap;
   const note = measureNote(ctx, env, spec, maxW);
-  const bottomPad =
-    34 + (env.extras.progress ? 44 : 0) + (note ? note.height + 18 : 0);
+  const footerH = footerFlowHeight(env, note, 56);
+  const bottomPad = 16 + footerH;
   return {
     top: Math.max(132, H - bottomPad - height),
     height,
@@ -1575,6 +1660,7 @@ function photoBlock(
     measures,
     spec,
     note,
+    footerH,
   };
 }
 
@@ -1614,42 +1700,30 @@ function drawPhotoLyrics(
     pushHit(env, m.line, x, y, maxW, m.total, 20);
     y += m.total;
   });
-  if (block.note) {
-    const colors: ExtraColors = {
-      text: ink.ink,
-      sub: ink.ink2,
-      accent: ink.wave,
-      track: ink.track,
-      qrBg: "#FFFFFF",
-      qrFg: "#15110D",
-      signature: ink.signature,
-    };
-    y += 18;
-    drawNote(
-      ctx,
-      colors,
-      block.note,
-      x,
-      y,
-      maxW,
-      env.state.align,
-      draw,
-    );
-  }
-  if (env.extras.progress && draw) {
-    const py = H - 58;
-    const colors: ExtraColors = {
-      text: ink.ink,
-      sub: ink.sub,
-      accent: ink.wave,
-      track: ink.track,
-      qrBg: "#FFFFFF",
-      qrFg: "#15110D",
-      signature: ink.signature,
-    };
-    drawProgress(ctx, env.extras, colors, 32, DESIGN_WIDTH - 32, py, true, true);
-  }
-  drawSignature(ctx, env, ink.signature, DESIGN_WIDTH - 32, H - 16, draw);
+  const colors: ExtraColors = {
+    text: ink.ink,
+    sub: ink.ink2,
+    accent: ink.wave,
+    track: ink.track,
+    qrBg: "#FFFFFF",
+    qrFg: "#15110D",
+    signature: ink.signature,
+  };
+  drawFooter(
+    ctx,
+    env,
+    colors,
+    x,
+    DESIGN_WIDTH - 32,
+    y,
+    H,
+    draw,
+    block.note,
+    maxW,
+    env.state.align,
+    56,
+  );
+  drawSignature(ctx, ink.signature, DESIGN_WIDTH - 32, H - 16, draw);
 }
 
 function drawPhotoBackground(
@@ -1673,8 +1747,7 @@ const immersive: LayoutFn = (env, p, H, draw) => {
   const ink = photoInk(env.dark);
   const spec = specFor("immersive", p.fs, env.gapMult);
   const block = photoBlock(ctx, env, p, H, spec);
-  const required =
-    132 + block.height + 86 + (block.note ? block.note.height + 18 : 0);
+  const required = 132 + block.height + block.footerH + 16;
   if (!draw) return required;
   const sigma = env.state.blur === "light" ? 4 : env.state.blur === "heavy" ? 18 : 10;
   drawPhotoBackground(ctx, env, H, sigma, draw);
@@ -1716,8 +1789,7 @@ const depth: LayoutFn = (env, p, H, draw) => {
   const ink = photoInk(env.dark);
   const spec = specFor("depth", p.fs, env.gapMult);
   const block = photoBlock(ctx, env, p, H, spec);
-  const required =
-    132 + block.height + 86 + (block.note ? block.note.height + 18 : 0);
+  const required = 132 + block.height + block.footerH + 16;
   if (!draw) return required;
   const fx = env.state.cropX ?? env.analysis.focus.x ?? 0.5;
   const sigma = env.state.blur === "light" ? 12 : env.state.blur === "heavy" ? 34 : 22;
@@ -1813,7 +1885,7 @@ const quiet: LayoutFn = (env, p, H, draw) => {
     track: pal.track,
     qrBg: "#FFFFFF",
     qrFg: "#15110D",
-    signature: withAlpha(pal.on, 0.36),
+    signature: withAlpha(pal.on, 0.56),
   };
 
   if (draw) {
@@ -1880,22 +1952,26 @@ const quiet: LayoutFn = (env, p, H, draw) => {
   const vocabH = drawVocab(ctx, env, x, y, maxW - 30, draw, colors);
   if (vocabH) y += vocabH + 14;
   const note = measureNote(ctx, env, spec, lyricW);
-  if (note) {
-    y += drawNote(ctx, colors, note, x, y, lyricW, env.state.align, draw);
-    y += NOTE_GAP;
-  }
-  const extrasH = drawExtras(ctx, env, colors, x, DESIGN_WIDTH - x, y, draw, {
-    progress: env.extras.progress,
-    qr: env.extras.qr,
-    qrSize: 60,
-  });
-  y += extrasH;
+  y = drawFooter(
+    ctx,
+    env,
+    colors,
+    x,
+    DESIGN_WIDTH - x,
+    y,
+    H,
+    draw,
+    note,
+    lyricW,
+    env.state.align,
+    60,
+  );
   if (H) {
-    drawSignature(ctx, env, colors.signature, DESIGN_WIDTH - x, H - 22, draw);
-    if (draw) return H;
+    drawSignature(ctx, colors.signature, DESIGN_WIDTH - x, H - 22, draw);
+    return y > H ? y + 20 : H;
   }
-  if (draw) drawSignature(ctx, env, colors.signature, DESIGN_WIDTH - x, y + 22, draw);
-  return y + 54;
+  if (draw) drawSignature(ctx, colors.signature, DESIGN_WIDTH - x, y + 22, draw);
+  return y + 32;
 };
 
 /* ---- 舞台 ---- */
@@ -1915,7 +1991,7 @@ const stage: LayoutFn = (env, p, H, draw) => {
     track: "rgba(247,238,227,0.18)",
     qrBg: "#FFFFFF",
     qrFg: "#15110D",
-    signature: "rgba(247,238,227,0.38)",
+    signature: "rgba(247,238,227,0.58)",
   };
 
   const title = env.state.showTitle ? env.doc.title.trim() : "";
@@ -1938,13 +2014,12 @@ const stage: LayoutFn = (env, p, H, draw) => {
     measures.reduce((sum, m) => sum + m.total, 0) +
     Math.max(0, measures.length - 1) * gap;
   const note = measureNote(ctx, env, spec, maxW);
-  const noteH = note ? note.height + 18 : 0;
-  const progressH = env.extras.progress ? 54 : 24;
+  const footerH = footerFlowHeight(env, note, 60);
   const bottomPad = 30;
-  const natural = headerH + 24 + blockH + noteH + progressH + bottomPad;
+  const natural = headerH + 24 + blockH + footerH + bottomPad;
   const totalH = H || Math.max(720, natural);
   const topLimit = headerH + 24;
-  const bottomLimit = totalH - bottomPad - progressH - noteH;
+  const bottomLimit = totalH - bottomPad - footerH;
   let y = H
     ? Math.max(topLimit, Math.min(bottomLimit - blockH, (topLimit + bottomLimit - blockH) / 2))
     : topLimit;
@@ -2060,28 +2135,21 @@ const stage: LayoutFn = (env, p, H, draw) => {
     y += m.total;
   });
 
-  if (note) {
-    drawNote(
-      ctx,
-      colors,
-      note,
-      x,
-      y + 18,
-      maxW,
-      env.state.align,
-      draw,
-    );
-    y += 18 + note.height;
-  }
-
-  if (env.extras.progress) {
-    const py = H ? totalH - 30 - 36 : y + 22;
-    if (draw) {
-      drawProgress(ctx, env.extras, colors, x, DESIGN_WIDTH - x, py, true, true);
-    }
-    y = py + 36;
-  }
-  if (draw) drawSignature(ctx, env, colors.signature, DESIGN_WIDTH - x, totalH - 12, true);
+  drawFooter(
+    ctx,
+    env,
+    colors,
+    x,
+    DESIGN_WIDTH - x,
+    y,
+    H,
+    draw,
+    note,
+    maxW,
+    env.state.align,
+    60,
+  );
+  if (draw) drawSignature(ctx, colors.signature, DESIGN_WIDTH - x, totalH - 12, true);
   return natural;
 };
 
@@ -2136,6 +2204,7 @@ export function renderShareCard(
     pal,
     analysis,
     cover,
+    qrLogo: assets.qrLogo ?? null,
     dark,
     jpFont: state.jpFont,
     zhFont: state.zhFont,

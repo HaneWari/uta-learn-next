@@ -509,6 +509,13 @@
   align-items: stretch;
 }
 
+.sc-cover-row .sc-secondary {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 0 12px;
+  cursor: pointer;
+}
+
 .sc-cover-card {
   flex: 1;
   min-width: 0;
