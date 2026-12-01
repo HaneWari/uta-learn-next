@@ -19,6 +19,7 @@ export function LyricsRail({
   onOpen,
   onClose,
   onSeek,
+  onShare,
 }: {
   segments: Segment[];
   activeId: number | null;
@@ -26,6 +27,8 @@ export function LyricsRail({
   onOpen: () => void;
   onClose: () => void;
   onSeek: (segment: Segment) => void;
+  /** 不传 id = 整首;传 id = 从这一句开始 */
+  onShare: (segmentId?: number) => void;
 }) {
   const listRef = useRef<HTMLDivElement | null>(null);
   const activeRef = useRef<HTMLButtonElement | null>(null);
@@ -103,9 +106,18 @@ export function LyricsRail({
       >
         <header className="rail-head">
           <h3>歌词列表</h3>
-          <button className="bgclose" onClick={onClose} aria-label="收回歌词列表">
-            ×
-          </button>
+          <div className="rail-head-actions">
+            <button
+              className="rail-share"
+              onClick={() => onShare()}
+              title="把歌词做成分享卡片"
+            >
+              分享卡片
+            </button>
+            <button className="bgclose" onClick={onClose} aria-label="收回歌词列表">
+              ×
+            </button>
+          </div>
         </header>
         <div className="rail-list" ref={listRef}>
           {segments.map((seg, index) => {
@@ -115,8 +127,8 @@ export function LyricsRail({
                 .map((w) => w.text)
                 .join("");
             return (
+              <div className="rail-row" key={seg.id}>
               <button
-                key={seg.id}
                 ref={seg.id === activeId ? activeRef : undefined}
                 className={`rail-line${seg.id === activeId ? " on" : ""}`}
                 onClick={() => onSeek(seg)}
@@ -126,6 +138,15 @@ export function LyricsRail({
                 <span className="rail-text">{text || "（空行）"}</span>
                 <span className="rail-num">{index + 1}</span>
               </button>
+              <button
+                className="rail-line-share"
+                onClick={() => onShare(seg.id)}
+                title="分享这一句"
+                aria-label={`分享第 ${index + 1} 句`}
+              >
+                ↗
+              </button>
+              </div>
             );
           })}
         </div>
