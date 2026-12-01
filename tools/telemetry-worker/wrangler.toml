@@ -5,13 +5,17 @@ compatibility_date = "2026-01-01"
 # Custom domain, not *.workers.dev: workers.dev is effectively unreachable from
 # mainland China, which would bias the counts toward VPN users.
 routes = [
-  { pattern = "stats.kibicloud.top/v1/ping", custom_domain = true }
+  { pattern = "stats.kibicloud.top", custom_domain = true }
 ]
 
 [[d1_databases]]
 binding = "DB"
 database_name = "uta-learn-next-stats"
 database_id = "<create with: wrangler d1 create uta-learn-next-stats>"
+
+[triggers]
+# 每天 04:00 UTC(北京时间 12:00)把 400 天前的原始心跳汇总后删除。
+crons = ["0 4 * * *"]
 
 [observability]
 # request logs stay off on purpose: the worker must not record who pinged

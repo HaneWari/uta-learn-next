@@ -22,5 +22,17 @@ SELECT os, COUNT(DISTINCT iid) AS installs
 FROM pings WHERE day >= date('now', '-30 day')
 GROUP BY os ORDER BY installs DESC;
 
--- 保留 400 天原始数据
-DELETE FROM pings WHERE day < date('now', '-400 day');
+-- 历史日活:400 天以内来自原始表,更早的来自 daily 汇总
+SELECT day, dau FROM (
+  SELECT day, installs AS dau FROM daily
+  WHERE day < date('now', '-400 day')
+  UNION ALL
+  SELECT day, COUNT(DISTINCT iid) AS dau FROM pings
+  WHERE day >= date('now', '-400 day')
+  GROUP BY day
+) ORDER BY day DESC LIMIT 90;
+
+-- 汇总表本身(通常只在排障时手动看)
+SELECT * FROM daily ORDER BY day DESC LIMIT 90;
+
+-- 注意:清理已经由 Worker 的每日 Cron 自动执行,不需要手动 DELETE。

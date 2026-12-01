@@ -13,6 +13,7 @@ const UUID_V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f
 const SEMVER = /^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/;
 const OS = new Set(["win10", "win11", "other"]);
 const MAX_BODY = 256;
+const RETENTION_DAYS = 400;
 
 const headers = {
   // no CORS: this endpoint is called by the Python client, not a browser
@@ -62,6 +63,26 @@ export default {
       return new Response(null, { status: 204, headers });
     }
     return new Response(null, { status: 204, headers });
+  },
+
+  async scheduled(event, env) {
+    const cutoff = new Date(
+      event.scheduledTime - RETENTION_DAYS * 86400000,
+    )
+      .toISOString()
+      .slice(0, 10);
+    // 先汇总再删除。两条语句都按 day 幂等,即使上一次中途失败,下一次
+    // 重新汇总也不会重复计数。
+    await env.DB.batch([
+      env.DB.prepare(
+        `INSERT OR REPLACE INTO daily (day, installs)
+         SELECT day, COUNT(DISTINCT iid)
+         FROM pings
+         WHERE day < ?
+         GROUP BY day`,
+      ).bind(cutoff),
+      env.DB.prepare("DELETE FROM pings WHERE day < ?").bind(cutoff),
+    ]);
   },
 };
 

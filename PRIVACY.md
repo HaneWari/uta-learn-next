@@ -41,13 +41,14 @@ IP 之外的任何网络信息。服务端代码不读取 IP、不读取 User-Ag
 ### 服务端
 
 接收端是一个 Cloudflare Worker + D1(`stats.kibicloud.top`),代码在本仓库的
-`tools/telemetry-worker/` 里,可以自己核对。表结构只有四列:
+`tools/telemetry-worker/` 里,可以自己核对。原始表只有四列:
 
 ```sql
 pings(iid TEXT, day TEXT, v TEXT, os TEXT, PRIMARY KEY (iid, day))
 ```
 
-同一个 `iid` 同一天只记一条;原始数据保留 400 天,之后只保留按天的汇总。
+同一个 `iid` 同一天只记一条。Worker 每天把 400 天前的原始记录按天汇总到
+`daily(day, installs)`,然后删除原始行;汇总表不保留 `iid`、版本或系统分布。
 
 ### 怎么理解这些数字
 
