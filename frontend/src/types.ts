@@ -4,6 +4,7 @@
    it returns verbatim, and the UI's own view state. `ApiSchema` is re-exported
    so a caller can type a response without importing the generated file. */
 import type { components } from "./api-types";
+import type { JpFont, ZhFont } from "./lib/fonts";
 
 export type ApiSchema = components["schemas"];
 
@@ -213,6 +214,10 @@ export interface AppSettings {
   karaoke_bg_dim: number;
   karaoke_bg_blur: number;
   /** 两种播放样式的字号，单位 px，全曲固定 */
+  default_jp_font: JpFont;
+  default_zh_font: ZhFont;
+  karaoke_jp_font: JpFont;
+  karaoke_zh_font: ZhFont;
   default_lyric_size: number;
   default_furigana_size: number;
   default_romaji_size: number;
@@ -252,8 +257,6 @@ export interface AppSettings {
   karaoke_scanline_enabled: boolean;
   karaoke_scanline_color: string;
   karaoke_scanline_width: number;
-  /** 字幕字体族 */
-  karaoke_font: "mincho" | "rounded";
   /** 注音 / 罗马音是否跟随走字变色、扫描线与发光 */
   karaoke_ruby_effects: boolean;
   /** 注音 / 罗马音的描边宽度 */

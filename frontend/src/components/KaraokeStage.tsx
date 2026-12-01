@@ -14,6 +14,7 @@ import { karaokeFadePlan } from "../lib/karaokeFade";
 import type { SlotSpec } from "../lib/karaokeFade";
 import { karaokePalette } from "../lib/karaokeStyle";
 import type { KaraokePalette } from "../lib/karaokeStyle";
+import { JP_FONT_STACK, ZH_FONT_STACK } from "../lib/fonts";
 import type { WordHit } from "./WordPopover";
 import { LineEditBox } from "./LineEditBox";
 import { useLineEditor } from "./LineEditor";
@@ -31,13 +32,6 @@ import { TranslationText } from "./TranslationText";
  * - 字与字之间、词与词之间由锋面平滑穿过,不会一格一格跳;
  * - 锋面上再叠一条只在字形内可见的羽化高光带。
  */
-
-const FONT_STACKS: Record<KaraokePalette["font"], string> = {
-  mincho:
-    '"Georgia", "Times New Roman", "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", "Source Han Serif SC", "Songti SC", serif',
-  rounded:
-    '"Inter", "Segoe UI", "Hiragino Maru Gothic ProN", "M PLUS Rounded 1c", "Yu Gothic", "Microsoft YaHei UI", "Microsoft YaHei", sans-serif',
-};
 
 /** 工位内容,不含每帧变化的透明度。 */
 type SlotContent = Omit<SlotSpec, "opacity">;
@@ -295,7 +289,8 @@ export function KaraokeStage({
     "--k-stroke-w": `${palette.strokeWidth}px`,
     "--k-glow": palette.glow,
     "--k-scan": palette.scanlineColor,
-    "--k-font": FONT_STACKS[palette.font],
+    "--k-font": JP_FONT_STACK[settings.karaoke_jp_font],
+    "--trans-font": ZH_FONT_STACK[settings.karaoke_zh_font],
     "--k-lyric-size": `${settings.karaoke_lyric_size}px`,
     "--k-furi-size": `${settings.karaoke_furigana_size}px`,
     "--k-romaji-size": `${settings.karaoke_romaji_size}px`,

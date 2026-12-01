@@ -217,3 +217,38 @@ def test_karaoke_style_options_are_validated(client):
         ).status_code
         == 400
     )
+
+
+def test_subtitle_fonts_are_validated(client):
+    data = client.get("/api/settings").json()
+    assert data["default_jp_font"] == "round"
+    assert data["default_zh_font"] == "wenkai"
+    assert data["karaoke_jp_font"] == "hand"
+    assert data["karaoke_zh_font"] == "wenkai"
+
+    assert (
+        client.patch(
+            "/api/settings",
+            json={
+                "default_jp_font": "klee",
+                "default_zh_font": "wenkai",
+                "karaoke_jp_font": "hand",
+                "karaoke_zh_font": "wenkai",
+            },
+        ).status_code
+        == 200
+    )
+    saved = client.get("/api/settings").json()
+    assert saved["default_jp_font"] == "klee"
+    assert saved["default_zh_font"] == "wenkai"
+    assert saved["karaoke_jp_font"] == "hand"
+    assert saved["karaoke_zh_font"] == "wenkai"
+
+    assert (
+        client.patch("/api/settings", json={"default_jp_font": "comic"}).status_code
+        == 400
+    )
+    assert (
+        client.patch("/api/settings", json={"karaoke_zh_font": "klee"}).status_code
+        == 400
+    )

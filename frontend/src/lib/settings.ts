@@ -26,6 +26,10 @@ export const DEFAULT_SETTINGS: AppSettings = {
   bg_blur: 50,
   karaoke_bg_dim: 0,
   karaoke_bg_blur: 0,
+  default_jp_font: "round",
+  default_zh_font: "wenkai",
+  karaoke_jp_font: "hand",
+  karaoke_zh_font: "wenkai",
   default_lyric_size: 84,
   default_furigana_size: 20,
   default_romaji_size: 18,
@@ -58,7 +62,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
   karaoke_scanline_enabled: true,
   karaoke_scanline_color: "#FFFFFF",
   karaoke_scanline_width: 16,
-  karaoke_font: "rounded",
   karaoke_ruby_effects: false,
   karaoke_ruby_stroke_width: 1.5,
   default_layers: {

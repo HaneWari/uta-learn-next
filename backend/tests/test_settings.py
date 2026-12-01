@@ -29,6 +29,13 @@ class TestDefaults:
         settings.SETTINGS_FILE.write_text("[1, 2]", encoding="utf-8")
         assert settings.load()["theme"] == "system"
 
+    def test_subtitle_font_defaults(self):
+        data = settings.load()
+        assert data["default_jp_font"] == "round"
+        assert data["default_zh_font"] == "wenkai"
+        assert data["karaoke_jp_font"] == "hand"
+        assert data["karaoke_zh_font"] == "wenkai"
+
 
 class TestSave:
     def test_patch_is_merged_not_replaced(self):
@@ -62,6 +69,57 @@ class TestSave:
         data = settings.load()
         assert data["ui_font"] == "m"
         assert data["page_zoom"] == 1.0
+
+    def test_old_karaoke_font_migrates_to_the_subtitle_font(self):
+        settings.SETTINGS_FILE.write_text(
+            json.dumps({"karaoke_font": "mincho"}), encoding="utf-8"
+        )
+        old = settings.load()
+        assert old["default_jp_font"] == "serif"
+        assert old["karaoke_jp_font"] == "serif"
+        settings.SETTINGS_FILE.write_text(
+            json.dumps({"karaoke_font": "rounded"}), encoding="utf-8"
+        )
+        new = settings.load()
+        assert new["default_jp_font"] == "round"
+        assert new["karaoke_jp_font"] == "round"
+
+    def test_explicit_subtitle_font_wins_over_the_legacy_key(self):
+        settings.SETTINGS_FILE.write_text(
+            json.dumps({"karaoke_font": "rounded", "stage_jp_font": "klee"}),
+            encoding="utf-8",
+        )
+        data = settings.load()
+        assert data["default_jp_font"] == "klee"
+        assert data["karaoke_jp_font"] == "klee"
+
+    def test_old_shared_zh_font_migrates_to_both_styles(self):
+        settings.SETTINGS_FILE.write_text(
+            json.dumps({"stage_zh_font": "serif"}), encoding="utf-8"
+        )
+        data = settings.load()
+        assert data["default_zh_font"] == "serif"
+        assert data["karaoke_zh_font"] == "serif"
+
+    def test_new_style_fonts_win_over_the_old_shared_font(self):
+        settings.SETTINGS_FILE.write_text(
+            json.dumps(
+                {
+                    "stage_jp_font": "serif",
+                    "stage_zh_font": "serif",
+                    "default_jp_font": "klee",
+                    "karaoke_jp_font": "hand",
+                    "default_zh_font": "wenkai",
+                    "karaoke_zh_font": "wenkai",
+                }
+            ),
+            encoding="utf-8",
+        )
+        data = settings.load()
+        assert data["default_jp_font"] == "klee"
+        assert data["karaoke_jp_font"] == "hand"
+        assert data["default_zh_font"] == "wenkai"
+        assert data["karaoke_zh_font"] == "wenkai"
 
     def test_new_song_view_is_stamped_from_layer_defaults(self):
         from app.api import config

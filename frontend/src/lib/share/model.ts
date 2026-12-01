@@ -7,6 +7,7 @@
 import type { AppSettings, Segment, SongData } from "../../types";
 import { rubyGroups } from "../../furigana";
 import { pickWords } from "../cards";
+import { JP_FONT_ORDER, ZH_FONT_ORDER } from "../fonts";
 import { shownRomaji, shownText, shownZh } from "../lyricText";
 import { effectiveWords } from "../words";
 import { FALLBACK_SEED } from "./color";
@@ -16,9 +17,9 @@ import type {
   ShareDark,
   ShareDoc,
   ShareExtras,
-  ShareFont,
   ShareLine,
   ShareLineGap,
+  ShareProgressStyle,
   ShareRatio,
   ShareRun,
   ShareStyle,
@@ -51,7 +52,7 @@ export const TEMPLATE_INFO: Record<ShareTemplate, TemplateInfo> = {
     crop: false,
     progress: true,
     qr: true,
-    note: false,
+    note: true,
     vocab: true,
   },
   classic: {
@@ -64,7 +65,7 @@ export const TEMPLATE_INFO: Record<ShareTemplate, TemplateInfo> = {
     crop: false,
     progress: true,
     qr: true,
-    note: false,
+    note: true,
     vocab: true,
   },
   immersive: {
@@ -77,7 +78,7 @@ export const TEMPLATE_INFO: Record<ShareTemplate, TemplateInfo> = {
     crop: false,
     progress: true,
     qr: false,
-    note: false,
+    note: true,
     vocab: false,
   },
   depth: {
@@ -90,7 +91,7 @@ export const TEMPLATE_INFO: Record<ShareTemplate, TemplateInfo> = {
     crop: true,
     progress: true,
     qr: false,
-    note: false,
+    note: true,
     vocab: false,
   },
   quiet: {
@@ -116,7 +117,7 @@ export const TEMPLATE_INFO: Record<ShareTemplate, TemplateInfo> = {
     crop: false,
     progress: true,
     qr: false,
-    note: false,
+    note: true,
     vocab: false,
   },
 };
@@ -146,15 +147,6 @@ export const STYLE_LABEL: Record<ShareStyle, string> = {
   paper: "纸感",
 };
 
-export const FONT_ORDER: ShareFont[] = ["sans", "serif", "round", "hand"];
-
-export const FONT_LABEL: Record<ShareFont, string> = {
-  sans: "黑体",
-  serif: "明朝",
-  round: "圆体",
-  hand: "手写",
-};
-
 export const RATIO_LABEL: Record<ShareRatio, string> = {
   auto: "长图",
   "1:1": "1:1",
@@ -181,7 +173,8 @@ export function defaultShareState(): ShareCardState {
     ratio: "auto",
     style: "tonal",
     dark: "auto",
-    font: "sans",
+    jpFont: "klee",
+    zhFont: "wenkai",
     align: "left",
     scale: 1,
     lineGap: "normal",
@@ -201,7 +194,9 @@ export function defaultShareState(): ShareCardState {
       dateText: "",
       note: false,
       noteText: "",
+      noteSign: "",
       progress: false,
+      progressStyle: "wave",
       cur: "0:00",
       dur: "0:00",
       qr: false,
@@ -233,6 +228,13 @@ export function normalizeState(raw: unknown): ShareCardState {
   const base = defaultShareState();
   if (!isRecord(raw)) return base;
   const ex = isRecord(raw.extras) ? raw.extras : {};
+  const legacyFont = pickEnum(
+    raw.font,
+    ["klee", "hand", "round", "serif", "sans"] as const,
+    "klee",
+  );
+  const legacyZh =
+    legacyFont === "klee" || legacyFont === "sans" ? "wenkai" : legacyFont;
   return {
     ...base,
     template: pickEnum(raw.template, TEMPLATE_ORDER, base.template),
@@ -243,7 +245,12 @@ export function normalizeState(raw: unknown): ShareCardState {
     ),
     style: pickEnum(raw.style, STYLE_ORDER, base.style),
     dark: pickEnum(raw.dark, ["auto", "light", "dark"] as const, base.dark),
-    font: pickEnum(raw.font, FONT_ORDER, base.font),
+    jpFont: pickEnum(raw.jpFont, JP_FONT_ORDER, legacyFont),
+    zhFont: pickEnum(
+      raw.zhFont,
+      ZH_FONT_ORDER,
+      legacyZh,
+    ),
     align: pickEnum(raw.align, ["left", "center"] as const, base.align),
     scale:
       typeof raw.scale === "number" && Number.isFinite(raw.scale)
@@ -282,8 +289,15 @@ export function normalizeState(raw: unknown): ShareCardState {
       note: typeof ex.note === "boolean" ? ex.note : base.extras.note,
       noteText:
         typeof ex.noteText === "string" ? ex.noteText : base.extras.noteText,
+      noteSign:
+        typeof ex.noteSign === "string" ? ex.noteSign : base.extras.noteSign,
       progress:
         typeof ex.progress === "boolean" ? ex.progress : base.extras.progress,
+      progressStyle: pickEnum(
+        ex.progressStyle,
+        ["wave", "line"] as const,
+        base.extras.progressStyle,
+      ),
       cur: typeof ex.cur === "string" ? ex.cur : base.extras.cur,
       dur: typeof ex.dur === "string" ? ex.dur : base.extras.dur,
       qr: typeof ex.qr === "boolean" ? ex.qr : base.extras.qr,
@@ -456,4 +470,9 @@ export const DARK_LABEL: Record<ShareDark, string> = {
   auto: "自动",
   light: "浅色",
   dark: "深色",
+};
+
+export const PROGRESS_STYLE_LABEL: Record<ShareProgressStyle, string> = {
+  wave: "波浪",
+  line: "直线",
 };

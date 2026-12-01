@@ -8,15 +8,21 @@ import {
 import type { DragEvent, MouseEvent as ReactMouseEvent } from "react";
 import { createPortal } from "react-dom";
 import type { SongData } from "../types";
+import {
+  JP_FONT_LABEL,
+  JP_FONT_ORDER,
+  ZH_FONT_LABEL,
+  ZH_FONT_ORDER,
+  ensureUiFontsLoaded,
+} from "../lib/fonts";
 import { useSettings } from "../lib/settings";
 import { analyzeCover, syntheticAnalysis } from "../lib/share/color";
 import type { CoverAnalysis } from "../lib/share/color";
 import {
   BLUR_LABEL,
   DARK_LABEL,
-  FONT_LABEL,
-  FONT_ORDER,
   LINE_GAP_MULT,
+  PROGRESS_STYLE_LABEL,
   RATIO_LABEL,
   STYLE_LABEL,
   STYLE_ORDER,
@@ -223,6 +229,7 @@ export function ShareCardModal({
   const [busy, setBusy] = useState(false);
   const [exportSize, setExportSize] = useState(1080);
   const [result, setResult] = useState<ShareRenderResult | null>(null);
+  const [fontEpoch, setFontEpoch] = useState(0);
 
   const previewRef = useRef<HTMLCanvasElement | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
@@ -241,6 +248,18 @@ export function ShareCardModal({
     () => (analysis ? { cover, analysis } : { cover, analysis: null }),
     [cover, analysis],
   );
+
+  // 分享卡的非歌词文字固定用 Klee One / 霞鹜文楷;canvas 不会因为字体名
+  // 出现在 ctx.font 里就自动加载 @font-face,加载完成后再重绘一次预览。
+  useEffect(() => {
+    let alive = true;
+    void ensureUiFontsLoaded().then(() => {
+      if (alive) setFontEpoch((n) => n + 1);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // 恢复这首歌上次用的封面,但不改动已保存的配色。
   useEffect(() => {
@@ -295,7 +314,7 @@ export function ShareCardModal({
     return () => {
       if (renderFrame.current !== null) cancelAnimationFrame(renderFrame.current);
     };
-  }, [doc, state, data, tab]);
+  }, [doc, state, data, tab, fontEpoch]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1069,20 +1088,43 @@ export function ShareCardModal({
               {tab === "type" && (
                 <>
                   <div className="sc-section">
-                    <h3>字体</h3>
-                    <div className="sc-font-grid">
-                      {FONT_ORDER.map((font) => (
+                    <h3>日文歌词字体</h3>
+                    <div className="sc-font-grid sc-font-grid-5">
+                      {JP_FONT_ORDER.map((font) => (
                         <button
                           key={font}
                           type="button"
-                          className={`sc-font sc-font-${font}${state.font === font ? " on" : ""}`}
-                          onClick={() => patch({ font })}
+                          className={`sc-font sc-font-${font}${state.jpFont === font ? " on" : ""}`}
+                          onClick={() => patch({ jpFont: font })}
                         >
                           <strong>唄</strong>
-                          <span>{FONT_LABEL[font]}</span>
+                          <span>{JP_FONT_LABEL[font]}</span>
                         </button>
                       ))}
                     </div>
+                    <p className="sc-help">
+                      影响歌词、歌名、歌手和生词;Klee One 是随包的日文手写字体。
+                    </p>
+                  </div>
+
+                  <div className="sc-section">
+                    <h3>中文翻译字体</h3>
+                    <div className="sc-font-grid sc-font-grid-5">
+                      {ZH_FONT_ORDER.map((font) => (
+                        <button
+                          key={font}
+                          type="button"
+                          className={`sc-font sc-font-${font}${state.zhFont === font ? " on" : ""}`}
+                          onClick={() => patch({ zhFont: font })}
+                        >
+                          <strong>文</strong>
+                          <span>{ZH_FONT_LABEL[font]}</span>
+                        </button>
+                      ))}
+                    </div>
+                    <p className="sc-help">
+                      影响翻译、感言和生词释义;霞鹜文楷是随包的中文字体。
+                    </p>
                   </div>
 
                   <div className="sc-section">
@@ -1134,14 +1176,6 @@ export function ShareCardModal({
                     />
                   </div>
 
-                  <div className="sc-section">
-                    <h3>署名</h3>
-                    <Toggle
-                      label="显示 UTA LEARN NEXT 水印"
-                      checked={state.watermark}
-                      onChange={(watermark) => patch({ watermark })}
-                    />
-                  </div>
                 </>
               )}
 
@@ -1195,6 +1229,18 @@ export function ShareCardModal({
                           disabled={!extras.progress}
                         />
                       </label>
+                    </div>
+                    <div className="sc-style-row">
+                      <span className="sc-style-label">样式</span>
+                      <Seg
+                        ariaLabel="进度条样式"
+                        value={extras.progressStyle}
+                        options={(["wave", "line"] as const).map((style) => ({
+                          value: style,
+                          label: PROGRESS_STYLE_LABEL[style],
+                        }))}
+                        onChange={(progressStyle) => patchExtra({ progressStyle })}
+                      />
                     </div>
                   </div>
 
@@ -1254,7 +1300,7 @@ export function ShareCardModal({
 
                   <div className="sc-section">
                     <div className="sc-section-head">
-                      <h3>角落小字</h3>
+                      <h3>感言</h3>
                       <Toggle
                         label="显示"
                         checked={extras.note}
@@ -1262,7 +1308,7 @@ export function ShareCardModal({
                       />
                     </div>
                     <textarea
-                      rows={2}
+                      rows={3}
                       value={extras.noteText}
                       onChange={(e) =>
                         patchExtra({ noteText: e.target.value })
@@ -1270,9 +1316,30 @@ export function ShareCardModal({
                       placeholder="例如:今天也在慢慢学日语。"
                       disabled={!extras.note}
                     />
-                    {!info.note && (
-                      <p className="sc-help">当前模板不绘制角落小字。</p>
-                    )}
+                    <label className="sc-field">
+                      <span>签名(可选)</span>
+                      <input
+                        type="text"
+                        value={extras.noteSign}
+                        onChange={(e) =>
+                          patchExtra({ noteSign: e.target.value })
+                        }
+                        placeholder="你的名字"
+                        disabled={!extras.note}
+                      />
+                    </label>
+                    <p className="sc-help">
+                      感言会自动包上中文双引号放在卡片底部;填写签名后,右下角会显示「—— 签名」。
+                    </p>
+                  </div>
+
+                  <div className="sc-section">
+                    <h3>署名水印</h3>
+                    <Toggle
+                      label="显示 UTA LEARN NEXT 水印"
+                      checked={state.watermark}
+                      onChange={(watermark) => patch({ watermark })}
+                    />
                   </div>
                 </>
               )}

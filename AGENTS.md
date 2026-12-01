@@ -96,8 +96,15 @@ cd frontend && npx eslint src && npx tsc --noEmit && npm test && npm run build
   furigana/romaji in the before colours and hides their scan layer;
   `karaoke_ruby_effects` opts them into the wipe, stroke, scanline and glow.
 - **Karaoke font must be re-declared on `.surface`** — the global `.surface`
-  rule picks `--serif` for the default style, so `--k-font` only wins when
+  rule picks `--lyric-font` for the default style, so `--k-font` only wins when
   `.karaoke-text-row .surface` applies it explicitly.
+- **Fonts are per stage, not global** — `default_jp_font` / `default_zh_font`
+  drive the default stage, `karaoke_jp_font` / `karaoke_zh_font` drive the
+  karaoke stage. The share card keeps its own `jpFont` / `zhFont`. Non-subtitle
+  text (UI, vocab cards, card titles/notes/signatures) is fixed to WenKai for
+  Chinese and Klee One for Japanese via `UI_JP_FONT_STACK` /
+  `UI_ZH_FONT_STACK`; never reuse the lyric font for it. Keep every stack in
+  `lib/fonts.ts`; canvas must await `ensureUiFontsLoaded()` before drawing.
 - **Karaoke rows align at `flex-end`** — `baseline` resolves to the ruby line on
   words that carry furigana, which sinks the kanji one row below the kana.
   Keep `.karaoke-text-row` at `align-items: flex-end`.

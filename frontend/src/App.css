@@ -11,6 +11,16 @@
   font-display: swap;
 }
 
+/* 日文字幕可选的随包字体;只保留 Regular,字重范围声明成 400–700,
+   避免 canvas 在 500/700 字重下回退到系统字体。 */
+@font-face {
+  font-family: "Klee One";
+  src: url("/fonts/KleeOne-Regular.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --paper: #f7f0e3;
   --paper-2: #fdf8ee;
@@ -44,12 +54,16 @@
   --coral-soft: rgba(255, 138, 61, 0.14);
   --coral-glow: rgba(255, 138, 61, 0.3);
 
-  /* 一套字体走到底:拉丁优先 Inter / Segoe UI,中文统一走随包的霞鹜文楷,
-     日文 Yu Gothic UI / Hiragino。页面 lang 是 zh-CN,日文歌词另用
-     lang="ja" 标记,浏览器才会挑正确的字形。 */
-  --serif: "Yu Mincho", "YuMincho", "Hiragino Mincho ProN", "Noto Serif JP",
-    "LXGW WenKai Lite", "Source Han Serif SC", "Noto Serif CJK SC", "Songti SC",
-    "SimSun", serif;
+  /* 界面基础字体:拉丁优先 Inter / Segoe UI,中文统一走随包的霞鹜文楷,
+     日文 Yu Gothic UI / Hiragino。字幕的日文/中文两条独立字体链由
+     lib/fonts.ts 通过 --lyric-font / --trans-font 注入。 */
+  /* 界面里的标题、歌曲名、词条等非字幕文字同样回到随包字体:
+     中文霞鹜文楷,日文元素再通过 --ui-jp 切到 Klee One。 */
+  --serif: "LXGW WenKai Lite", "Source Han Serif SC", "Noto Serif CJK SC",
+    "Songti SC", "SimSun", "Yu Mincho", "YuMincho", "Hiragino Mincho ProN",
+    "Noto Serif JP", serif;
+  --ui-jp: "Klee One", "LXGW WenKai Lite", "Kaiti SC", "KaiTi", "Yu Mincho",
+    serif;
   --sans: "Inter", "Segoe UI Variable Text", "Segoe UI", "Helvetica Neue",
     "LXGW WenKai Lite", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC",
     "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans SC", system-ui,
@@ -179,7 +193,7 @@ body {
 }
 
 .next-text {
-  font-family: var(--serif);
+  font-family: var(--lyric-font, var(--serif));
   font-size: calc(var(--lyric-size, 84px) * 0.46);
   letter-spacing: 0.1em;
   color: rgba(45, 36, 27, 0.9);
@@ -231,7 +245,7 @@ body {
 
 .furi {
   min-height: calc(var(--furi-size, 20px) * 1.35);
-  font-family: var(--serif);
+  font-family: var(--lyric-font, var(--serif));
   font-size: var(--furi-size, 20px);
   letter-spacing: 0.07em;
   color: rgba(52, 40, 29, 0.96);
@@ -239,7 +253,7 @@ body {
 
 .surface {
   display: inline-flex;
-  font-family: var(--serif);
+  font-family: var(--lyric-font, var(--serif));
   /* 字号由用户固定;超长句交给 .cur-line 按词折行,不再按字数缩小 */
   font-size: var(--lyric-size, 84px);
   font-weight: 500;
@@ -289,12 +303,22 @@ body {
 }
 
 .zh-line {
+  font-family: var(--trans-font, var(--sans));
   font-size: var(--trans-size, 28px);
   letter-spacing: 0.1em;
   color: #43301f;
   --trans-before: #43301f;
   --trans-hot: var(--coral-deep);
   --trans-stroke-w: 0px;
+}
+
+/* 默认样式的翻译没有描边设置;部分 Chromium 在 paint-order: stroke fill
+   且描边透明时仍会描出一条极细的浅色边。这里显式清零宽度而不只依赖
+   透明色,卡拉OK翻译的描边规则不受影响。 */
+.zh-line .trans-before,
+.zh-line .trans-after {
+  -webkit-text-stroke: 0 transparent;
+  paint-order: fill;
 }
 
 /* ---------- 起唱提示(两种样式共用结构,配色各自定义) ---------- */
@@ -513,7 +537,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 
 .karaoke-zh {
   min-width: 0;
-  font-family: var(--sans);
+  font-family: var(--trans-font, var(--sans));
   font-size: var(--k-trans-size, 30px);
   font-weight: 800;
   line-height: 1.2;
@@ -549,11 +573,6 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
   flex: 0 1 auto;
   color: var(--k-color);
   text-shadow: 0 0 14px var(--k-glow);
-}
-
-.karaoke-zh.cur .trans-sweep:not(.on) .trans-before {
-  color: var(--k-color);
-  -webkit-text-stroke-color: var(--k-after-stroke, #fff);
 }
 
 .karaoke-zh.next {
@@ -738,9 +757,10 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .karaoke-line.muted {
-  /* 不用改字重来区分预告句:字重变化会让整行在起唱时重新排版,
-     扫字锋面就可能在第一帧落到字中间。透明度只影响绘制,不触发重排。 */
-  opacity: 0.86;
+  /* 预告句与起唱后的走字前层必须完全同色。之前用 0.86 透明度做区分,
+     结果在 .cur 切换的瞬间整行字幕会突然变亮;这里保持 1,预告只靠
+     after/scan 层不可见来区分。 */
+  opacity: 1;
 }
 
 /* 预告句也用同一套三层结构提前挂载,起唱时不再重建 DOM;
@@ -824,6 +844,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .karaoke-line .furi {
+  font-family: var(--k-font, var(--lyric-font, var(--serif)));
   /* 固定注音行高度:有没有读音的词框一样高,整行才能按底边对齐 */
   /* em 在这里指注音自己的 0.32em 字号;0.56em 只有字号的 56%,
      配合 overflow:hidden 会把假名顶部裁掉。 */
@@ -1053,7 +1074,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .vw {
-  font-family: var(--serif);
+  font-family: var(--ui-jp);
   font-size: clamp(19px, 1.35vw, 24px);
   font-weight: 600;
   color: var(--coral-deep);
@@ -1062,7 +1083,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .vkana {
-  font-family: var(--serif);
+  font-family: var(--ui-jp);
   font-size: calc(14px * var(--ui-scale, 1));
   color: rgba(110, 90, 72, 0.92);
   letter-spacing: 0.05em;
@@ -1329,7 +1350,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .curtain-title {
-  font-family: var(--serif);
+  font-family: var(--ui-jp);
   font-size: clamp(38px, 3.4vw, 64px);
   font-weight: 600;
   letter-spacing: 0.08em;
@@ -1339,6 +1360,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .curtain-sub {
+  font-family: var(--ui-jp);
   font-size: clamp(15px, 1.2vw, 21px);
   letter-spacing: 0.28em;
   text-transform: uppercase;
@@ -1739,6 +1761,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .hit-title {
+  font-family: var(--ui-jp);
   font-size: calc(15px * var(--ui-scale, 1));
   color: var(--ink);
   white-space: nowrap;
@@ -1747,6 +1770,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .hit-artist {
+  font-family: var(--ui-jp);
   font-size: calc(12.5px * var(--ui-scale, 1));
   color: #8a7460;
   white-space: nowrap;
@@ -2131,7 +2155,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .song-title {
-  font-family: var(--serif);
+  font-family: var(--ui-jp);
   font-size: calc(16px * var(--ui-scale, 1));
   color: var(--ink);
   white-space: nowrap;
@@ -2141,6 +2165,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .song-artist {
+  font-family: var(--ui-jp);
   font-size: calc(13px * var(--ui-scale, 1));
   color: #8a7460;
   white-space: nowrap;
@@ -2281,7 +2306,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .vw {
-  font-family: var(--serif);
+  font-family: var(--ui-jp);
   font-size: clamp(22px, 1.6vw, 30px);
   font-weight: 600;
   color: var(--coral-deep);
@@ -2291,7 +2316,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .vkana {
-  font-family: var(--serif);
+  font-family: var(--ui-jp);
   font-size: clamp(16px, 1.1vw, 19px);
   color: #5d4733;
   letter-spacing: 0.05em;
@@ -2351,7 +2376,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .vex {
-  font-family: var(--serif);
+  font-family: var(--ui-jp);
   font-size: calc(14px * var(--ui-scale, 1));
   line-height: 1.6;
   color: #6d5642;
@@ -2380,7 +2405,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .vused {
-  font-family: var(--serif);
+  font-family: var(--ui-jp);
   font-size: calc(13.5px * var(--ui-scale, 1));
   letter-spacing: 0.04em;
   color: #8a7460;
@@ -2616,7 +2641,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
    verbatim since the word timings no longer describe it */
 .cur-line-text {
   display: inline-block;
-  font-family: var(--serif);
+  font-family: var(--lyric-font, var(--serif));
   font-weight: 600;
   color: var(--ink);
   font-size: var(--lyric-size, 84px);
@@ -2984,7 +3009,7 @@ html[data-theme="dark"] .btn.danger {
 }
 
 .next-line .surface {
-  font-family: var(--serif);
+  font-family: var(--lyric-font, var(--serif));
   font-size: calc(var(--lyric-size, 84px) * 0.49);
   font-weight: 500;
   letter-spacing: 0.04em;
@@ -2996,7 +3021,7 @@ html[data-theme="dark"] .btn.danger {
 }
 
 .next-line .furi {
-  font-family: var(--serif);
+  font-family: var(--lyric-font, var(--serif));
   font-size: calc(var(--furi-size, 20px) * 0.9);
   letter-spacing: 0.06em;
   color: rgba(52, 40, 29, 0.92);
@@ -3085,7 +3110,7 @@ html[data-theme="dark"] .btn.danger {
 }
 
 .stage-title-main {
-  font-family: var(--serif);
+  font-family: var(--ui-jp);
   font-size: clamp(22px, 1.9vw, 34px);
   font-weight: 600;
   letter-spacing: 0.04em;
@@ -4491,11 +4516,13 @@ html[data-theme="dark"] .preset-label {
 }
 
 .book-word {
+  font-family: var(--ui-jp);
   font-size: calc(18px * var(--ui-scale, 1));
   color: #2f251b;
 }
 
 .book-kana {
+  font-family: var(--ui-jp);
   font-size: calc(12px * var(--ui-scale, 1));
   color: rgba(110, 88, 66, 0.9);
 }
@@ -4570,11 +4597,13 @@ html[data-theme="dark"] .book-zh {
 }
 
 .wordpop-word {
+  font-family: var(--ui-jp);
   font-size: calc(21px * var(--ui-scale, 1));
   color: #2f251b;
 }
 
 .wordpop-kana {
+  font-family: var(--ui-jp);
   font-size: calc(12.5px * var(--ui-scale, 1));
   color: rgba(110, 88, 66, 0.9);
 }

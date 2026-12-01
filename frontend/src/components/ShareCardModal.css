@@ -729,6 +729,15 @@
   gap: 6px;
 }
 
+.sc-font-grid-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.sc-font-grid-5 .sc-font span {
+  font-size: 8.5px;
+  letter-spacing: -0.01em;
+}
+
 .sc-font {
   display: flex;
   flex-direction: column;
@@ -759,19 +768,30 @@
 }
 
 .sc-font-sans strong {
-  font-family: var(--sans);
+  font-family: "Microsoft YaHei UI", "Microsoft YaHei", "Yu Gothic UI",
+    sans-serif;
 }
 
 .sc-font-serif strong {
-  font-family: var(--serif);
+  font-family: "Yu Mincho", "SimSun", "Songti SC", serif;
 }
 
 .sc-font-round strong {
-  font-family: "Hiragino Maru Gothic ProN", "Yu Gothic UI", sans-serif;
+  font-family: "YouYuan", "幼圆", "Hiragino Maru Gothic ProN",
+    "Yu Gothic UI", sans-serif;
 }
 
 .sc-font-hand strong {
-  font-family: "LXGW WenKai Lite", KaiTi, var(--serif);
+  font-family: "KaiTi", "STKaiti", "STXingkai", serif;
+}
+
+.sc-font-klee strong {
+  font-family: "Klee One", "LXGW WenKai Lite", "KaiTi", serif;
+}
+
+.sc-font-wenkai strong {
+  font-family: "LXGW WenKai Lite", "Microsoft YaHei UI", "Microsoft YaHei",
+    sans-serif;
 }
 
 .sc-panel-body input[type="text"],
@@ -822,6 +842,36 @@
 
 .sc-grid2 .sc-wide {
   grid-column: 1 / -1;
+}
+
+.sc-style-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.sc-style-label {
+  flex: none;
+  width: 34px;
+  font-size: 10px;
+  color: var(--body-soft);
+}
+
+.sc-style-row .sc-seg {
+  flex: 1;
+}
+
+.sc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.sc-field > span {
+  font-size: 10px;
+  color: var(--body-soft);
 }
 
 .sc-ghost {

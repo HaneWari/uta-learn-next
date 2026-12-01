@@ -173,7 +173,7 @@ ffmpeg 用的是 **essentials（精简）构建**：静态链接、单个约 104
 锋面上还叠一条羽化高光带，已唱的字带同色外发光。不显示词条卡片。
 
 「自定义配色」可选红/珊瑚/蓝/绿预设，或选「自定义」分别设置走字前/后的
-文字色与描边色；同一页还能调描边宽度、字体（明朝/圆体）、高光带开关/颜色/宽度、
+文字色与描边色；同一页还能调描边宽度、字幕字体、高光带开关/颜色/宽度、
 字幕阴影与发光。未设置背景时，整个卡拉OK画面（含上下字幕带）跟随应用的
 纸感浅色/深色主题；自定义背景时字幕带透明，让素材铺满画面。所有尺寸以
 1080p 为基准，导出 4K 时等比放大。
@@ -396,8 +396,13 @@ Development Group，CC BY-SA）。该数据文件同样按 **CC BY-SA 4.0** 分�
 本项目在[utalearn](https://github.com/rafaelanobre/utalearn)基础上开发而来。
 日语形态素分析使用 [fugashi](https://github.com/polm/fugashi) + UniDic。
 语音识别使用 [faster-whisper](https://github.com/SYSTRAN/faster-whisper)。
-界面与中文翻译使用随包分发的 [霞鹜文楷 Lite](https://github.com/lxgw/LxgwWenKai-Lite)
-(SIL Open Font License 1.1),许可证全文见 `frontend/public/fonts/OFL.txt`。
+界面和词条卡片固定使用随包分发的
+[霞鹜文楷 Lite](https://github.com/lxgw/LxgwWenKai-Lite),日文 UI 文字
+固定使用随包的 [Klee One](https://github.com/fontworks-fonts/Klee)。
+两者均为 SIL Open Font License 1.1,许可证全文见
+`frontend/public/fonts/OFL.txt` 与 `frontend/public/fonts/KleeOne-OFL.txt`。
+默认样式与卡拉OK样式各自保存日文歌词、中文翻译字体;分享卡也有独立的
+日文/中文歌词字体设置,默认分别为 Klee One 与霞鹜文楷。
 
 歌词内容来自 QQ 音乐、酷狗、Lrclib，仅用于个人学习，请遵守各来源的服务条款；
 分发由本工具生成的、包含受版权保护歌词的数据集可能构成侵权。

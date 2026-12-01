@@ -1,5 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, waitForJob } from "../api";
+import {
+  JP_FONT_LABEL,
+  JP_FONT_ORDER,
+  ZH_FONT_LABEL,
+  ZH_FONT_ORDER,
+} from "../lib/fonts";
 import { DEFAULT_SETTINGS, useSettings } from "../lib/settings";
 import type { AboutInfo, AppSettings, PackStatus } from "../types";
 import { ShortcutGroups } from "./ShortcutHelp";
@@ -143,6 +149,8 @@ const APPEARANCE_KEYS: (keyof AppSettings)[] = [
 ];
 
 const DEFAULT_STYLE_KEYS: (keyof AppSettings)[] = [
+  "default_jp_font",
+  "default_zh_font",
   "default_lyric_size",
   "default_furigana_size",
   "default_romaji_size",
@@ -831,6 +839,27 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                         />
                       }
                     >
+                    <h5 className="subset">字幕字体</h5>
+                    <Radio
+                      label="日文歌词"
+                      hint="影响歌词、注音和下一句"
+                      value={settings.default_jp_font}
+                      options={JP_FONT_ORDER.map((font) => ({
+                        value: font,
+                        label: JP_FONT_LABEL[font],
+                      }))}
+                      onChange={(v) => update({ default_jp_font: v })}
+                    />
+                    <Radio
+                      label="中文翻译"
+                      hint="只影响默认样式的翻译字幕"
+                      value={settings.default_zh_font}
+                      options={ZH_FONT_ORDER.map((font) => ({
+                        value: font,
+                        label: ZH_FONT_LABEL[font],
+                      }))}
+                      onChange={(v) => update({ default_zh_font: v })}
+                    />
                     <div className="setrow">
                       <span className="setlabel">
                         新歌默认显示
@@ -916,6 +945,27 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                         />
                       }
                     >
+                    <h5 className="subset">字幕字体</h5>
+                    <Radio
+                      label="日文歌词"
+                      hint="影响歌词、注音和下一句"
+                      value={settings.karaoke_jp_font}
+                      options={JP_FONT_ORDER.map((font) => ({
+                        value: font,
+                        label: JP_FONT_LABEL[font],
+                      }))}
+                      onChange={(v) => update({ karaoke_jp_font: v })}
+                    />
+                    <Radio
+                      label="中文翻译"
+                      hint="只影响卡拉OK样式的翻译字幕"
+                      value={settings.karaoke_zh_font}
+                      options={ZH_FONT_ORDER.map((font) => ({
+                        value: font,
+                        label: ZH_FONT_LABEL[font],
+                      }))}
+                      onChange={(v) => update({ karaoke_zh_font: v })}
+                    />
                     <div className="setrow">
                       <span className="setlabel">
                         新歌默认显示
@@ -991,16 +1041,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                         />
                       </>
                     )}
-                    <h5 className="subset">字体与字号</h5>
-                    <Radio
-                      label="字幕字体"
-                      value={settings.karaoke_font}
-                      options={[
-                        { value: "mincho", label: "明朝" },
-                        { value: "rounded", label: "圆体" },
-                      ]}
-                      onChange={(v) => update({ karaoke_font: v })}
-                    />
                     <h5 className="subset">
                       字号
                       <span className="sethint">

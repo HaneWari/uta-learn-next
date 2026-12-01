@@ -143,7 +143,7 @@ describe("scope and extras", () => {
     };
     const immersive = effectiveExtras("immersive", extras);
     expect(immersive.qr).toBe(false);
-    expect(immersive.note).toBe(false);
+    expect(immersive.note).toBe(true);
     expect(immersive.progress).toBe(true);
     const compact = effectiveExtras("compact", extras);
     expect(compact.qr).toBe(true);
@@ -169,5 +169,25 @@ describe("normalizeState", () => {
     const state = normalizeState({ pick: [1, 1, 2, -1, 1.5], focus: [3] });
     expect(state.pick).toEqual([1, 2]);
     expect(state.focus).toEqual([3]);
+  });
+
+  it("defaults the progress bar to wave and keeps the note signature", () => {
+    expect(normalizeState(null).extras.progressStyle).toBe("wave");
+    const state = normalizeState({
+      extras: { progressStyle: "line", noteSign: "小歌" },
+    });
+    expect(state.extras.progressStyle).toBe("line");
+    expect(state.extras.noteSign).toBe("小歌");
+  });
+
+  it("splits the old single font into jp and zh choices", () => {
+    expect(normalizeState(null).jpFont).toBe("klee");
+    expect(normalizeState(null).zhFont).toBe("wenkai");
+    const sans = normalizeState({ font: "sans" });
+    expect(sans.jpFont).toBe("sans");
+    expect(sans.zhFont).toBe("wenkai");
+    const hand = normalizeState({ font: "hand" });
+    expect(hand.jpFont).toBe("hand");
+    expect(hand.zhFont).toBe("hand");
   });
 });

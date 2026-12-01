@@ -40,6 +40,12 @@ DEFAULTS: dict[str, Any] = {
     "bg_blur": 50,
     "karaoke_bg_dim": 0,
     "karaoke_bg_blur": 0,
+    # 字幕字体:默认样式和卡拉OK样式各存一组,日文歌词与中文翻译分开。
+    # 界面文字固定走霞鹜文楷,日文 UI 固定走 Klee One。
+    "default_jp_font": "round",      # klee | hand | round | serif | sans
+    "default_zh_font": "wenkai",     # wenkai | hand | round | serif | sans
+    "karaoke_jp_font": "hand",       # klee | hand | round | serif | sans
+    "karaoke_zh_font": "wenkai",     # wenkai | hand | round | serif | sans
     # 字号以 px 计,全曲固定;超长句由布局折行或分句
     "default_lyric_size": 84,
     "default_furigana_size": 20,
@@ -73,6 +79,7 @@ DEFAULTS: dict[str, Any] = {
     "karaoke_scanline_enabled": True,
     "karaoke_scanline_color": "#FFFFFF",
     "karaoke_scanline_width": 16,    # 1080p 基准的高光带宽
+    # 旧版的卡拉OK字体字段;只用于把老设置迁移到新的两组字体设置
     "karaoke_font": "rounded",       # mincho | rounded
     "karaoke_ruby_effects": False,   # 注音/罗马音是否跟随走字特效
     "karaoke_ruby_stroke_width": 1.5,
@@ -117,6 +124,22 @@ def load() -> dict:
     # 旧版的“黑体”与“圆体”在多数机器上落到同一只日文字体,产品里合并成圆体
     if merged.get("karaoke_font") == "gothic":
         merged["karaoke_font"] = "rounded"
+    old_jp = saved.get("stage_jp_font")
+    if old_jp is None:
+        old_font = saved.get("karaoke_font")
+        if old_font == "mincho":
+            old_jp = "serif"
+        elif old_font in ("rounded", "gothic"):
+            old_jp = "round"
+    if "default_jp_font" not in saved and old_jp:
+        merged["default_jp_font"] = old_jp
+    if "karaoke_jp_font" not in saved and old_jp:
+        merged["karaoke_jp_font"] = old_jp
+    old_zh = saved.get("stage_zh_font")
+    if "default_zh_font" not in saved and old_zh:
+        merged["default_zh_font"] = old_zh
+    if "karaoke_zh_font" not in saved and old_zh:
+        merged["karaoke_zh_font"] = old_zh
     return merged
 
 

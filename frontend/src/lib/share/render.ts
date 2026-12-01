@@ -19,11 +19,15 @@ import {
 import {
   atomsFromRuns,
   atomsFromText,
-  hasHan,
-  hasKana,
   wrapAtoms,
   type Atom,
 } from "./text";
+import {
+  JP_FONT_STACK,
+  UI_JP_FONT_STACK,
+  UI_ZH_FONT_STACK,
+  ZH_FONT_STACK,
+} from "../fonts";
 import {
   LINE_GAP_MULT,
   RATIO_HEIGHT,
@@ -38,7 +42,6 @@ import type {
   ShareCardState,
   ShareDoc,
   ShareExtras,
-  ShareFont,
   ShareHit,
   ShareLine,
   ShareRenderOptions,
@@ -56,37 +59,22 @@ const MAX_EXPORT_AREA = 16_000_000;
 /* 字体                                                                */
 /* ------------------------------------------------------------------ */
 
-const SANS_JP =
-  '"Yu Gothic UI", "Yu Gothic", YuGothic, "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif';
-const SANS_ZH =
-  '"LXGW WenKai Lite", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif';
-const SERIF_JP =
-  '"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", serif';
-const SERIF_ZH =
-  '"LXGW WenKai Lite", "Songti SC", SimSun, "Noto Serif SC", serif';
-const ROUND_JP =
-  '"Hiragino Maru Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif';
-const HAND_ZH =
-  '"LXGW WenKai Lite", KaiTi, STKaiti, "Kaiti SC", "Yu Mincho", serif';
-const MONO = '"Consolas", "SF Mono", Menlo, monospace';
+const LATIN = '"Inter", "Segoe UI", "Helvetica Neue", Arial, sans-serif';
 
-interface FontStack {
-  jp: string;
-  zh: string;
+function jpFamily(env: RenderEnv): string {
+  return JP_FONT_STACK[env.jpFont];
 }
 
-const FONT_STACKS: Record<ShareFont, FontStack> = {
-  sans: { jp: SANS_JP, zh: SANS_ZH },
-  serif: { jp: SERIF_JP, zh: SERIF_ZH },
-  round: { jp: ROUND_JP, zh: SANS_ZH },
-  hand: { jp: SERIF_JP, zh: HAND_ZH },
-};
+function zhFamily(env: RenderEnv): string {
+  return ZH_FONT_STACK[env.zhFont];
+}
 
-function familyFor(font: ShareFont, text: string): string {
-  const stack = FONT_STACKS[font];
-  if (hasKana(text)) return stack.jp;
-  if (hasHan(text)) return stack.zh;
-  return stack.jp;
+function uiJpFamily(): string {
+  return UI_JP_FONT_STACK;
+}
+
+function uiZhFamily(): string {
+  return UI_ZH_FONT_STACK;
 }
 
 function setFont(
@@ -321,7 +309,7 @@ function measureLine(
   showRomaji: boolean,
   maxW: number,
 ): MeasuredLine {
-  const family = familyFor(env.font, line.plain);
+  const family = jpFamily(env);
   const origAtoms = showRuby ? atomsFromRuns(line.runs) : atomsFromText(line.plain);
   const hasRuby = showRuby && origAtoms.some((a) => a.reading);
   const orig = wrapAtoms(wrapMeasure(ctx, spec, family, hasRuby), origAtoms, maxW);
@@ -332,7 +320,7 @@ function measureLine(
     showTrans && line.translation ? atomsFromText(line.translation) : [];
   const trans = transAtoms.length
     ? wrapAtoms(
-        wrapMeasure(ctx, spec, familyFor(env.font, line.translation ?? ""), false),
+        wrapMeasure(ctx, spec, zhFamily(env), false),
         transAtoms,
         maxW,
       )
@@ -341,7 +329,7 @@ function measureLine(
 
   const rjAtoms = showRomaji && line.romaji ? atomsFromText(line.romaji) : [];
   const romaji = rjAtoms.length
-    ? wrapAtoms(wrapMeasure(ctx, spec, SANS_ZH, false), rjAtoms, maxW)
+    ? wrapAtoms(wrapMeasure(ctx, spec, LATIN, false), rjAtoms, maxW)
     : [];
   const rjH = romaji.length * spec.rjLh;
 
@@ -416,7 +404,7 @@ function drawMeasured(
   colors: DrawLineColors,
   showRuby: boolean,
 ): number {
-  const family = familyFor(env.font, m.line.plain);
+  const family = jpFamily(env);
   let cursor = y;
   const hasRuby = showRuby && m.orig.some((line) => line.some((a) => a.reading));
   m.orig.forEach((line) => {
@@ -437,7 +425,7 @@ function drawMeasured(
   });
   if (m.romaji.length) {
     cursor += spec.gapRj;
-    const rjFamily = SANS_ZH;
+    const rjFamily = LATIN;
     m.romaji.forEach((line) => {
       drawAtomLine(
         ctx,
@@ -456,7 +444,7 @@ function drawMeasured(
   }
   if (m.trans.length) {
     cursor += spec.gapT;
-    const tFamily = familyFor(env.font, m.line.translation ?? "");
+    const tFamily = zhFamily(env);
     m.trans.forEach((line) => {
       drawAtomLine(
         ctx,
@@ -474,6 +462,118 @@ function drawMeasured(
     });
   }
   return cursor - y;
+}
+
+/* ------------------------------------------------------------------ */
+/* 感言                                                                */
+/* ------------------------------------------------------------------ */
+
+const NOTE_GAP = 14;
+
+interface NoteMetrics {
+  lines: Atom[][];
+  size: number;
+  lh: number;
+  sign: string;
+  signSize: number;
+  height: number;
+}
+
+function measureNote(
+  ctx: CanvasRenderingContext2D,
+  env: RenderEnv,
+  spec: LineSpec,
+  maxW: number,
+): NoteMetrics | null {
+  const text = env.extras.noteText.trim();
+  if (!env.extras.note || !text) return null;
+  const size = Math.max(12.5, spec.size * 0.6);
+  const lh = size * 1.55;
+  const noteSpec: LineSpec = {
+    ...spec,
+    size,
+    lh,
+    weight: 400,
+    rSize: 0,
+    rGap: 0,
+    band: 0,
+  };
+  const family = uiZhFamily();
+  const atoms = atomsFromText(`\u201C${text}\u201D`);
+  const lines = wrapAtoms(
+    wrapMeasure(ctx, noteSpec, family, false),
+    atoms,
+    maxW,
+  );
+  if (!lines.length) return null;
+  const sign = env.extras.noteSign.trim();
+  const signSize = Math.max(10.5, size * 0.86);
+  const signBlock = sign ? 4 + signSize * 1.7 : 0;
+  return {
+    lines,
+    size,
+    lh,
+    sign,
+    signSize,
+    height: lines.length * lh + signBlock,
+  };
+}
+
+function drawNote(
+  ctx: CanvasRenderingContext2D,
+  colors: ExtraColors,
+  metrics: NoteMetrics,
+  x: number,
+  y: number,
+  maxW: number,
+  align: "left" | "center",
+  draw: boolean,
+): number {
+  if (!draw) return metrics.height;
+  const family = uiZhFamily();
+  const noteSpec: LineSpec = {
+    size: metrics.size,
+    lh: metrics.lh,
+    weight: 400,
+    rSize: 0,
+    rGap: 0,
+    band: 0,
+    tSize: metrics.size,
+    tLh: metrics.lh,
+    rjSize: metrics.size,
+    rjLh: metrics.lh,
+    gapRj: 0,
+    gapT: 0,
+  };
+  let cursor = y;
+  metrics.lines.forEach((line) => {
+    drawAtomLine(
+      ctx,
+      line,
+      noteSpec,
+      family,
+      align === "center" ? x + maxW / 2 : x,
+      cursor,
+      metrics.lh,
+      align,
+      colors.sub,
+      false,
+    );
+    cursor += metrics.lh;
+  });
+  if (metrics.sign) {
+    cursor += 4;
+    setFont(ctx, 500, metrics.signSize, uiZhFamily());
+    ctx.fillStyle = colors.sub;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "middle";
+    ctx.fillText(
+      `—— ${metrics.sign}`,
+      x + maxW,
+      cursor + metrics.signSize * 0.85,
+    );
+  }
+  return metrics.height;
 }
 
 /* ------------------------------------------------------------------ */
@@ -556,35 +656,73 @@ function drawProgress(
   const frac = progressFraction(extras);
   if (draw) {
     ctx.lineCap = "round";
-    ctx.lineWidth = 4;
+    const wave = extras.progressStyle === "wave";
+    const usable = w - 4;
+    const baseY = y + 8;
+    const amp = 2.7;
+    // 让波形正好停在「起点最低、终点最高」:半个周期的数量取奇数,
+    // 再用 cos 把相位固定在波谷。周期仍保持在 14px 左右,视觉上够密。
+    const targetPeriod = 14;
+    const halfWaves = Math.max(1, Math.round((usable * 2) / targetPeriod));
+    const oddHalfWaves = halfWaves % 2 === 0 ? halfWaves + 1 : halfWaves;
+    const period = usable > 0 ? (usable * 2) / oddHalfWaves : targetPeriod;
+    const headX = x + 2 + usable * frac;
+    const headY = wave
+      ? baseY + Math.cos(((usable * frac) / period) * Math.PI * 2) * amp
+      : baseY;
+
+    ctx.lineJoin = "round";
+    const trace = () => {
+      ctx.beginPath();
+      if (!wave) {
+        ctx.moveTo(x + 2, baseY);
+        ctx.lineTo(right - 2, baseY);
+        return;
+      }
+      for (let px = 0; px <= usable; px += 1) {
+        const py = baseY + Math.cos((px / period) * Math.PI * 2) * amp;
+        if (px === 0) ctx.moveTo(x + 2, py);
+        else ctx.lineTo(x + 2 + px, py);
+      }
+    };
+
+    ctx.lineWidth = wave ? 3.2 : 4;
     ctx.strokeStyle = colors.track;
-    ctx.beginPath();
-    ctx.moveTo(x + 2, y + 8);
-    ctx.lineTo(right - 2, y + 8);
+    trace();
     ctx.stroke();
     if (frac > 0) {
       ctx.strokeStyle = colors.accent;
-      ctx.beginPath();
-      ctx.moveTo(x + 2, y + 8);
-      ctx.lineTo(x + 2 + (w - 4) * frac, y + 8);
-      ctx.stroke();
+      if (wave) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(x, y, usable * frac + 2, 22);
+        ctx.clip();
+        trace();
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(x + 2, baseY);
+        ctx.lineTo(headX, baseY);
+        ctx.stroke();
+      }
       if (glow) {
         ctx.save();
         ctx.shadowColor = colors.accent;
         ctx.shadowBlur = 12;
         ctx.fillStyle = colors.accent;
         ctx.beginPath();
-        ctx.arc(x + 2 + (w - 4) * frac, y + 8, 4.2, 0, Math.PI * 2);
+        ctx.arc(headX, headY, 4.2, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       } else {
         ctx.fillStyle = colors.accent;
         ctx.beginPath();
-        ctx.arc(x + 2 + (w - 4) * frac, y + 8, 4, 0, Math.PI * 2);
+        ctx.arc(headX, headY, wave ? 3.6 : 4, 0, Math.PI * 2);
         ctx.fill();
       }
     }
-    setFont(ctx, 400, 10.5, MONO);
+    setFont(ctx, 400, 10.5, uiZhFamily());
     ctx.fillStyle = colors.sub;
     ctx.textBaseline = "middle";
     ctx.textAlign = "left";
@@ -611,7 +749,7 @@ function drawQrRow(
   if (draw) {
     const tx = x + size + 14;
     const maxW = right - tx - 8;
-    setFont(ctx, 400, 13, SANS_ZH);
+    setFont(ctx, 400, 13, uiZhFamily());
     ctx.fillStyle = colors.text;
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
@@ -622,7 +760,7 @@ function drawQrRow(
       y + size / 2 - (source ? 9 : 0),
     );
     if (source) {
-      setFont(ctx, 400, 11, SANS_ZH);
+      setFont(ctx, 400, 11, uiJpFamily());
       ctx.fillStyle = colors.sub;
       ctx.fillText(ellipsize(ctx, source, maxW), tx, y + size / 2 + 10);
     }
@@ -638,29 +776,24 @@ function drawExtras(
   right: number,
   y: number,
   draw: boolean,
-  opts: { progress: boolean; qr: boolean; note: boolean; qrSize: number; glow?: boolean },
+  opts: { progress: boolean; qr: boolean; qrSize: number; glow?: boolean },
 ): number {
   let cursor = y;
   if (opts.progress) {
     cursor += drawProgress(ctx, env.extras, colors, x, right, cursor, draw, opts.glow);
   }
   if (opts.qr) {
-    const h = drawQrRow(ctx, env.extras, colors, x, right, cursor + 8, opts.qrSize, draw);
+    const h = drawQrRow(
+      ctx,
+      env.extras,
+      colors,
+      x,
+      right,
+      cursor + 8,
+      opts.qrSize,
+      draw,
+    );
     if (h) cursor += h + 14;
-  }
-  if (opts.note && env.extras.noteText.trim()) {
-    if (draw) {
-      setFont(ctx, 400, 11, SANS_ZH);
-      ctx.fillStyle = colors.sub;
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      ctx.fillText(
-        ellipsize(ctx, env.extras.noteText.trim(), right - x - 90),
-        x,
-        cursor + 10,
-      );
-    }
-    cursor += 20;
   }
   return cursor - y;
 }
@@ -675,7 +808,7 @@ function drawDate(
 ): number {
   if (!extras.date || !extras.dateText.trim()) return 0;
   if (draw) {
-    setFont(ctx, 400, 10.5, MONO);
+    setFont(ctx, 400, 10.5, uiZhFamily());
     ctx.fillStyle = color;
     drawSpaced(ctx, extras.dateText.trim(), right, y, 0.7, "right");
   }
@@ -691,7 +824,7 @@ function drawSignature(
   draw: boolean,
 ): void {
   if (!env.state.watermark || !draw) return;
-  setFont(ctx, 500, 9.5, SANS_ZH);
+  setFont(ctx, 500, 9.5, uiZhFamily());
   ctx.fillStyle = color;
   drawSpaced(ctx, "UTA LEARN NEXT", right, y, 1.6, "right");
 }
@@ -729,19 +862,19 @@ function drawVocab(
       ctx.fillStyle = withAlpha(colors.text, 0.07);
       roundRect(ctx, tx, y, tileW, tileH, 10);
       ctx.fill();
-      setFont(ctx, 600, 15, familyFor(env.font, word.text));
+      setFont(ctx, 600, 15, uiJpFamily());
       ctx.fillStyle = colors.text;
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
       ctx.fillText(ellipsize(ctx, word.text, tileW - 18), tx + 9, y + 17);
-      setFont(ctx, 400, 9.5, familyFor(env.font, word.text));
+      setFont(ctx, 400, 9.5, uiJpFamily());
       ctx.fillStyle = colors.sub;
       if (word.kana) ctx.fillText(ellipsize(ctx, word.kana, tileW - 18), tx + 9, y + 31);
-      setFont(ctx, 400, 9.5, SANS_ZH);
+      setFont(ctx, 400, 9.5, uiZhFamily());
       ctx.fillStyle = colors.sub;
       ctx.fillText(ellipsize(ctx, word.zh, tileW - 18), tx + 9, y + 44);
       if (word.jlpt) {
-        setFont(ctx, 500, 8.5, MONO);
+        setFont(ctx, 500, 8.5, uiZhFamily());
         ctx.fillStyle = colors.accent;
         ctx.textAlign = "right";
         ctx.fillText(word.jlpt, tx + tileW - 8, y + 17);
@@ -891,7 +1024,8 @@ interface RenderEnv {
   analysis: CoverAnalysis;
   cover: CanvasImageSource;
   dark: boolean;
-  font: ShareFont;
+  jpFont: ShareCardState["jpFont"];
+  zhFont: ShareCardState["zhFont"];
   extras: ShareExtras;
   lines: ShareLine[];
   focus: Set<number>;
@@ -1019,9 +1153,9 @@ function drawTitleBlock(
   const title = env.state.showTitle ? env.doc.title.trim() : "";
   const artist = env.state.showArtist ? env.doc.artist.trim() : "";
   if (title) {
-    setFont(ctx, 700, 22, familyFor(env.font, title));
+    setFont(ctx, 700, 22, uiJpFamily());
     const lines = wrapAtoms(
-      wrapMeasure(ctx, { ...specFor("compact", 1, 1), size: 22, rSize: 0, band: 0 }, familyFor(env.font, title), false),
+      wrapMeasure(ctx, { ...specFor("compact", 1, 1), size: 22, rSize: 0, band: 0 }, uiJpFamily(), false),
       atomsFromText(title),
       maxW,
     ).slice(0, 2);
@@ -1045,7 +1179,7 @@ function drawTitleBlock(
   }
   if (artist) {
     if (title) cursor += 2;
-    setFont(ctx, 400, 14, familyFor(env.font, artist));
+    setFont(ctx, 400, 14, uiJpFamily());
     if (draw) {
       ctx.fillStyle = subColor;
       ctx.textAlign = align === "center" ? "center" : "left";
@@ -1210,10 +1344,14 @@ const compact: LayoutFn = (env, p, H, draw) => {
   y += 10;
   const vocabH = drawVocab(ctx, env, x, y, maxW, draw, colors);
   if (vocabH) y += vocabH + 16;
+  const note = measureNote(ctx, env, spec, maxW);
+  if (note) {
+    y += drawNote(ctx, colors, note, x, y, maxW, env.state.align, draw);
+    y += NOTE_GAP;
+  }
   y += drawExtras(ctx, env, colors, x, x + maxW, y + 6, draw, {
     progress: env.extras.progress,
     qr: env.extras.qr,
-    note: false,
     qrSize: 68,
   });
   const dateH = drawDate(ctx, env.extras, colors.sub, x + maxW, y + 10, draw);
@@ -1291,10 +1429,14 @@ const classic: LayoutFn = (env, p, H, draw) => {
   y += 10;
   const vocabH = drawVocab(ctx, env, x, y, maxW, draw, colors);
   if (vocabH) y += vocabH + 16;
+  const note = measureNote(ctx, env, spec, maxW);
+  if (note) {
+    y += drawNote(ctx, colors, note, x, y, maxW, env.state.align, draw);
+    y += NOTE_GAP;
+  }
   y += drawExtras(ctx, env, colors, x, x + maxW, y + 8, draw, {
     progress: env.extras.progress,
     qr: env.extras.qr,
-    note: false,
     qrSize: 64,
   });
   const dateH = drawDate(ctx, env.extras, colors.sub, x + maxW, y + 10, draw);
@@ -1358,7 +1500,7 @@ function drawPhotoHeader(
   ink: ReturnType<typeof photoInk>,
   draw: boolean,
 ): number {
-  if (draw) setFont(ctx, 400, 10.5, MONO);
+  if (draw) setFont(ctx, 400, 10.5, uiZhFamily());
   const dateW =
     env.extras.date && env.extras.dateText.trim()
       ? ctx.measureText(env.extras.dateText.trim()).width + 26
@@ -1369,7 +1511,7 @@ function drawPhotoHeader(
     const maxW = DESIGN_WIDTH - x - 32 - dateW;
     let y = env.doc.artist ? 58 : 64;
     if (env.state.showTitle && env.doc.title) {
-      setFont(ctx, 600, 17, familyFor(env.font, env.doc.title));
+      setFont(ctx, 600, 17, uiJpFamily());
       ctx.fillStyle = ink.ink;
       ctx.textAlign = "left";
       ctx.textBaseline = "middle";
@@ -1377,12 +1519,12 @@ function drawPhotoHeader(
       y += 21;
     }
     if (env.state.showArtist && env.doc.artist) {
-      setFont(ctx, 400, 12.5, familyFor(env.font, env.doc.artist));
+      setFont(ctx, 400, 12.5, uiJpFamily());
       ctx.fillStyle = ink.sub;
       ctx.fillText(ellipsize(ctx, env.doc.artist, maxW), x, y);
     }
     if (env.extras.date) {
-      setFont(ctx, 400, 10.5, MONO);
+      setFont(ctx, 400, 10.5, uiZhFamily());
       ctx.fillStyle = ink.sub;
       drawSpaced(ctx, env.extras.dateText.trim(), DESIGN_WIDTH - 32, 64, 0.7, "right");
     }
@@ -1396,6 +1538,7 @@ interface PhotoBlock {
   gap: number;
   measures: MeasuredLine[];
   spec: LineSpec;
+  note: NoteMetrics | null;
 }
 
 function photoBlock(
@@ -1422,13 +1565,16 @@ function photoBlock(
   const height =
     measures.reduce((sum, m) => sum + m.total, 0) +
     Math.max(0, measures.length - 1) * gap;
-  const bottomPad = 34 + (env.extras.progress ? 44 : 0);
+  const note = measureNote(ctx, env, spec, maxW);
+  const bottomPad =
+    34 + (env.extras.progress ? 44 : 0) + (note ? note.height + 18 : 0);
   return {
     top: Math.max(132, H - bottomPad - height),
     height,
     gap,
     measures,
     spec,
+    note,
   };
 }
 
@@ -1468,6 +1614,28 @@ function drawPhotoLyrics(
     pushHit(env, m.line, x, y, maxW, m.total, 20);
     y += m.total;
   });
+  if (block.note) {
+    const colors: ExtraColors = {
+      text: ink.ink,
+      sub: ink.ink2,
+      accent: ink.wave,
+      track: ink.track,
+      qrBg: "#FFFFFF",
+      qrFg: "#15110D",
+      signature: ink.signature,
+    };
+    y += 18;
+    drawNote(
+      ctx,
+      colors,
+      block.note,
+      x,
+      y,
+      maxW,
+      env.state.align,
+      draw,
+    );
+  }
   if (env.extras.progress && draw) {
     const py = H - 58;
     const colors: ExtraColors = {
@@ -1505,7 +1673,8 @@ const immersive: LayoutFn = (env, p, H, draw) => {
   const ink = photoInk(env.dark);
   const spec = specFor("immersive", p.fs, env.gapMult);
   const block = photoBlock(ctx, env, p, H, spec);
-  const required = 132 + block.height + 86;
+  const required =
+    132 + block.height + 86 + (block.note ? block.note.height + 18 : 0);
   if (!draw) return required;
   const sigma = env.state.blur === "light" ? 4 : env.state.blur === "heavy" ? 18 : 10;
   drawPhotoBackground(ctx, env, H, sigma, draw);
@@ -1547,7 +1716,8 @@ const depth: LayoutFn = (env, p, H, draw) => {
   const ink = photoInk(env.dark);
   const spec = specFor("depth", p.fs, env.gapMult);
   const block = photoBlock(ctx, env, p, H, spec);
-  const required = 132 + block.height + 86;
+  const required =
+    132 + block.height + 86 + (block.note ? block.note.height + 18 : 0);
   if (!draw) return required;
   const fx = env.state.cropX ?? env.analysis.focus.x ?? 0.5;
   const sigma = env.state.blur === "light" ? 12 : env.state.blur === "heavy" ? 34 : 22;
@@ -1651,7 +1821,7 @@ const quiet: LayoutFn = (env, p, H, draw) => {
     ctx.fillRect(0, 0, DESIGN_WIDTH, H || 2000);
     drawRoundCover(ctx, env.cover, x, topY + p.off, cover, cover, 6);
     if (env.extras.date) {
-      setFont(ctx, 400, 10.5, MONO);
+      setFont(ctx, 400, 10.5, uiZhFamily());
       ctx.fillStyle = pal.onVar;
       drawSpaced(ctx, env.extras.dateText.trim(), DESIGN_WIDTH - x, Math.max(28, topY / 2), 1.2, "right");
     }
@@ -1662,7 +1832,7 @@ const quiet: LayoutFn = (env, p, H, draw) => {
   const title = env.state.showTitle ? env.doc.title.trim() : "";
   const artist = env.state.showArtist ? env.doc.artist.trim() : "";
   if (draw && title) {
-    const fam = familyFor(env.font, title);
+    const fam = uiJpFamily();
     let size = 22;
     setFont(ctx, 500, size, fam);
     const h0 = verticalHeight(ctx, title, size, 0.3);
@@ -1674,7 +1844,7 @@ const quiet: LayoutFn = (env, p, H, draw) => {
     drawVertical(ctx, title, DESIGN_WIDTH - x - 8, topY, size, 0.3);
   }
   if (draw && artist) {
-    const fam = familyFor(env.font, artist);
+    const fam = uiJpFamily();
     let size = 12;
     setFont(ctx, 400, size, fam);
     const h0 = verticalHeight(ctx, artist, size, 0.26);
@@ -1693,13 +1863,14 @@ const quiet: LayoutFn = (env, p, H, draw) => {
     );
   }
 
+  const lyricW = maxW - (title || artist ? 34 : 0);
   lyricTop += drawLyricsBlock(
     ctx,
     env,
     p,
     spec,
     x,
-    maxW - (title || artist ? 34 : 0),
+    lyricW,
     lyricTop,
     env.state.align,
     colors,
@@ -1708,10 +1879,14 @@ const quiet: LayoutFn = (env, p, H, draw) => {
   let y = lyricTop + 18;
   const vocabH = drawVocab(ctx, env, x, y, maxW - 30, draw, colors);
   if (vocabH) y += vocabH + 14;
+  const note = measureNote(ctx, env, spec, lyricW);
+  if (note) {
+    y += drawNote(ctx, colors, note, x, y, lyricW, env.state.align, draw);
+    y += NOTE_GAP;
+  }
   const extrasH = drawExtras(ctx, env, colors, x, DESIGN_WIDTH - x, y, draw, {
     progress: env.extras.progress,
     qr: env.extras.qr,
-    note: env.extras.note,
     qrSize: 60,
   });
   y += extrasH;
@@ -1762,12 +1937,14 @@ const stage: LayoutFn = (env, p, H, draw) => {
   const blockH =
     measures.reduce((sum, m) => sum + m.total, 0) +
     Math.max(0, measures.length - 1) * gap;
+  const note = measureNote(ctx, env, spec, maxW);
+  const noteH = note ? note.height + 18 : 0;
   const progressH = env.extras.progress ? 54 : 24;
   const bottomPad = 30;
-  const natural = headerH + 24 + blockH + progressH + bottomPad;
+  const natural = headerH + 24 + blockH + noteH + progressH + bottomPad;
   const totalH = H || Math.max(720, natural);
   const topLimit = headerH + 24;
-  const bottomLimit = totalH - bottomPad - progressH;
+  const bottomLimit = totalH - bottomPad - progressH - noteH;
   let y = H
     ? Math.max(topLimit, Math.min(bottomLimit - blockH, (topLimit + bottomLimit - blockH) / 2))
     : topLimit;
@@ -1805,18 +1982,18 @@ const stage: LayoutFn = (env, p, H, draw) => {
     ctx.fillRect(0, totalH - 320, DESIGN_WIDTH, 320);
 
     // 巨大的半透明「唄」给深色卡片一点舞台背景。
-    setFont(ctx, 700, 260, familyFor(env.font, "唄"));
+    setFont(ctx, 700, 260, uiJpFamily());
     ctx.fillStyle = withAlpha(accent, 0.055);
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("唄", DESIGN_WIDTH / 2, totalH * 0.54);
 
     drawRoundCover(ctx, env.cover, DESIGN_WIDTH / 2 - p.cover / 2, 28, p.cover, p.cover, 14);
-    setFont(ctx, 600, 9.5, SANS_ZH);
+    setFont(ctx, 600, 9.5, uiZhFamily());
     ctx.fillStyle = withAlpha(accent, 0.9);
     drawSpaced(ctx, "UTA LEARN NEXT", DESIGN_WIDTH / 2, 28 + p.cover + 18, 1.8, "center");
     if (title) {
-      setFont(ctx, 700, 23, familyFor(env.font, title));
+      setFont(ctx, 700, 23, uiJpFamily());
       ctx.fillStyle = on;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -1827,7 +2004,7 @@ const stage: LayoutFn = (env, p, H, draw) => {
       );
     }
     if (artist) {
-      setFont(ctx, 400, 12.5, familyFor(env.font, artist));
+      setFont(ctx, 400, 12.5, uiJpFamily());
       ctx.fillStyle = sub;
       ctx.textAlign = "center";
       ctx.fillText(
@@ -1837,7 +2014,7 @@ const stage: LayoutFn = (env, p, H, draw) => {
       );
     }
     if (env.extras.date) {
-      setFont(ctx, 400, 10.5, MONO);
+      setFont(ctx, 400, 10.5, uiZhFamily());
       ctx.fillStyle = withAlpha(sub, 0.9);
       drawSpaced(ctx, env.extras.dateText.trim(), DESIGN_WIDTH - 30, 38, 0.7, "right");
     }
@@ -1882,6 +2059,20 @@ const stage: LayoutFn = (env, p, H, draw) => {
     pushHit(env, m.line, x, y, maxW, m.total, gap);
     y += m.total;
   });
+
+  if (note) {
+    drawNote(
+      ctx,
+      colors,
+      note,
+      x,
+      y + 18,
+      maxW,
+      env.state.align,
+      draw,
+    );
+    y += 18 + note.height;
+  }
 
   if (env.extras.progress) {
     const py = H ? totalH - 30 - 36 : y + 22;
@@ -1946,7 +2137,8 @@ export function renderShareCard(
     analysis,
     cover,
     dark,
-    font: state.font,
+    jpFont: state.jpFont,
+    zhFont: state.zhFont,
     extras,
     lines,
     focus,

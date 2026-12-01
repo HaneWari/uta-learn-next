@@ -55,6 +55,15 @@ def api_settings_patch(patch: SettingsPatch, response: Response):
         raise HTTPException(status_code=400, detail="界面字号无效")
     if data.get("play_style") not in (None, "default", "karaoke"):
         raise HTTPException(status_code=400, detail="播放样式无效")
+    for key, allowed in (
+        ("default_jp_font", ("klee", "hand", "round", "serif", "sans")),
+        ("karaoke_jp_font", ("klee", "hand", "round", "serif", "sans")),
+        ("default_zh_font", ("wenkai", "hand", "round", "serif", "sans")),
+        ("karaoke_zh_font", ("wenkai", "hand", "round", "serif", "sans")),
+    ):
+        if data.get(key) not in (None, *allowed):
+            label = "日文字幕字体" if key.endswith("_jp_font") else "中文字幕字体"
+            raise HTTPException(status_code=400, detail=f"{label}无效")
     if data.get("karaoke_color") not in (None, "red", "coral", "blue", "green"):
         raise HTTPException(status_code=400, detail="卡拉OK配色无效")
     if data.get("karaoke_font") == "gothic":

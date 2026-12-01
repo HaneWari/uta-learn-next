@@ -1,4 +1,5 @@
 import type { CoverAnalysis } from "./color";
+import type { JpFont, ZhFont } from "../fonts";
 
 /** 一段要绘制的歌词文本;带 `reading` 时就是一组振假名。 */
 export interface ShareRun {
@@ -45,17 +46,19 @@ export type ShareTemplate =
 export type ShareRatio = "auto" | "1:1" | "4:5" | "3:4" | "9:16";
 export type ShareStyle = "content" | "tonal" | "vibrant" | "mono" | "paper";
 export type ShareDark = "auto" | "light" | "dark";
-export type ShareFont = "sans" | "serif" | "round" | "hand";
 export type ShareAlign = "left" | "center";
 export type ShareBlur = "light" | "mid" | "heavy";
 export type ShareLineGap = "tight" | "normal" | "loose";
+export type ShareProgressStyle = "wave" | "line";
 
 export interface ShareExtras {
   date: boolean;
   dateText: string;
   note: boolean;
   noteText: string;
+  noteSign: string;
   progress: boolean;
+  progressStyle: ShareProgressStyle;
   cur: string;
   dur: string;
   qr: boolean;
@@ -73,7 +76,8 @@ export interface ShareCardState {
   ratio: ShareRatio;
   style: ShareStyle;
   dark: ShareDark;
-  font: ShareFont;
+  jpFont: JpFont;
+  zhFont: ZhFont;
   align: ShareAlign;
   scale: number;
   lineGap: ShareLineGap;

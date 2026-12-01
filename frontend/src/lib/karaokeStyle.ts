@@ -8,8 +8,6 @@ import type { AppSettings } from "../types";
  * 预设主题仍然保留,自定义配色则让用户直接控制这四只颜色。
  */
 
-export type KaraokeFont = "mincho" | "rounded";
-
 export interface KaraokePreset {
   after: string;
   glow: string;
@@ -38,7 +36,6 @@ export interface KaraokePalette {
   scanline: boolean;
   scanlineColor: string;
   scanlineWidth: number;
-  font: KaraokeFont;
 }
 
 const FALLBACK: KaraokePalette = {
@@ -53,7 +50,6 @@ const FALLBACK: KaraokePalette = {
   scanline: true,
   scanlineColor: "#FFFFFF",
   scanlineWidth: 16,
-  font: "rounded",
 };
 
 /**
@@ -105,7 +101,5 @@ export function karaokePalette(
       4,
       Number(settings.karaoke_scanline_width ?? FALLBACK.scanlineWidth),
     ) * scale,
-    // 旧设置里的 gothic 与 rounded 在多数机器上是同一只字体,统一成圆体
-    font: settings.karaoke_font === "mincho" ? "mincho" : FALLBACK.font,
   };
 }

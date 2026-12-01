@@ -3,6 +3,7 @@ import type { CSSProperties, RefObject } from "react";
 import type { Segment, WordTiming } from "../types";
 import type { SyncState } from "../hooks/useSyncEngine";
 import { displayRomaji } from "../lib/romaji";
+import { JP_FONT_STACK, ZH_FONT_STACK } from "../lib/fonts";
 import { useSettings } from "../lib/settings";
 import { effectiveWords } from "../lib/words";
 import { shownRomaji, shownText, shownZh } from "../lib/lyricText";
@@ -244,6 +245,8 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
           "--furi-size": `${settings.default_furigana_size}px`,
           "--romaji-size": `${settings.default_romaji_size}px`,
           "--trans-size": `${settings.default_translation_size}px`,
+          "--lyric-font": JP_FONT_STACK[settings.default_jp_font],
+          "--trans-font": ZH_FONT_STACK[settings.default_zh_font],
         } as CSSProperties
       }
     >
