@@ -769,6 +769,12 @@ def main() -> int:
     # changed for this download.
     for name in ("README.md", "LICENSE", "PRIVACY.md", "THIRD_PARTY_NOTICES.md"):
         shutil.copy2(ROOT / name, base / name)
+    # Preinstalled songs belong to a fresh install, not to a patch: copy them
+    # straight into the package's localdata so first launch already has music.
+    preinstall = ROOT / "tools" / "preinstall"
+    if preinstall.is_dir():
+        copy_tree(preinstall, base / "localdata")
+        say("已复制预装曲目")
     # the desktop shell lives at the app root: it owns the port choice, the
     # readiness wait and the pywebview window
     shutil.copy2(ROOT / "desktop.py", base / "desktop.py")

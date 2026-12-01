@@ -1702,6 +1702,9 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                   第三方组件：ffmpeg（GPL）、faster-whisper（MIT）、
                   opus-mt-ja-zh（CC-BY-4.0）。完整许可证见发行版内 LICENSES/。
                 </p>
+                <p className="sethint">
+                  预装曲目「花鳥風月」由 mastin.channel 提供,著作权免费、可商用。
+                </p>
                 </Section>
                 <Section title="启动与隐私" hint="修改会立即保存">
                   <Toggle

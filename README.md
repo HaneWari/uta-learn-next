@@ -366,6 +366,19 @@ python tools/check_export_sync.py exports/xxx.mp4 --audio localdata/<歌名>/aud
 
 ---
 
+## 预装曲目
+
+完整包附带一首开箱即用的示例曲「花鳥風月」,用于第一次启动时直接体验逐字高亮、
+注音、罗马音、翻译、词条卡和分享卡片。
+
+- 作词 / 作曲 / 演唱:[mastin.channel](https://mastinchannel.com/kachou-fugetsu/)
+- 许可:著作权免费,可用于 YouTube 与商业用途,原作者不要求署名
+
+本应用仍在此署名,感谢 mastin.channel 提供这首作品。曲目数据由项目内的
+whisper + 假名对齐流程生成,中文翻译为本项目人工校对。
+
+---
+
 ## 许可与署名
 
 本项目以 **GNU General Public License v3.0** 发布，全文见 [`LICENSE`](LICENSE)。

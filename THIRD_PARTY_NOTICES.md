@@ -67,6 +67,16 @@ JMdict / KANJIDIC2 © Electronic Dictionary Research and Development Group,
 
 ---
 
+## 预装曲目
+
+| 曲目 | 作者 | 来源 | 许可 |
+| --- | --- | --- | --- |
+| 花鳥風月 | mastin.channel | <https://mastinchannel.com/kachou-fugetsu/> | 著作权免费,可商用,不要求署名 |
+
+本应用仍在此署名,感谢 mastin.channel 提供这首作品。中文翻译由本项目人工校对。
+
+---
+
 ## 歌词内容
 
 歌词由 QQ 音乐、酷狗、Lrclib 提供,仅用于个人学习。分发由本工具生成的、
