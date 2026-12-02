@@ -16,6 +16,7 @@ import {
   ensureUiFontsLoaded,
 } from "../lib/fonts";
 import { useSettings } from "../lib/settings";
+import { shownText } from "../lib/lyricText";
 import { analyzeCover, syntheticAnalysis } from "../lib/share/color";
 import type { CoverAnalysis } from "../lib/share/color";
 import {
@@ -98,7 +99,7 @@ function initialState(
   const duration = songData.meta.duration_seconds ?? 0;
   const hasFocus = focusId != null && songData.segments.some((s) => s.id === focusId);
   const visible = songData.segments.filter(
-    (s) => !s.hidden && (s.lyric_override?.text ?? s.text ?? "").trim(),
+    (s) => !s.hidden && shownText(s).trim(),
   );
   const focusIndex = hasFocus ? visible.findIndex((s) => s.id === focusId) : -1;
   const picked =

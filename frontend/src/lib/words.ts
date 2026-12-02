@@ -1,4 +1,5 @@
 import type { Segment, WordTiming } from "../types";
+import { stripMarks } from "./lyricText";
 
 /**
  * The word list a line should be rendered and highlighted with.
@@ -19,6 +20,5 @@ export function effectiveWords(seg: Segment | null | undefined): WordTiming[] {
 /** True when the line shows no text at all (the user cleared it). */
 export function isBlankLine(seg: Segment | null | undefined): boolean {
   if (!seg) return true;
-  const text = seg.lyric_override?.text ?? seg.text ?? "";
-  return !text.replace(/[[【][^\]】]+[\]】]\s*[((][^)）]*[)）]/g, "$1").trim();
+  return !stripMarks(seg.lyric_override?.text ?? seg.text ?? "").trim();
 }

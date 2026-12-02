@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import type { Segment } from "../types";
 import { effectiveWords } from "../lib/words";
+import { shownText } from "../lib/lyricText";
 
 /**
  * 歌词列表：贴在右侧的悬浮窗。
@@ -120,7 +121,7 @@ export function LyricsRail({
         <div className="rail-list" ref={listRef}>
           {segments.map((seg, index) => {
             const text =
-              (seg.lyric_override?.text ?? seg.text) ||
+              shownText(seg) ||
               effectiveWords(seg)
                 .map((w) => w.text)
                 .join("");
