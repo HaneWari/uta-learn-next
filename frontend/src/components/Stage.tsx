@@ -86,11 +86,9 @@ export function Stage({ songData, song, render = false, hasAudio, background, on
   ): boolean => {
     const fromUrl = urlFlag(urlName);
     if (fromUrl !== undefined) return fromUrl;
-    // 卡拉OK样式默认不显示罗马音;歌曲没有显式记录时按样式回退。
+    // 卡拉OK样式默认不显示罗马音,不沿用新歌默认显示里的“开”。
     // 用户手动切换后 store 里的 choice 优先,meta.view 只记录“关”。
-    const fromDataset =
-      view[key] === false ||
-      (view[key] === undefined && hiddenByDefault);
+    const fromDataset = hiddenByDefault ? true : view[key] === false;
     return storeHidden(song, key, fromDataset);
   };
   const cardsHidden = layerHidden("cards", "hidecards");
