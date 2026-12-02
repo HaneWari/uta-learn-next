@@ -204,6 +204,21 @@ def _transcribe_chunked(x: np.ndarray, sr: int, progress) -> tuple[list[dict], s
                     gs, ge = a + w.start, a + w.end
                     if ge > gs and lo <= (gs + ge) / 2 < hi:
                         out.append({"w": w.word, "s": round(gs, 3), "e": round(ge, 3)})
+        # 第一段常常是一整段长前奏。whisper 对“纯伴奏 + 人声刚进来”的
+        # 30 秒窗口可能整段返回空,而下一段的可信区又已经跳过了人声
+        # 开头,导致首句只能靠后面的锚点倒推,字幕会整体提前。若标准
+        # 窗口在 18 秒内没有任何词,再从 10 秒处补听一段,只取 12-30
+        # 秒的补洞区;正常歌曲线不会触发这次额外解码。
+        first = min((w["s"] for w in out), default=dur)
+        if first > CHUNK_EDGE * 3:
+            a = CHUNK_EDGE + 4
+            b = min(dur, a + CHUNK_WIN)
+            progress(0.56, "补听前奏后的人声开头...")
+            for s in _decode(model, x[int(a * sr):int(b * sr)]):
+                for w in (s.words or []):
+                    gs, ge = a + w.start, a + w.end
+                    if ge > gs and 12 <= (gs + ge) / 2 < min(30.0, b):
+                        out.append({"w": w.word, "s": round(gs, 3), "e": round(ge, 3)})
         return out
 
     words, label = _run_whisper(progress, work)
