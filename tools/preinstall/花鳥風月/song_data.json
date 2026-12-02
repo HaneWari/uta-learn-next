@@ -4060,7 +4060,7 @@
       "start": 71.58,
       "end": 75.267,
       "text": "この一歩が明日を染める",
-      "romaji": "kono ichi ho ga asu o someru",
+      "romaji": "kono ippo ga asu o someru",
       "words": [
         {
           "text": "この",
@@ -4090,36 +4090,19 @@
           "lemma_kana": "この"
         },
         {
-          "text": "一",
-          "lemma": "一",
-          "pos": "助词",
+          "text": "一歩",
+          "lemma": "一歩",
+          "pos": "名词",
           "pos1": "名詞",
           "start": 72.2,
-          "end": 72.6,
+          "end": 72.82,
           "score": 0.842,
           "chars": [
             {
               "ch": "一",
               "start": 72.2,
               "end": 72.6
-            }
-          ],
-          "content": true,
-          "kana": "いち",
-          "romaji": "ichi",
-          "zh": "开始；起始",
-          "jlpt": "N5",
-          "lemma_kana": "いち"
-        },
-        {
-          "text": "歩",
-          "lemma": "歩",
-          "pos": "量词",
-          "pos1": "名詞",
-          "start": 72.6,
-          "end": 72.82,
-          "score": 0.842,
-          "chars": [
+            },
             {
               "ch": "歩",
               "start": 72.6,
@@ -4127,10 +4110,11 @@
             }
           ],
           "content": true,
-          "kana": "ほ",
-          "romaji": "ho",
-          "zh": "步；步幅",
-          "lemma_kana": "ほ"
+          "kana": "いっぽ",
+          "romaji": "ippo",
+          "zh": "一步",
+          "jlpt": "N4",
+          "lemma_kana": "いっぽ"
         },
         {
           "text": "が",
