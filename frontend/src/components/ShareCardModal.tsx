@@ -913,9 +913,6 @@ export function ShareCardModal({
                         e.target.value = "";
                       }}
                     />
-                    <p className="sc-help">
-                      封面只用于本机取色与绘图。没有封面时,会按歌名生成一张默认画面。
-                    </p>
                   </div>
                 </>
               )}
@@ -1012,7 +1009,6 @@ export function ShareCardModal({
                   <div className="sc-section">
                     <div className="sc-section-head">
                       <h3>风格</h3>
-                      <span className="sc-help">从封面取的颜色</span>
                     </div>
                     <div className="sc-style-grid">
                       {STYLE_ORDER.map((style) => (
@@ -1125,9 +1121,6 @@ export function ShareCardModal({
                         </button>
                       ))}
                     </div>
-                    <p className="sc-help">
-                      影响歌词、歌名、歌手和生词;Klee One 是随包的日文手写字体。
-                    </p>
                   </div>
 
                   <div className="sc-section">
@@ -1145,9 +1138,6 @@ export function ShareCardModal({
                         </button>
                       ))}
                     </div>
-                    <p className="sc-help">
-                      影响翻译、感言和生词释义;霞鹜文楷是随包的中文字体。
-                    </p>
                   </div>
 
                   <div className="sc-section">
@@ -1289,20 +1279,6 @@ export function ShareCardModal({
                         />
                       </label>
                     </div>
-                    {doc.youtubeUrl && (
-                      <button
-                        type="button"
-                        className="sc-link"
-                        onClick={() =>
-                          patchExtra({
-                            qr: true,
-                            link: doc.youtubeUrl,
-                          })
-                        }
-                      >
-                        用歌曲链接
-                      </button>
-                    )}
                   </div>
 
                   <div className="sc-section">
@@ -1335,9 +1311,6 @@ export function ShareCardModal({
                         disabled={!extras.note}
                       />
                     </label>
-                    <p className="sc-help">
-                      感言会自动包上中文双引号放在卡片底部;填写签名后,右下角会显示「—— 签名」。
-                    </p>
                   </div>
 
                 </>

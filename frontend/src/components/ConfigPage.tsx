@@ -328,6 +328,7 @@ export function ConfigPage({ songs, onRefresh, onPlay, onDeleted }: Props) {
           </header>
 
           <div className={`drop big${upload ? " has" : ""}`}
+            title={upload ? "点击可换一个文件" : undefined}
             onDragOver={(e) => e.preventDefault()}
             onDrop={(e) => {
               e.preventDefault();
@@ -354,14 +355,10 @@ export function ConfigPage({ songs, onRefresh, onPlay, onDeleted }: Props) {
                 <span className="drop-meta">
                   {fmtDur(upload.duration)} · {(upload.size / 1048576).toFixed(1)} MB
                 </span>
-                <span className="drop-hint">点击可换一个文件</span>
               </>
             ) : (
               <>
                 <strong>点击或拖入音频文件</strong>
-                <span className="drop-meta">
-                  跟唱必须有音频；上传后下一步再决定歌词从哪来
-                </span>
               </>
             )}
           </div>
@@ -641,7 +638,7 @@ export function ConfigPage({ songs, onRefresh, onPlay, onDeleted }: Props) {
               </label>
               <div className="panel-foot">
                 <span className="picked-note">
-                  会用 whisper 在这段音频上自动对齐每一句
+                  本地 whisper 对齐,不上传
                 </span>
                 <label className="tswitch" title="用本地翻译模型为每句歌词生成中文翻译">
                   <input
@@ -718,9 +715,7 @@ export function ConfigPage({ songs, onRefresh, onPlay, onDeleted }: Props) {
 
               <div className="panel-foot">
                 <span className="picked-note">
-                  {localLyrics
-                    ? "歌词文件已就绪,可以直接生成"
-                    : "在线源失效时,这是最稳的一条路"}
+                  在线源失效时的备用方案
                 </span>
                 <button
                   className="btn primary"

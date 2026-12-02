@@ -616,12 +616,23 @@ function drawQR(
   if (!text.trim()) return false;
   try {
     // H 级容错给中心音符留出遮挡空间;圆形码仍保留三只定位角。
-    const qr = QRCode.create(text, { errorCorrectionLevel: "H" });
+    // 很长的链接才降一档容错;H/Q 在这个圆形点阵里实测最稳,
+    // 继续降到 M/L 反而会因为中心音符而不易解码。
+    const bytes = new TextEncoder().encode(text).length;
+    const qr = QRCode.create(text, {
+      errorCorrectionLevel: bytes > 130 ? "Q" : "H",
+    });
     const n = qr.modules.size;
     const data = qr.modules.data;
     const cx = x + size / 2;
     const cy = y + size / 2;
-    const side = size * 0.66;
+    // 链接越长,模块数越多。固定正方形会让模块越缩越小,所以给长码
+    // 一点额外面积(上限 0.70,仍保证四角落在圆内),让短码和长码的
+    // 真实模块直径不要差得太夸张。
+    const side = Math.min(
+      size * 0.7,
+      Math.max(size * 0.66, n * size * 0.0175),
+    );
     const cell = side / n;
     const ox = cx - side / 2;
     const oy = cy - side / 2;
@@ -692,8 +703,48 @@ function drawQR(
     finder(n - 7, 0);
     ctx.restore();
 
+    /*
+     * 真码只占圆心的正方形。外圈装饰点直接沿用真码的模块网格:
+     * 相同的格距、相同的点径,像二维码自然长满整个圆,而不是另铺
+     * 一层大小不同的点。这样链接变长、模块变密时,外圈不会突然
+     * 变得粗大;圆内四个斜角也能填满,不会留下大块空白。
+     *
+     * 静区用“到正方形的距离”判断而不是方框判断,否则方框的四个
+     * 角会伸到圆外,在斜向留下四条空白带。格点再按固定散列随机
+     * 舍弃一部分并轻微抖动,避免出现规整的环状点阵。
+     */
+    const noise = (row: number, col: number) => {
+      const v = Math.sin(row * 12.9898 + col * 78.233) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    const quiet = cell * 2.2;
+    const rings = Math.ceil(size / 2 / cell) + 2;
+    const edge = size / 2;
+    ctx.fillStyle = fg;
+    for (let row = -rings; row <= n + rings; row += 1) {
+      for (let col = -rings; col <= n + rings; col += 1) {
+        if (row >= 0 && row < n && col >= 0 && col < n) continue;
+        const jx = (noise(row + 17, col - 9) - 0.5) * cell * 0.24;
+        const jy = (noise(row - 41, col + 23) - 0.5) * cell * 0.24;
+        const px = ox + (col + 0.5) * cell + jx;
+        const py = oy + (row + 0.5) * cell + jy;
+        // 距真实码正方形边缘的距离;圆角静区能顺着正方形转角铺满。
+        const gapX = Math.max(0, Math.abs(px - cx) - side / 2);
+        const gapY = Math.max(0, Math.abs(py - cy) - side / 2);
+        if (Math.hypot(gapX, gapY) < quiet) continue;
+        const radius = cell * (0.38 + noise(row + 71, col + 53) * 0.1);
+        if (Math.hypot(px - cx, py - cy) + radius > edge - cell * 0.15) {
+          continue;
+        }
+        if (noise(row + 5, col + 89) < 0.34) continue;
+        ctx.beginPath();
+        ctx.arc(px, py, radius, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
     // 中心音符保持正向;白底圆环让图案不会压住关键模块的视觉边界。
-    const badge = size * 0.17;
+    const badge = size * 0.13;
     ctx.save();
     ctx.fillStyle = bg;
     ctx.beginPath();
@@ -808,6 +859,16 @@ const FOOTER_GAP = 20;
 const FOOTER_ITEM_GAP = 12;
 const QR_BOTTOM_PAD = 24;
 
+/**
+ * 链接越长,二维码版本越高、模块越多。适当放大整枚码,让模块直径
+ * 尽量保持不变;否则外圈装饰点会比真实模块还大,长链接也会难扫。
+ */
+function qrSizeFor(base: number, link: string): number {
+  const length = new TextEncoder().encode(link.trim()).length;
+  const boost = length <= 48 ? 1 : length <= 80 ? 1.4 : length <= 130 ? 1.6 : 2;
+  return Math.min(120, base * boost);
+}
+
 function qrEnabled(env: RenderEnv): boolean {
   return env.extras.qr && !!env.extras.link.trim();
 }
@@ -816,8 +877,9 @@ function qrEnabled(env: RenderEnv): boolean {
 function footerFlowHeight(
   env: RenderEnv,
   note: NoteMetrics | null,
-  qrSize: number,
+  baseSize: number,
 ): number {
+  const qrSize = qrSizeFor(baseSize, env.extras.link);
   let h = FOOTER_GAP;
   if (env.extras.progress) h += 36 + FOOTER_ITEM_GAP;
   if (note) h += note.height + FOOTER_ITEM_GAP;
@@ -841,8 +903,9 @@ function drawFooter(
   note: NoteMetrics | null,
   noteW: number,
   align: "left" | "center",
-  qrSize: number,
+  baseSize: number,
 ): number {
+  const qrSize = qrSizeFor(baseSize, env.extras.link);
   let cursor = y + FOOTER_GAP;
   if (env.extras.progress) {
     cursor += drawProgress(ctx, env.extras, colors, x, right, cursor, draw);

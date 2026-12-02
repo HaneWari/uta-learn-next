@@ -143,8 +143,7 @@ export function BackgroundModal({ current, onClose, onApplied }: Props) {
         </header>
 
         <p className="bghint">
-          只改播放页的背景。图片或视频铺满播放页,压暗和模糊按当前播放样式分别保存。
-          视频会静音循环。
+          只改播放页;视频静音循环;压暗/模糊按样式分别保存。
         </p>
 
         <div className="bgoptions">
@@ -235,15 +234,9 @@ export function BackgroundModal({ current, onClose, onApplied }: Props) {
               />
               <span className="bgslider-val">{blur}%</span>
             </label>
-            <p className="bgeffect-note">
-              模糊 50% 约等于 18px;压暗 100% 会接近全黑。两套播放样式各自保存。
-            </p>
+            <p className="bgeffect-note">模糊 50% ≈ 18px;压暗 100% ≈ 全黑。</p>
           </div>
-        ) : (
-          <p className="bgeffect-note separate">
-            选择自定义背景后,可以在这里调节压暗与模糊。
-          </p>
-        )}
+        ) : null}
 
         {preview && (
           <div className="bgpreview" style={effectStyle}>
@@ -262,9 +255,7 @@ export function BackgroundModal({ current, onClose, onApplied }: Props) {
                 style={{ backgroundImage: `url("${preview}")` }}
               />
             )}
-            <span className="bgpreview-note">
-              实时预览:压暗 {dim}% · 模糊 {blur}%;实际效果与导出视频一致
-            </span>
+            <span className="bgpreview-note">与导出视频一致</span>
           </div>
         )}
 
