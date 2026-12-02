@@ -380,6 +380,7 @@ html[data-theme="dark"] .cue-dot {
   position: relative;
   display: inline-block;
   white-space: inherit;
+  --tp-left: 0.18em;
 }
 
 .trans-before,
@@ -393,10 +394,14 @@ html[data-theme="dark"] .cue-dot {
 
 .trans-after {
   position: absolute;
-  inset: 0;
+  top: 0;
+  bottom: 0;
+  left: -0.18em;
+  right: -0.18em;
+  padding: 0 0.18em;
   color: var(--trans-hot, inherit);
   -webkit-text-stroke-color: var(--trans-stroke-after, transparent);
-  clip-path: inset(0 var(--tp-right, 100%) 0 0);
+  clip-path: inset(0 var(--tp-right, 100%) 0 var(--tp-left, 0.18em));
 }
 
 .trans-sweep:not(.on) .trans-after {
@@ -596,7 +601,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
   /* 自定义 MV 会换成视频/图片;没有素材时是暗场渐变 */
   background:
     radial-gradient(circle at 50% 30%, #1a1f2b 0%, #0a0c11 62%, #05060a 100%);
-  overflow: hidden;
+  overflow: visible;
 }
 
 /* 没设置自定义背景时,整个卡拉OK舞台都透出应用的纸感底色(含上下字幕带),
@@ -4003,6 +4008,7 @@ html[data-theme="dark"] .legacy-card header {
 
 .rail-share {
   flex: none;
+  margin-left: 14px;
   border: 1px solid rgba(242, 98, 31, 0.5);
   border-radius: 7px;
   padding: 4px 9px;
@@ -5050,6 +5056,8 @@ html[data-theme="dark"] .modetoggle.on {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  color: var(--coral-deep, #f2621f);
+  letter-spacing: 0.04em;
 }
 
 .setfold-body {
@@ -5476,6 +5484,10 @@ html[data-theme="dark"] .setfold {
 }
 
 html[data-theme="dark"] .subset {
+  color: #ffb27a;
+}
+
+html[data-theme="dark"] .setfold-title {
   color: #ffb27a;
 }
 
@@ -6446,4 +6458,10 @@ html[data-zoom="on"] .bgmodal.setmodal {
 .app .cur-block .furi.sung,
 .app .cur-block .romaji.sung {
   color: var(--coral-deep);
+}
+
+/* 默认样式的走字后发光。卡拉OK样式用 text-shadow,这里的高亮是
+   background-clip 渐变字,drop-shadow 才能跟着字形轮廓走。 */
+.stage[data-glow="on"] .cur-block .ch.sung {
+  filter: drop-shadow(0 0 8px var(--coral-deep));
 }

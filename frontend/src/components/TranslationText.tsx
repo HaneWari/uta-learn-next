@@ -38,6 +38,7 @@ export function TranslationText({
     if (!el) return;
     if (!on) {
       el.style.setProperty("--tp-right", "100%");
+      el.style.setProperty("--tp-left", "0.18em");
       return;
     }
     let raf = 0;
@@ -50,6 +51,7 @@ export function TranslationText({
       const span = Math.max(0.001, end - start);
       const p = Math.min(1, Math.max(0, (now - start) / span));
       el.style.setProperty("--tp-right", `${((1 - p) * 100).toFixed(2)}%`);
+      el.style.setProperty("--tp-left", p > 0 ? "-0.18em" : "0.18em");
       raf = requestAnimationFrame(loop);
     };
     loop();

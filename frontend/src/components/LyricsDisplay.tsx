@@ -239,6 +239,7 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
   return (
     <div
       className="stage"
+      data-glow={settings.default_glow ? "on" : "off"}
       style={
         {
           "--lyric-size": `${settings.default_lyric_size}px`,
