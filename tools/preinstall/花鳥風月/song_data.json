@@ -3,10 +3,10 @@
   "meta": {
     "language": "ja",
     "duration_seconds": 229.2,
-    "generated_at": "2026-12-01T08:34:10.527204+00:00",
+    "generated_at": "2026-12-02T06:47:57.307791+00:00",
     "title": "花鳥風月",
     "artist": "mastin.channel",
-    "youtube_url": "https://mastinchannel.com/kachou-fugetsu/",
+    "youtube_url": "",
     "whisperx_model": "whisper-small",
     "align_model": "whisper 切片转写 + 假名全局对齐 + 逐字锚定",
     "vocal_separation": "none",
@@ -14,52 +14,51 @@
     "source_kind": "estimated",
     "has_audio": true,
     "audio_file": "audio.mp3",
-    "revision": 0,
+    "revision": 1,
     "app_version": "2.0.0"
   },
   "segments": [
     {
       "id": 0,
-      "start": 11.1,
-      "end": 17.6,
+      "start": 19.68,
+      "end": 22.128,
       "text": "陽が昇る　空色が歌う",
       "romaji": "hi ga noboru sorairo ga utau",
       "words": [
         {
           "text": "陽",
           "lemma": "陽",
-          "pos": "名词",
+          "pos": "助词",
           "pos1": "名詞",
-          "start": 11.1,
-          "end": 11.6,
-          "score": 0.55,
+          "start": 19.68,
+          "end": 20.16,
+          "score": 0.9,
           "chars": [
             {
               "ch": "陽",
-              "start": 11.1,
-              "end": 11.6
+              "start": 19.68,
+              "end": 20.16
             }
           ],
           "content": true,
           "kana": "ひ",
           "romaji": "hi",
-          "zh": "太阳",
-          "lemma_kana": "よう",
-          "jlpt": "N3"
+          "zh": "阳（中国易学中的阴阳）",
+          "lemma_kana": "よう"
         },
         {
           "text": "が",
           "lemma": "が",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 11.6,
-          "end": 12.1,
-          "score": 0.55,
+          "start": 20.16,
+          "end": 20.46,
+          "score": 0.9,
           "chars": [
             {
               "ch": "が",
-              "start": 11.6,
-              "end": 12.1
+              "start": 20.16,
+              "end": 20.46
             }
           ],
           "content": false,
@@ -71,19 +70,19 @@
           "lemma": "昇る",
           "pos": "动词",
           "pos1": "動詞",
-          "start": 12.1,
-          "end": 13.6,
-          "score": 0.55,
+          "start": 20.46,
+          "end": 20.8,
+          "score": 0.9,
           "chars": [
             {
               "ch": "昇",
-              "start": 12.1,
-              "end": 12.85
+              "start": 20.46,
+              "end": 20.63
             },
             {
               "ch": "る",
-              "start": 12.85,
-              "end": 13.6
+              "start": 20.63,
+              "end": 20.8
             }
           ],
           "content": true,
@@ -98,40 +97,38 @@
           "lemma": "空色",
           "pos": "名词·普通名詞",
           "pos1": "名詞",
-          "start": 13.6,
-          "end": 15.6,
-          "score": 0.55,
+          "start": 20.8,
+          "end": 21.46,
+          "score": 0.9,
           "chars": [
             {
               "ch": "空",
-              "start": 13.6,
-              "end": 14.6
+              "start": 20.8,
+              "end": 21.13
             },
             {
               "ch": "色",
-              "start": 14.6,
-              "end": 15.6
+              "start": 21.13,
+              "end": 21.46
             }
           ],
-          "content": true,
+          "content": false,
           "kana": "そらいろ",
-          "romaji": "sorairo",
-          "zh": "天空的颜色",
-          "jlpt": "N2"
+          "romaji": "sorairo"
         },
         {
           "text": "が",
           "lemma": "が",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 15.6,
-          "end": 16.1,
-          "score": 0.55,
+          "start": 21.46,
+          "end": 21.74,
+          "score": 0.9,
           "chars": [
             {
               "ch": "が",
-              "start": 15.6,
-              "end": 16.1
+              "start": 21.46,
+              "end": 21.74
             }
           ],
           "content": false,
@@ -143,19 +140,19 @@
           "lemma": "歌う",
           "pos": "动词",
           "pos1": "動詞",
-          "start": 16.1,
-          "end": 17.6,
-          "score": 0.55,
+          "start": 21.74,
+          "end": 22.128,
+          "score": 0.9,
           "chars": [
             {
               "ch": "歌",
-              "start": 16.1,
-              "end": 16.85
+              "start": 21.74,
+              "end": 21.934
             },
             {
               "ch": "う",
-              "start": 16.85,
-              "end": 17.6
+              "start": 21.934,
+              "end": 22.128
             }
           ],
           "content": true,
@@ -170,8 +167,8 @@
     },
     {
       "id": 1,
-      "start": 17.6,
-      "end": 24.6,
+      "start": 22.236,
+      "end": 24.588,
       "text": "昨日の迷いは朝に溶かす",
       "romaji": "kinou no mayoi wa asa ni tokasu",
       "words": [
@@ -180,19 +177,19 @@
           "lemma": "昨日",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 17.6,
-          "end": 19.1,
-          "score": 0.55,
+          "start": 22.236,
+          "end": 22.74,
+          "score": 0.75,
           "chars": [
             {
               "ch": "昨",
-              "start": 17.6,
-              "end": 18.35
+              "start": 22.236,
+              "end": 22.488
             },
             {
               "ch": "日",
-              "start": 18.35,
-              "end": 19.1
+              "start": 22.488,
+              "end": 22.74
             }
           ],
           "content": true,
@@ -207,14 +204,14 @@
           "lemma": "の",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 19.1,
-          "end": 19.6,
-          "score": 0.55,
+          "start": 22.74,
+          "end": 22.887,
+          "score": 0.75,
           "chars": [
             {
               "ch": "の",
-              "start": 19.1,
-              "end": 19.6
+              "start": 22.74,
+              "end": 22.887
             }
           ],
           "content": false,
@@ -226,19 +223,19 @@
           "lemma": "迷い",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 19.6,
-          "end": 21.1,
-          "score": 0.55,
+          "start": 22.887,
+          "end": 23.36,
+          "score": 0.75,
           "chars": [
             {
               "ch": "迷",
-              "start": 19.6,
-              "end": 20.35
+              "start": 22.887,
+              "end": 23.123
             },
             {
               "ch": "い",
-              "start": 20.35,
-              "end": 21.1
+              "start": 23.123,
+              "end": 23.36
             }
           ],
           "content": true,
@@ -253,14 +250,14 @@
           "lemma": "は",
           "pos": "助词·係助詞",
           "pos1": "助詞",
-          "start": 21.1,
-          "end": 21.6,
-          "score": 0.55,
+          "start": 23.36,
+          "end": 23.54,
+          "score": 0.75,
           "chars": [
             {
               "ch": "は",
-              "start": 21.1,
-              "end": 21.6
+              "start": 23.36,
+              "end": 23.54
             }
           ],
           "content": false,
@@ -272,14 +269,14 @@
           "lemma": "朝",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 21.6,
-          "end": 22.6,
-          "score": 0.55,
+          "start": 23.54,
+          "end": 23.78,
+          "score": 0.75,
           "chars": [
             {
               "ch": "朝",
-              "start": 21.6,
-              "end": 22.6
+              "start": 23.54,
+              "end": 23.78
             }
           ],
           "content": true,
@@ -294,14 +291,14 @@
           "lemma": "に",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 22.6,
-          "end": 23.1,
-          "score": 0.55,
+          "start": 23.78,
+          "end": 23.97,
+          "score": 0.75,
           "chars": [
             {
               "ch": "に",
-              "start": 22.6,
-              "end": 23.1
+              "start": 23.78,
+              "end": 23.97
             }
           ],
           "content": false,
@@ -313,30 +310,30 @@
           "lemma": "溶かす",
           "pos": "动词",
           "pos1": "動詞",
-          "start": 23.1,
-          "end": 24.6,
-          "score": 0.55,
+          "start": 23.97,
+          "end": 24.588,
+          "score": 0.75,
           "chars": [
             {
               "ch": "溶",
-              "start": 23.1,
-              "end": 23.6
+              "start": 23.97,
+              "end": 24.176
             },
             {
               "ch": "か",
-              "start": 23.6,
-              "end": 24.1
+              "start": 24.176,
+              "end": 24.382
             },
             {
               "ch": "す",
-              "start": 24.1,
-              "end": 24.6
+              "start": 24.382,
+              "end": 24.588
             }
           ],
           "content": true,
           "kana": "とかす",
           "romaji": "tokasu",
-          "zh": "融化;消融",
+          "zh": "熔化；液化",
           "jlpt": "N2",
           "lemma_kana": "とかす"
         }
@@ -419,7 +416,7 @@
           "content": true,
           "kana": "まかせ",
           "romaji": "makase",
-          "zh": "任由;交给",
+          "zh": "委托；交付",
           "jlpt": "N3",
           "lemma_kana": "まかせる"
         },
@@ -545,7 +542,7 @@
     {
       "id": 3,
       "start": 26.74,
-      "end": 29.06,
+      "end": 29.04,
       "text": "咲かす感情は freestyle bouquet",
       "romaji": "sakasu kanjou wa freestyle bouquet",
       "words": [
@@ -574,10 +571,9 @@
               "end": 27.3
             }
           ],
-          "content": true,
+          "content": false,
           "kana": "さかす",
-          "romaji": "sakasu",
-          "zh": "使…绽放"
+          "romaji": "sakasu"
         },
         {
           "text": "感情",
@@ -689,43 +685,43 @@
           "pos": "名词·普通名詞",
           "pos1": "名詞",
           "start": 28.38,
-          "end": 29.06,
+          "end": 29.04,
           "score": 0.9,
           "chars": [
             {
               "ch": "b",
               "start": 28.38,
-              "end": 28.477
+              "end": 28.474
             },
             {
               "ch": "o",
-              "start": 28.477,
-              "end": 28.574
+              "start": 28.474,
+              "end": 28.569
             },
             {
               "ch": "u",
-              "start": 28.574,
-              "end": 28.671
+              "start": 28.569,
+              "end": 28.663
             },
             {
               "ch": "q",
-              "start": 28.671,
-              "end": 28.769
+              "start": 28.663,
+              "end": 28.757
             },
             {
               "ch": "u",
-              "start": 28.769,
-              "end": 28.866
+              "start": 28.757,
+              "end": 28.851
             },
             {
               "ch": "e",
-              "start": 28.866,
-              "end": 28.963
+              "start": 28.851,
+              "end": 28.946
             },
             {
               "ch": "t",
-              "start": 28.963,
-              "end": 29.06
+              "start": 28.946,
+              "end": 29.04
             }
           ],
           "content": false,
@@ -736,7 +732,7 @@
     },
     {
       "id": 4,
-      "start": 29.06,
+      "start": 29.04,
       "end": 31.06,
       "text": "花のように咲いて fade",
       "romaji": "hana no you ni sai te fade",
@@ -746,13 +742,13 @@
           "lemma": "花",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 29.06,
+          "start": 29.04,
           "end": 29.58,
           "score": 0.9,
           "chars": [
             {
               "ch": "花",
-              "start": 29.06,
+              "start": 29.04,
               "end": 29.58
             }
           ],
@@ -924,7 +920,7 @@
     {
       "id": 5,
       "start": 31.06,
-      "end": 33.286,
+      "end": 33.308,
       "text": "でもその美しさ　never shade",
       "romaji": "de mo sono utsukushi sa never shade",
       "words": [
@@ -1026,13 +1022,13 @@
           "pos": "后缀",
           "pos1": "接尾辞",
           "start": 32.32,
-          "end": 32.48,
+          "end": 32.46,
           "score": 0.845,
           "chars": [
             {
               "ch": "さ",
               "start": 32.32,
-              "end": 32.48
+              "end": 32.46
             }
           ],
           "content": true,
@@ -1047,33 +1043,33 @@
           "lemma": "never",
           "pos": "名词·普通名詞",
           "pos1": "名詞",
-          "start": 32.48,
+          "start": 32.46,
           "end": 32.86,
           "score": 0.845,
           "chars": [
             {
               "ch": "n",
-              "start": 32.48,
-              "end": 32.556
+              "start": 32.46,
+              "end": 32.54
             },
             {
               "ch": "e",
-              "start": 32.556,
-              "end": 32.632
+              "start": 32.54,
+              "end": 32.62
             },
             {
               "ch": "v",
-              "start": 32.632,
-              "end": 32.708
+              "start": 32.62,
+              "end": 32.7
             },
             {
               "ch": "e",
-              "start": 32.708,
-              "end": 32.784
+              "start": 32.7,
+              "end": 32.78
             },
             {
               "ch": "r",
-              "start": 32.784,
+              "start": 32.78,
               "end": 32.86
             }
           ],
@@ -1086,7 +1082,7 @@
           "pos": "名词·普通名詞",
           "pos1": "名詞",
           "start": 32.86,
-          "end": 33.286,
+          "end": 33.308,
           "score": 0.845,
           "chars": [
             {
@@ -1112,7 +1108,7 @@
             {
               "ch": "e",
               "start": 33.262,
-              "end": 33.286
+              "end": 33.308
             }
           ],
           "content": false,
@@ -1123,7 +1119,7 @@
     },
     {
       "id": 6,
-      "start": 33.286,
+      "start": 33.308,
       "end": 35.54,
       "text": "時には散っても　意味がある",
       "romaji": "toki ni wa chi te mo imi ga aru",
@@ -1133,14 +1129,14 @@
           "lemma": "時",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 33.286,
-          "end": 33.64,
+          "start": 33.308,
+          "end": 33.66,
           "score": 0.792,
           "chars": [
             {
               "ch": "時",
-              "start": 33.286,
-              "end": 33.64
+              "start": 33.308,
+              "end": 33.66
             }
           ],
           "content": true,
@@ -1155,14 +1151,14 @@
           "lemma": "に",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 33.64,
-          "end": 33.84,
+          "start": 33.66,
+          "end": 33.85,
           "score": 0.792,
           "chars": [
             {
               "ch": "に",
-              "start": 33.64,
-              "end": 33.84
+              "start": 33.66,
+              "end": 33.85
             }
           ],
           "content": false,
@@ -1174,14 +1170,14 @@
           "lemma": "は",
           "pos": "助词·係助詞",
           "pos1": "助詞",
-          "start": 33.84,
-          "end": 34.08,
+          "start": 33.85,
+          "end": 34.085,
           "score": 0.792,
           "chars": [
             {
               "ch": "は",
-              "start": 33.84,
-              "end": 34.08
+              "start": 33.85,
+              "end": 34.085
             }
           ],
           "content": false,
@@ -1193,18 +1189,18 @@
           "lemma": "散る",
           "pos": "动词",
           "pos1": "動詞",
-          "start": 34.08,
+          "start": 34.085,
           "end": 34.46,
           "score": 0.792,
           "chars": [
             {
               "ch": "散",
-              "start": 34.08,
-              "end": 34.27
+              "start": 34.085,
+              "end": 34.272
             },
             {
               "ch": "っ",
-              "start": 34.27,
+              "start": 34.272,
               "end": 34.46
             }
           ],
@@ -1240,13 +1236,13 @@
           "pos": "助词·係助詞",
           "pos1": "助詞",
           "start": 34.6,
-          "end": 34.88,
+          "end": 34.86,
           "score": 0.792,
           "chars": [
             {
               "ch": "も",
               "start": 34.6,
-              "end": 34.88
+              "end": 34.86
             }
           ],
           "content": false,
@@ -1258,18 +1254,18 @@
           "lemma": "意味",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 34.88,
+          "start": 34.86,
           "end": 35.1,
           "score": 0.792,
           "chars": [
             {
               "ch": "意",
-              "start": 34.88,
-              "end": 34.99
+              "start": 34.86,
+              "end": 34.98
             },
             {
               "ch": "味",
-              "start": 34.99,
+              "start": 34.98,
               "end": 35.1
             }
           ],
@@ -1286,13 +1282,13 @@
           "pos": "助词·格助詞",
           "pos1": "助詞",
           "start": 35.1,
-          "end": 35.28,
+          "end": 35.3,
           "score": 0.792,
           "chars": [
             {
               "ch": "が",
               "start": 35.1,
-              "end": 35.28
+              "end": 35.3
             }
           ],
           "content": false,
@@ -1304,18 +1300,18 @@
           "lemma": "ある",
           "pos": "助动词",
           "pos1": "動詞",
-          "start": 35.28,
+          "start": 35.3,
           "end": 35.54,
           "score": 0.792,
           "chars": [
             {
               "ch": "あ",
-              "start": 35.28,
-              "end": 35.41
+              "start": 35.3,
+              "end": 35.42
             },
             {
               "ch": "る",
-              "start": 35.41,
+              "start": 35.42,
               "end": 35.54
             }
           ],
@@ -1380,13 +1376,13 @@
           "pos": "助词·格助詞",
           "pos1": "助詞",
           "start": 36.06,
-          "end": 36.173,
+          "end": 36.18,
           "score": 0.756,
           "chars": [
             {
               "ch": "の",
               "start": 36.06,
-              "end": 36.173
+              "end": 36.18
             }
           ],
           "content": false,
@@ -1398,28 +1394,28 @@
           "lemma": "きらめき",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 36.173,
+          "start": 36.18,
           "end": 36.8,
           "score": 0.756,
           "chars": [
             {
               "ch": "き",
-              "start": 36.173,
-              "end": 36.33
+              "start": 36.18,
+              "end": 36.335
             },
             {
               "ch": "ら",
-              "start": 36.33,
-              "end": 36.487
+              "start": 36.335,
+              "end": 36.49
             },
             {
               "ch": "め",
-              "start": 36.487,
-              "end": 36.643
+              "start": 36.49,
+              "end": 36.645
             },
             {
               "ch": "き",
-              "start": 36.643,
+              "start": 36.645,
               "end": 36.8
             }
           ],
@@ -1707,7 +1703,7 @@
           "pos1": "名詞",
           "start": 40.36,
           "end": 40.84,
-          "score": 0.878,
+          "score": 0.9,
           "chars": [
             {
               "ch": "地",
@@ -1733,13 +1729,13 @@
           "pos": "助词·格助詞",
           "pos1": "助詞",
           "start": 40.84,
-          "end": 41.02,
-          "score": 0.878,
+          "end": 41.04,
+          "score": 0.9,
           "chars": [
             {
               "ch": "に",
               "start": 40.84,
-              "end": 41.02
+              "end": 41.04
             }
           ],
           "content": false,
@@ -1751,19 +1747,19 @@
           "lemma": "ない",
           "pos": "助动词",
           "pos1": "形容詞",
-          "start": 41.02,
-          "end": 41.26,
-          "score": 0.878,
+          "start": 41.04,
+          "end": 41.24,
+          "score": 0.9,
           "chars": [
             {
               "ch": "な",
-              "start": 41.02,
+              "start": 41.04,
               "end": 41.14
             },
             {
               "ch": "い",
               "start": 41.14,
-              "end": 41.26
+              "end": 41.24
             }
           ],
           "content": false,
@@ -1778,13 +1774,13 @@
           "lemma": "空",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 41.26,
+          "start": 41.24,
           "end": 41.5,
-          "score": 0.878,
+          "score": 0.9,
           "chars": [
             {
               "ch": "空",
-              "start": 41.26,
+              "start": 41.24,
               "end": 41.5
             }
           ],
@@ -1802,7 +1798,7 @@
           "pos1": "助動詞",
           "start": 41.5,
           "end": 41.72,
-          "score": 0.878,
+          "score": 0.9,
           "chars": [
             {
               "ch": "だ",
@@ -1821,7 +1817,7 @@
           "pos1": "助詞",
           "start": 41.72,
           "end": 42.0,
-          "score": 0.878,
+          "score": 0.9,
           "chars": [
             {
               "ch": "っ",
@@ -1845,7 +1841,7 @@
           "pos1": "名詞",
           "start": 42.0,
           "end": 42.22,
-          "score": 0.878,
+          "score": 0.9,
           "chars": [
             {
               "ch": "夢",
@@ -1867,7 +1863,7 @@
           "pos1": "助動詞",
           "start": 42.22,
           "end": 42.49,
-          "score": 0.878,
+          "score": 0.9,
           "chars": [
             {
               "ch": "じ",
@@ -1891,7 +1887,7 @@
           "pos1": "形容詞",
           "start": 42.49,
           "end": 42.776,
-          "score": 0.878,
+          "score": 0.9,
           "chars": [
             {
               "ch": "な",
@@ -1916,57 +1912,57 @@
     },
     {
       "id": 10,
-      "start": 43.013,
-      "end": 44.97,
+      "start": 43.007,
+      "end": 44.95,
       "text": "限界線　それ誰が決めた？",
       "romaji": "genkai sen sore dare ga kime ta",
       "words": [
         {
           "text": "限界",
           "lemma": "限界",
-          "pos": "名词",
+          "pos": "助词",
           "pos1": "名詞",
-          "start": 43.013,
-          "end": 43.5,
+          "start": 43.007,
+          "end": 43.48,
           "score": 0.825,
           "chars": [
             {
               "ch": "限",
-              "start": 43.013,
-              "end": 43.257
+              "start": 43.007,
+              "end": 43.243
             },
             {
               "ch": "界",
-              "start": 43.257,
-              "end": 43.5
+              "start": 43.243,
+              "end": 43.48
             }
           ],
           "content": true,
           "kana": "げんかい",
           "romaji": "genkai",
-          "zh": "界限",
+          "zh": "极限；界限",
           "jlpt": "N3",
           "lemma_kana": "げんかい"
         },
         {
           "text": "線",
           "lemma": "線",
-          "pos": "名词",
+          "pos": "后缀",
           "pos1": "接尾辞",
-          "start": 43.5,
+          "start": 43.48,
           "end": 43.72,
           "score": 0.825,
           "chars": [
             {
               "ch": "線",
-              "start": 43.5,
+              "start": 43.48,
               "end": 43.72
             }
           ],
           "content": true,
           "kana": "せん",
           "romaji": "sen",
-          "zh": "线",
+          "zh": "线；条纹",
           "jlpt": "N4",
           "lemma_kana": "せん"
         },
@@ -2025,13 +2021,13 @@
           "pos": "助词·格助詞",
           "pos1": "助詞",
           "start": 44.28,
-          "end": 44.47,
+          "end": 44.48,
           "score": 0.825,
           "chars": [
             {
               "ch": "が",
               "start": 44.28,
-              "end": 44.47
+              "end": 44.48
             }
           ],
           "content": false,
@@ -2041,27 +2037,27 @@
         {
           "text": "決め",
           "lemma": "決め",
-          "pos": "动词",
+          "pos": "后缀",
           "pos1": "動詞",
-          "start": 44.47,
-          "end": 44.82,
+          "start": 44.48,
+          "end": 44.8,
           "score": 0.825,
           "chars": [
             {
               "ch": "決",
-              "start": 44.47,
-              "end": 44.645
+              "start": 44.48,
+              "end": 44.64
             },
             {
               "ch": "め",
-              "start": 44.645,
-              "end": 44.82
+              "start": 44.64,
+              "end": 44.8
             }
           ],
           "content": true,
           "kana": "きめ",
           "romaji": "kime",
-          "zh": "决定",
+          "zh": "协议；规则",
           "lemma_kana": "きめ"
         },
         {
@@ -2069,14 +2065,14 @@
           "lemma": "た",
           "pos": "助动词",
           "pos1": "助動詞",
-          "start": 44.82,
-          "end": 44.97,
+          "start": 44.8,
+          "end": 44.95,
           "score": 0.825,
           "chars": [
             {
               "ch": "た",
-              "start": 44.82,
-              "end": 44.97
+              "start": 44.8,
+              "end": 44.95
             }
           ],
           "content": false,
@@ -2088,14 +2084,14 @@
           "lemma": "？",
           "pos": "标点·句点",
           "pos1": "補助記号",
-          "start": 44.97,
-          "end": 44.97,
+          "start": 44.95,
+          "end": 44.95,
           "score": 0.825,
           "chars": [
             {
               "ch": "？",
-              "start": 44.97,
-              "end": 44.97
+              "start": 44.95,
+              "end": 44.95
             }
           ],
           "content": false,
@@ -2106,7 +2102,7 @@
     },
     {
       "id": 11,
-      "start": 44.97,
+      "start": 44.95,
       "end": 47.8,
       "text": "my sky, my vibe, 自由がテーマ",
       "romaji": "my sky my vibe jiyuu ga tema",
@@ -2116,19 +2112,19 @@
           "lemma": "my",
           "pos": "名词·普通名詞",
           "pos1": "名詞",
-          "start": 44.97,
-          "end": 45.284,
+          "start": 44.95,
+          "end": 45.267,
           "score": 0.55,
           "chars": [
             {
               "ch": "m",
-              "start": 44.97,
-              "end": 45.127
+              "start": 44.95,
+              "end": 45.108
             },
             {
               "ch": "y",
-              "start": 45.127,
-              "end": 45.284
+              "start": 45.108,
+              "end": 45.267
             }
           ],
           "content": false,
@@ -2139,24 +2135,24 @@
           "lemma": "sky",
           "pos": "名词·普通名詞",
           "pos1": "名詞",
-          "start": 45.284,
-          "end": 45.756,
+          "start": 45.267,
+          "end": 45.742,
           "score": 0.55,
           "chars": [
             {
               "ch": "s",
-              "start": 45.284,
-              "end": 45.442
+              "start": 45.267,
+              "end": 45.425
             },
             {
               "ch": "k",
-              "start": 45.442,
-              "end": 45.599
+              "start": 45.425,
+              "end": 45.583
             },
             {
               "ch": "y",
-              "start": 45.599,
-              "end": 45.756
+              "start": 45.583,
+              "end": 45.742
             }
           ],
           "content": false,
@@ -2167,14 +2163,14 @@
           "lemma": ",",
           "pos": "标点·一般",
           "pos1": "記号",
-          "start": 45.756,
-          "end": 45.806,
+          "start": 45.742,
+          "end": 45.792,
           "score": 0.55,
           "chars": [
             {
               "ch": ",",
-              "start": 45.756,
-              "end": 45.806
+              "start": 45.742,
+              "end": 45.792
             }
           ],
           "content": false,
@@ -2185,19 +2181,19 @@
           "lemma": "my",
           "pos": "名词·普通名詞",
           "pos1": "名詞",
-          "start": 45.756,
-          "end": 46.071,
+          "start": 45.742,
+          "end": 46.058,
           "score": 0.55,
           "chars": [
             {
               "ch": "m",
-              "start": 45.756,
-              "end": 45.913
+              "start": 45.742,
+              "end": 45.9
             },
             {
               "ch": "y",
-              "start": 45.913,
-              "end": 46.071
+              "start": 45.9,
+              "end": 46.058
             }
           ],
           "content": false,
@@ -2208,29 +2204,29 @@
           "lemma": "vibe",
           "pos": "名词·普通名詞",
           "pos1": "名詞",
-          "start": 46.071,
-          "end": 46.699,
+          "start": 46.058,
+          "end": 46.692,
           "score": 0.55,
           "chars": [
             {
               "ch": "v",
-              "start": 46.071,
-              "end": 46.228
+              "start": 46.058,
+              "end": 46.217
             },
             {
               "ch": "i",
-              "start": 46.228,
-              "end": 46.385
+              "start": 46.217,
+              "end": 46.375
             },
             {
               "ch": "b",
-              "start": 46.385,
-              "end": 46.542
+              "start": 46.375,
+              "end": 46.533
             },
             {
               "ch": "e",
-              "start": 46.542,
-              "end": 46.699
+              "start": 46.533,
+              "end": 46.692
             }
           ],
           "content": false,
@@ -2241,14 +2237,14 @@
           "lemma": ",",
           "pos": "标点·一般",
           "pos1": "記号",
-          "start": 46.699,
-          "end": 46.749,
+          "start": 46.692,
+          "end": 46.742,
           "score": 0.55,
           "chars": [
             {
               "ch": ",",
-              "start": 46.699,
-              "end": 46.749
+              "start": 46.692,
+              "end": 46.742
             }
           ],
           "content": false,
@@ -2259,19 +2255,19 @@
           "lemma": "自由",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 46.699,
-          "end": 47.171,
+          "start": 46.692,
+          "end": 47.167,
           "score": 0.55,
           "chars": [
             {
               "ch": "自",
-              "start": 46.699,
-              "end": 46.935
+              "start": 46.692,
+              "end": 46.929
             },
             {
               "ch": "由",
-              "start": 46.935,
-              "end": 47.171
+              "start": 46.929,
+              "end": 47.167
             }
           ],
           "content": true,
@@ -2286,14 +2282,14 @@
           "lemma": "が",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 47.171,
-          "end": 47.328,
+          "start": 47.167,
+          "end": 47.325,
           "score": 0.55,
           "chars": [
             {
               "ch": "が",
-              "start": 47.171,
-              "end": 47.328
+              "start": 47.167,
+              "end": 47.325
             }
           ],
           "content": false,
@@ -2305,23 +2301,23 @@
           "lemma": "テーマ",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 47.328,
+          "start": 47.325,
           "end": 47.8,
           "score": 0.55,
           "chars": [
             {
               "ch": "テ",
-              "start": 47.328,
-              "end": 47.486
+              "start": 47.325,
+              "end": 47.483
             },
             {
               "ch": "ー",
-              "start": 47.486,
-              "end": 47.643
+              "start": 47.483,
+              "end": 47.642
             },
             {
               "ch": "マ",
-              "start": 47.643,
+              "start": 47.642,
               "end": 47.8
             }
           ],
@@ -2677,13 +2673,13 @@
           "pos": "动词",
           "pos1": "動詞",
           "start": 51.28,
-          "end": 51.37,
+          "end": 51.38,
           "score": 0.85,
           "chars": [
             {
               "ch": "見",
               "start": 51.28,
-              "end": 51.37
+              "end": 51.38
             }
           ],
           "content": false,
@@ -2698,14 +2694,14 @@
           "lemma": "て",
           "pos": "助动词",
           "pos1": "助動詞",
-          "start": 51.37,
-          "end": 51.46,
+          "start": 51.38,
+          "end": 51.48,
           "score": 0.85,
           "chars": [
             {
               "ch": "て",
-              "start": 51.37,
-              "end": 51.46
+              "start": 51.38,
+              "end": 51.48
             }
           ],
           "content": false,
@@ -2717,18 +2713,18 @@
           "lemma": "た",
           "pos": "助动词",
           "pos1": "助動詞",
-          "start": 51.46,
+          "start": 51.48,
           "end": 52.04,
           "score": 0.85,
           "chars": [
             {
               "ch": "た",
-              "start": 51.46,
-              "end": 51.75
+              "start": 51.48,
+              "end": 51.76
             },
             {
               "ch": "ら",
-              "start": 51.75,
+              "start": 51.76,
               "end": 52.04
             }
           ],
@@ -2817,13 +2813,13 @@
           "pos": "助词·副助詞",
           "pos1": "助詞",
           "start": 52.8,
-          "end": 52.96,
+          "end": 52.98,
           "score": 0.9,
           "chars": [
             {
               "ch": "か",
               "start": 52.8,
-              "end": 52.96
+              "end": 52.98
             }
           ],
           "content": false,
@@ -2835,23 +2831,23 @@
           "lemma": "笑う",
           "pos": "动词",
           "pos1": "動詞",
-          "start": 52.96,
+          "start": 52.98,
           "end": 53.48,
           "score": 0.9,
           "chars": [
             {
               "ch": "笑",
-              "start": 52.96,
-              "end": 53.133
+              "start": 52.98,
+              "end": 53.147
             },
             {
               "ch": "え",
-              "start": 53.133,
-              "end": 53.307
+              "start": 53.147,
+              "end": 53.313
             },
             {
               "ch": "る",
-              "start": 53.307,
+              "start": 53.313,
               "end": 53.48
             }
           ],
@@ -2958,18 +2954,18 @@
           "pos": "副词",
           "pos1": "副詞",
           "start": 54.02,
-          "end": 54.65,
+          "end": 54.64,
           "score": 0.842,
           "chars": [
             {
               "ch": "少",
               "start": 54.02,
-              "end": 54.335
+              "end": 54.33
             },
             {
               "ch": "し",
-              "start": 54.335,
-              "end": 54.65
+              "start": 54.33,
+              "end": 54.64
             }
           ],
           "content": true,
@@ -2984,23 +2980,23 @@
           "lemma": "びびる",
           "pos": "动词·一般",
           "pos1": "動詞",
-          "start": 54.65,
+          "start": 54.64,
           "end": 55.19,
           "score": 0.842,
           "chars": [
             {
               "ch": "ビ",
-              "start": 54.65,
-              "end": 54.83
+              "start": 54.64,
+              "end": 54.823
             },
             {
               "ch": "ビ",
-              "start": 54.83,
-              "end": 55.01
+              "start": 54.823,
+              "end": 55.007
             },
             {
               "ch": "っ",
-              "start": 55.01,
+              "start": 55.007,
               "end": 55.19
             }
           ],
@@ -3089,7 +3085,7 @@
     {
       "id": 16,
       "start": 57.9,
-      "end": 61.152,
+      "end": 61.174,
       "text": "花びら舞って、心が跳ねて",
       "romaji": "hanabira ma te kokoro ga hane te",
       "words": [
@@ -3236,18 +3232,18 @@
           "pos": "名词",
           "pos1": "動詞",
           "start": 60.43,
-          "end": 60.92,
+          "end": 60.94,
           "score": 0.8,
           "chars": [
             {
               "ch": "跳",
               "start": 60.43,
-              "end": 60.675
+              "end": 60.685
             },
             {
               "ch": "ね",
-              "start": 60.675,
-              "end": 60.92
+              "start": 60.685,
+              "end": 60.94
             }
           ],
           "content": true,
@@ -3262,14 +3258,14 @@
           "lemma": "て",
           "pos": "助词·接続助詞",
           "pos1": "助詞",
-          "start": 60.92,
-          "end": 61.152,
+          "start": 60.94,
+          "end": 61.174,
           "score": 0.8,
           "chars": [
             {
               "ch": "て",
-              "start": 60.92,
-              "end": 61.152
+              "start": 60.94,
+              "end": 61.174
             }
           ],
           "content": false,
@@ -3281,8 +3277,8 @@
     },
     {
       "id": 17,
-      "start": 61.38,
-      "end": 63.48,
+      "start": 61.3,
+      "end": 63.633,
       "text": "空が高くなる午後のメロウ",
       "romaji": "sora ga takaku naru gogo no merou",
       "words": [
@@ -3291,13 +3287,13 @@
           "lemma": "空",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 61.38,
+          "start": 61.3,
           "end": 61.72,
-          "score": 0.75,
+          "score": 0.775,
           "chars": [
             {
               "ch": "空",
-              "start": 61.38,
+              "start": 61.3,
               "end": 61.72
             }
           ],
@@ -3315,7 +3311,7 @@
           "pos1": "助詞",
           "start": 61.72,
           "end": 61.827,
-          "score": 0.75,
+          "score": 0.775,
           "chars": [
             {
               "ch": "が",
@@ -3330,11 +3326,11 @@
         {
           "text": "高く",
           "lemma": "高く",
-          "pos": "形容词",
+          "pos": "助词",
           "pos1": "形容詞",
           "start": 61.827,
           "end": 62.36,
-          "score": 0.75,
+          "score": 0.775,
           "chars": [
             {
               "ch": "高",
@@ -3350,7 +3346,7 @@
           "content": true,
           "kana": "たかく",
           "romaji": "takaku",
-          "zh": "高",
+          "zh": "多方面的；多才多艺的",
           "lemma_kana": "たかく"
         },
         {
@@ -3359,18 +3355,18 @@
           "pos": "助动词",
           "pos1": "動詞",
           "start": 62.36,
-          "end": 62.558,
-          "score": 0.75,
+          "end": 62.62,
+          "score": 0.775,
           "chars": [
             {
               "ch": "な",
               "start": 62.36,
-              "end": 62.459
+              "end": 62.49
             },
             {
               "ch": "る",
-              "start": 62.459,
-              "end": 62.558
+              "start": 62.49,
+              "end": 62.62
             }
           ],
           "content": false,
@@ -3385,19 +3381,19 @@
           "lemma": "午後",
           "pos": "副词",
           "pos1": "名詞",
-          "start": 62.558,
-          "end": 62.732,
-          "score": 0.75,
+          "start": 62.62,
+          "end": 62.92,
+          "score": 0.775,
           "chars": [
             {
               "ch": "午",
-              "start": 62.558,
-              "end": 62.645
+              "start": 62.62,
+              "end": 62.77
             },
             {
               "ch": "後",
-              "start": 62.645,
-              "end": 62.732
+              "start": 62.77,
+              "end": 62.92
             }
           ],
           "content": true,
@@ -3412,14 +3408,14 @@
           "lemma": "の",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 62.732,
-          "end": 62.82,
-          "score": 0.75,
+          "start": 62.92,
+          "end": 63.12,
+          "score": 0.775,
           "chars": [
             {
               "ch": "の",
-              "start": 62.732,
-              "end": 62.82
+              "start": 62.92,
+              "end": 63.12
             }
           ],
           "content": false,
@@ -3431,24 +3427,24 @@
           "lemma": "メロー",
           "pos": "形容动词·一般",
           "pos1": "形状詞",
-          "start": 62.82,
-          "end": 63.48,
-          "score": 0.75,
+          "start": 63.12,
+          "end": 63.633,
+          "score": 0.775,
           "chars": [
             {
               "ch": "メ",
-              "start": 62.82,
-              "end": 63.04
+              "start": 63.12,
+              "end": 63.291
             },
             {
               "ch": "ロ",
-              "start": 63.04,
-              "end": 63.26
+              "start": 63.291,
+              "end": 63.462
             },
             {
               "ch": "ウ",
-              "start": 63.26,
-              "end": 63.48
+              "start": 63.462,
+              "end": 63.633
             }
           ],
           "content": false,
@@ -3460,8 +3456,8 @@
     },
     {
       "id": 18,
-      "start": 63.48,
-      "end": 66.011,
+      "start": 63.82,
+      "end": 65.985,
       "text": "鳥が歌って、風が笑って",
       "romaji": "tori ga uta te kaze ga wara te",
       "words": [
@@ -3470,13 +3466,13 @@
           "lemma": "鳥",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 63.48,
+          "start": 63.82,
           "end": 63.98,
           "score": 0.9,
           "chars": [
             {
               "ch": "鳥",
-              "start": 63.48,
+              "start": 63.82,
               "end": 63.98
             }
           ],
@@ -3539,13 +3535,13 @@
           "pos": "助词·接続助詞",
           "pos1": "助詞",
           "start": 64.69,
-          "end": 64.92,
+          "end": 64.94,
           "score": 0.9,
           "chars": [
             {
               "ch": "て",
               "start": 64.69,
-              "end": 64.92
+              "end": 64.94
             }
           ],
           "content": false,
@@ -3557,14 +3553,14 @@
           "lemma": "、",
           "pos": "标点·読点",
           "pos1": "補助記号",
-          "start": 64.92,
-          "end": 64.97,
+          "start": 64.94,
+          "end": 64.99,
           "score": 0.9,
           "chars": [
             {
               "ch": "、",
-              "start": 64.92,
-              "end": 64.97
+              "start": 64.94,
+              "end": 64.99
             }
           ],
           "content": false,
@@ -3575,13 +3571,13 @@
           "lemma": "風",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 64.92,
+          "start": 64.94,
           "end": 65.1,
           "score": 0.9,
           "chars": [
             {
               "ch": "風",
-              "start": 64.92,
+              "start": 64.94,
               "end": 65.1
             }
           ],
@@ -3644,13 +3640,13 @@
           "pos": "助词·接続助詞",
           "pos1": "助詞",
           "start": 65.83,
-          "end": 66.011,
+          "end": 65.985,
           "score": 0.9,
           "chars": [
             {
               "ch": "て",
               "start": 65.83,
-              "end": 66.011
+              "end": 65.985
             }
           ],
           "content": false,
@@ -3663,7 +3659,7 @@
     {
       "id": 19,
       "start": 66.06,
-      "end": 68.4,
+      "end": 68.438,
       "text": "忘れかけてた夢に say hello",
       "romaji": "wasurekake te ta yume ni say hello",
       "words": [
@@ -3814,33 +3810,33 @@
           "pos": "名词·普通名詞",
           "pos1": "名詞",
           "start": 67.84,
-          "end": 68.4,
+          "end": 68.438,
           "score": 0.9,
           "chars": [
             {
               "ch": "h",
               "start": 67.84,
-              "end": 67.952
+              "end": 67.96
             },
             {
               "ch": "e",
-              "start": 67.952,
-              "end": 68.064
+              "start": 67.96,
+              "end": 68.079
             },
             {
               "ch": "l",
-              "start": 68.064,
-              "end": 68.176
+              "start": 68.079,
+              "end": 68.199
             },
             {
               "ch": "l",
-              "start": 68.176,
-              "end": 68.288
+              "start": 68.199,
+              "end": 68.318
             },
             {
               "ch": "o",
-              "start": 68.288,
-              "end": 68.4
+              "start": 68.318,
+              "end": 68.438
             }
           ],
           "content": false,
@@ -3851,7 +3847,7 @@
     },
     {
       "id": 20,
-      "start": 68.4,
+      "start": 68.78,
       "end": 71.497,
       "text": "Sunshine days, Moonlight plays",
       "romaji": "Sunshine days Moonlight plays",
@@ -3861,48 +3857,48 @@
           "lemma": "Sunshine",
           "pos": "名词·普通名詞",
           "pos1": "名詞",
-          "start": 68.4,
+          "start": 68.78,
           "end": 69.5,
           "score": 0.887,
           "chars": [
             {
               "ch": "S",
-              "start": 68.4,
-              "end": 68.538
+              "start": 68.78,
+              "end": 68.87
             },
             {
               "ch": "u",
-              "start": 68.538,
-              "end": 68.675
+              "start": 68.87,
+              "end": 68.96
             },
             {
               "ch": "n",
-              "start": 68.675,
-              "end": 68.812
+              "start": 68.96,
+              "end": 69.05
             },
             {
               "ch": "s",
-              "start": 68.812,
-              "end": 68.95
+              "start": 69.05,
+              "end": 69.14
             },
             {
               "ch": "h",
-              "start": 68.95,
-              "end": 69.088
+              "start": 69.14,
+              "end": 69.23
             },
             {
               "ch": "i",
-              "start": 69.088,
-              "end": 69.225
+              "start": 69.23,
+              "end": 69.32
             },
             {
               "ch": "n",
-              "start": 69.225,
-              "end": 69.362
+              "start": 69.32,
+              "end": 69.41
             },
             {
               "ch": "e",
-              "start": 69.362,
+              "start": 69.41,
               "end": 69.5
             }
           ],
@@ -4062,7 +4058,7 @@
     {
       "id": 21,
       "start": 71.58,
-      "end": 75.289,
+      "end": 75.267,
       "text": "この一歩が明日を染める",
       "romaji": "kono ichi ho ga asu o someru",
       "words": [
@@ -4096,7 +4092,7 @@
         {
           "text": "一",
           "lemma": "一",
-          "pos": "数词",
+          "pos": "助词",
           "pos1": "名詞",
           "start": 72.2,
           "end": 72.6,
@@ -4111,7 +4107,7 @@
           "content": true,
           "kana": "いち",
           "romaji": "ichi",
-          "zh": "一",
+          "zh": "开始；起始",
           "jlpt": "N5",
           "lemma_kana": "いち"
         },
@@ -4142,13 +4138,13 @@
           "pos": "助词·格助詞",
           "pos1": "助詞",
           "start": 72.82,
-          "end": 73.28,
+          "end": 73.26,
           "score": 0.842,
           "chars": [
             {
               "ch": "が",
               "start": 72.82,
-              "end": 73.28
+              "end": 73.26
             }
           ],
           "content": false,
@@ -4160,18 +4156,18 @@
           "lemma": "明日",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 73.28,
+          "start": 73.26,
           "end": 73.94,
           "score": 0.842,
           "chars": [
             {
               "ch": "明",
-              "start": 73.28,
-              "end": 73.61
+              "start": 73.26,
+              "end": 73.6
             },
             {
               "ch": "日",
-              "start": 73.61,
+              "start": 73.6,
               "end": 73.94
             }
           ],
@@ -4207,23 +4203,23 @@
           "pos": "动词",
           "pos1": "動詞",
           "start": 74.3,
-          "end": 75.289,
+          "end": 75.267,
           "score": 0.842,
           "chars": [
             {
               "ch": "染",
               "start": 74.3,
-              "end": 74.63
+              "end": 74.622
             },
             {
               "ch": "め",
-              "start": 74.63,
-              "end": 74.959
+              "start": 74.622,
+              "end": 74.945
             },
             {
               "ch": "る",
-              "start": 74.959,
-              "end": 75.289
+              "start": 74.945,
+              "end": 75.267
             }
           ],
           "content": true,
@@ -4239,7 +4235,7 @@
     {
       "id": 22,
       "start": 75.82,
-      "end": 79.525,
+      "end": 79.5,
       "text": "花鳥風月　描くように",
       "romaji": "kachou fuugetsu egaku you ni",
       "words": [
@@ -4327,18 +4323,18 @@
           "pos": "动词",
           "pos1": "形状詞",
           "start": 78.82,
-          "end": 79.26,
+          "end": 79.273,
           "score": 0.725,
           "chars": [
             {
               "ch": "よ",
               "start": 78.82,
-              "end": 79.04
+              "end": 79.047
             },
             {
               "ch": "う",
-              "start": 79.04,
-              "end": 79.26
+              "start": 79.047,
+              "end": 79.273
             }
           ],
           "content": false,
@@ -4353,14 +4349,14 @@
           "lemma": "に",
           "pos": "助动词",
           "pos1": "助動詞",
-          "start": 79.26,
-          "end": 79.525,
+          "start": 79.273,
+          "end": 79.5,
           "score": 0.725,
           "chars": [
             {
               "ch": "に",
-              "start": 79.26,
-              "end": 79.525
+              "start": 79.273,
+              "end": 79.5
             }
           ],
           "content": false,
@@ -4383,8 +4379,8 @@
     },
     {
       "id": 23,
-      "start": 80.0,
-      "end": 84.258,
+      "start": 79.5,
+      "end": 84.291,
       "text": "今を生きる、それが my story",
       "romaji": "ima o ikiru sore ga my story",
       "words": [
@@ -4393,14 +4389,14 @@
           "lemma": "今",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 80.0,
-          "end": 80.44,
+          "start": 79.5,
+          "end": 80.42,
           "score": 0.878,
           "chars": [
             {
               "ch": "今",
-              "start": 80.0,
-              "end": 80.44
+              "start": 79.5,
+              "end": 80.42
             }
           ],
           "content": true,
@@ -4415,14 +4411,14 @@
           "lemma": "を",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 80.44,
-          "end": 80.79,
+          "start": 80.42,
+          "end": 80.78,
           "score": 0.878,
           "chars": [
             {
               "ch": "を",
-              "start": 80.44,
-              "end": 80.79
+              "start": 80.42,
+              "end": 80.78
             }
           ],
           "content": false,
@@ -4434,23 +4430,23 @@
           "lemma": "生きる",
           "pos": "动词",
           "pos1": "動詞",
-          "start": 80.79,
+          "start": 80.78,
           "end": 82.0,
           "score": 0.878,
           "chars": [
             {
               "ch": "生",
-              "start": 80.79,
-              "end": 81.193
+              "start": 80.78,
+              "end": 81.187
             },
             {
               "ch": "き",
-              "start": 81.193,
-              "end": 81.597
+              "start": 81.187,
+              "end": 81.593
             },
             {
               "ch": "る",
-              "start": 81.597,
+              "start": 81.593,
               "end": 82.0
             }
           ],
@@ -4554,33 +4550,33 @@
           "pos": "名词·普通名詞",
           "pos1": "名詞",
           "start": 83.4,
-          "end": 84.258,
+          "end": 84.291,
           "score": 0.878,
           "chars": [
             {
               "ch": "s",
               "start": 83.4,
-              "end": 83.572
+              "end": 83.578
             },
             {
               "ch": "t",
-              "start": 83.572,
-              "end": 83.743
+              "start": 83.578,
+              "end": 83.757
             },
             {
               "ch": "o",
-              "start": 83.743,
-              "end": 83.915
+              "start": 83.757,
+              "end": 83.935
             },
             {
               "ch": "r",
-              "start": 83.915,
-              "end": 84.087
+              "start": 83.935,
+              "end": 84.113
             },
             {
               "ch": "y",
-              "start": 84.087,
-              "end": 84.258
+              "start": 84.113,
+              "end": 84.291
             }
           ],
           "content": false,
@@ -4675,13 +4671,13 @@
           "pos": "名词",
           "pos1": "名詞",
           "start": 89.16,
-          "end": 89.3,
+          "end": 89.28,
           "score": 0.871,
           "chars": [
             {
               "ch": "影",
               "start": 89.16,
-              "end": 89.3
+              "end": 89.28
             }
           ],
           "content": true,
@@ -4696,13 +4692,13 @@
           "lemma": "に",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 89.3,
+          "start": 89.28,
           "end": 89.54,
           "score": 0.871,
           "chars": [
             {
               "ch": "に",
-              "start": 89.3,
+              "start": 89.28,
               "end": 89.54
             }
           ],
@@ -5030,18 +5026,18 @@
           "pos": "形容词",
           "pos1": "形容詞",
           "start": 93.887,
-          "end": 94.28,
+          "end": 94.27,
           "score": 0.8,
           "chars": [
             {
               "ch": "深",
               "start": 93.887,
-              "end": 94.083
+              "end": 94.078
             },
             {
               "ch": "く",
-              "start": 94.083,
-              "end": 94.28
+              "start": 94.078,
+              "end": 94.27
             }
           ],
           "content": true,
@@ -5056,18 +5052,18 @@
           "lemma": "染みる",
           "pos": "动词",
           "pos1": "動詞",
-          "start": 94.28,
+          "start": 94.27,
           "end": 94.7,
           "score": 0.8,
           "chars": [
             {
               "ch": "染",
-              "start": 94.28,
-              "end": 94.49
+              "start": 94.27,
+              "end": 94.485
             },
             {
               "ch": "み",
-              "start": 94.49,
+              "start": 94.485,
               "end": 94.7
             }
           ],
@@ -5103,7 +5099,7 @@
     {
       "id": 27,
       "start": 94.96,
-      "end": 97.28,
+      "end": 97.24,
       "text": "沈黙さえも poetry",
       "romaji": "chinmoku sae mo poetry",
       "words": [
@@ -5183,38 +5179,38 @@
           "pos": "名词·普通名詞",
           "pos1": "名詞",
           "start": 96.383,
-          "end": 97.28,
+          "end": 97.24,
           "score": 0.738,
           "chars": [
             {
               "ch": "p",
               "start": 96.383,
-              "end": 96.533
+              "end": 96.526
             },
             {
               "ch": "o",
-              "start": 96.533,
-              "end": 96.682
+              "start": 96.526,
+              "end": 96.669
             },
             {
               "ch": "e",
-              "start": 96.682,
-              "end": 96.832
+              "start": 96.669,
+              "end": 96.812
             },
             {
               "ch": "t",
-              "start": 96.832,
-              "end": 96.981
+              "start": 96.812,
+              "end": 96.954
             },
             {
               "ch": "r",
-              "start": 96.981,
-              "end": 97.131
+              "start": 96.954,
+              "end": 97.097
             },
             {
               "ch": "y",
-              "start": 97.131,
-              "end": 97.28
+              "start": 97.097,
+              "end": 97.24
             }
           ],
           "content": false,
@@ -5236,7 +5232,7 @@
     },
     {
       "id": 28,
-      "start": 97.28,
+      "start": 97.24,
       "end": 99.055,
       "text": "雪が降る夜　ひとりじゃない",
       "romaji": "yuki ga furu yoru hitori ja nai",
@@ -5246,13 +5242,13 @@
           "lemma": "雪",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 97.28,
+          "start": 97.24,
           "end": 97.52,
           "score": 0.85,
           "chars": [
             {
               "ch": "雪",
-              "start": 97.28,
+              "start": 97.24,
               "end": 97.52
             }
           ],
@@ -5586,7 +5582,7 @@
     {
       "id": 30,
       "start": 101.54,
-      "end": 103.642,
+      "end": 103.641,
       "text": "季節が巡り僕らを試す",
       "romaji": "kisetsu ga meguri boku ra o tamesu",
       "words": [
@@ -5596,18 +5592,18 @@
           "pos": "名词",
           "pos1": "名詞",
           "start": 101.54,
-          "end": 102.06,
+          "end": 102.04,
           "score": 0.725,
           "chars": [
             {
               "ch": "季",
               "start": 101.54,
-              "end": 101.8
+              "end": 101.79
             },
             {
               "ch": "節",
-              "start": 101.8,
-              "end": 102.06
+              "start": 101.79,
+              "end": 102.04
             }
           ],
           "content": true,
@@ -5622,14 +5618,14 @@
           "lemma": "が",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 102.06,
-          "end": 102.2,
+          "start": 102.04,
+          "end": 102.187,
           "score": 0.725,
           "chars": [
             {
               "ch": "が",
-              "start": 102.06,
-              "end": 102.2
+              "start": 102.04,
+              "end": 102.187
             }
           ],
           "content": false,
@@ -5641,18 +5637,18 @@
           "lemma": "巡る",
           "pos": "动词",
           "pos1": "動詞",
-          "start": 102.2,
+          "start": 102.187,
           "end": 102.68,
           "score": 0.725,
           "chars": [
             {
               "ch": "巡",
-              "start": 102.2,
-              "end": 102.44
+              "start": 102.187,
+              "end": 102.433
             },
             {
               "ch": "り",
-              "start": 102.44,
+              "start": 102.433,
               "end": 102.68
             }
           ],
@@ -5688,7 +5684,7 @@
         {
           "text": "ら",
           "lemma": "等",
-          "pos": "后缀",
+          "pos": "助词",
           "pos1": "接尾辞",
           "start": 102.94,
           "end": 103.14,
@@ -5700,7 +5696,7 @@
               "end": 103.14
             }
           ],
-          "content": false,
+          "content": true,
           "kana": "ら",
           "romaji": "ra",
           "zh": "等等；及其他",
@@ -5732,7 +5728,7 @@
           "pos": "动词",
           "pos1": "動詞",
           "start": 103.3,
-          "end": 103.642,
+          "end": 103.641,
           "score": 0.725,
           "chars": [
             {
@@ -5743,7 +5739,7 @@
             {
               "ch": "す",
               "start": 103.54,
-              "end": 103.642
+              "end": 103.641
             }
           ],
           "content": true,
@@ -5758,8 +5754,8 @@
     },
     {
       "id": 31,
-      "start": 103.642,
-      "end": 105.858,
+      "start": 103.641,
+      "end": 105.869,
       "text": "でも負けない rhyme がある",
       "romaji": "de mo make nai rhyme ga aru",
       "words": [
@@ -5768,13 +5764,13 @@
           "lemma": "で",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 103.642,
+          "start": 103.641,
           "end": 103.8,
           "score": 0.725,
           "chars": [
             {
               "ch": "で",
-              "start": 103.642,
+              "start": 103.641,
               "end": 103.8
             }
           ],
@@ -5915,18 +5911,18 @@
           "pos": "助动词",
           "pos1": "動詞",
           "start": 105.52,
-          "end": 105.858,
+          "end": 105.869,
           "score": 0.725,
           "chars": [
             {
               "ch": "あ",
               "start": 105.52,
-              "end": 105.689
+              "end": 105.695
             },
             {
               "ch": "る",
-              "start": 105.689,
-              "end": 105.858
+              "start": 105.695,
+              "end": 105.869
             }
           ],
           "content": false,
@@ -5941,7 +5937,7 @@
     },
     {
       "id": 32,
-      "start": 105.88,
+      "start": 105.9,
       "end": 107.95,
       "text": "いくつの morning　くぐり抜けて",
       "romaji": "iku tsu no morning kugurinuke te",
@@ -5951,18 +5947,18 @@
           "lemma": "いく",
           "pos": "助动词",
           "pos1": "名詞",
-          "start": 105.88,
+          "start": 105.9,
           "end": 106.26,
           "score": 0.756,
           "chars": [
             {
               "ch": "い",
-              "start": 105.88,
-              "end": 106.07
+              "start": 105.9,
+              "end": 106.08
             },
             {
               "ch": "く",
-              "start": 106.07,
+              "start": 106.08,
               "end": 106.26
             }
           ],
@@ -5979,13 +5975,13 @@
           "pos": "后缀·名詞的",
           "pos1": "接尾辞",
           "start": 106.26,
-          "end": 106.48,
+          "end": 106.5,
           "score": 0.756,
           "chars": [
             {
               "ch": "つ",
               "start": 106.26,
-              "end": 106.48
+              "end": 106.5
             }
           ],
           "content": false,
@@ -5997,14 +5993,14 @@
           "lemma": "の",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 106.48,
-          "end": 106.555,
+          "start": 106.5,
+          "end": 106.572,
           "score": 0.756,
           "chars": [
             {
               "ch": "の",
-              "start": 106.48,
-              "end": 106.555
+              "start": 106.5,
+              "end": 106.572
             }
           ],
           "content": false,
@@ -6016,43 +6012,43 @@
           "lemma": "morning",
           "pos": "名词·普通名詞",
           "pos1": "名詞",
-          "start": 106.555,
+          "start": 106.572,
           "end": 107.08,
           "score": 0.756,
           "chars": [
             {
               "ch": "m",
-              "start": 106.555,
-              "end": 106.63
+              "start": 106.572,
+              "end": 106.645
             },
             {
               "ch": "o",
-              "start": 106.63,
-              "end": 106.705
+              "start": 106.645,
+              "end": 106.718
             },
             {
               "ch": "r",
-              "start": 106.705,
-              "end": 106.78
+              "start": 106.718,
+              "end": 106.79
             },
             {
               "ch": "n",
-              "start": 106.78,
-              "end": 106.855
+              "start": 106.79,
+              "end": 106.862
             },
             {
               "ch": "i",
-              "start": 106.855,
-              "end": 106.93
+              "start": 106.862,
+              "end": 106.935
             },
             {
               "ch": "n",
-              "start": 106.93,
-              "end": 107.005
+              "start": 106.935,
+              "end": 107.008
             },
             {
               "ch": "g",
-              "start": 107.005,
+              "start": 107.008,
               "end": 107.08
             }
           ],
@@ -6216,13 +6212,13 @@
           "pos": "助词·終助詞",
           "pos1": "助詞",
           "start": 109.32,
-          "end": 109.48,
+          "end": 109.46,
           "score": 0.825,
           "chars": [
             {
               "ch": "よ",
               "start": 109.32,
-              "end": 109.48
+              "end": 109.46
             }
           ],
           "content": false,
@@ -6234,14 +6230,14 @@
           "lemma": "“",
           "pos": "标点·括弧開",
           "pos1": "補助記号",
-          "start": 109.48,
-          "end": 109.53,
+          "start": 109.46,
+          "end": 109.51,
           "score": 0.825,
           "chars": [
             {
               "ch": "“",
-              "start": 109.48,
-              "end": 109.53
+              "start": 109.46,
+              "end": 109.51
             }
           ],
           "content": false,
@@ -6252,13 +6248,13 @@
           "lemma": "I",
           "pos": "名词·普通名詞",
           "pos1": "名詞",
-          "start": 109.48,
+          "start": 109.46,
           "end": 109.6,
           "score": 0.825,
           "chars": [
             {
               "ch": "I",
-              "start": 109.48,
+              "start": 109.46,
               "end": 109.6
             }
           ],
@@ -6552,7 +6548,7 @@
     },
     {
       "id": 35,
-      "start": 112.5,
+      "start": 112.52,
       "end": 114.743,
       "text": "芽吹いた希望がまだ光ってる",
       "romaji": "mebui ta kibou ga mada hika teru",
@@ -6562,24 +6558,24 @@
           "lemma": "芽吹く",
           "pos": "动词·一般",
           "pos1": "動詞",
-          "start": 112.5,
-          "end": 113.0,
+          "start": 112.52,
+          "end": 113.01,
           "score": 0.853,
           "chars": [
             {
               "ch": "芽",
-              "start": 112.5,
-              "end": 112.667
+              "start": 112.52,
+              "end": 112.683
             },
             {
               "ch": "吹",
-              "start": 112.667,
-              "end": 112.833
+              "start": 112.683,
+              "end": 112.847
             },
             {
               "ch": "い",
-              "start": 112.833,
-              "end": 113.0
+              "start": 112.847,
+              "end": 113.01
             }
           ],
           "content": false,
@@ -6591,13 +6587,13 @@
           "lemma": "た",
           "pos": "助动词",
           "pos1": "助動詞",
-          "start": 113.0,
+          "start": 113.01,
           "end": 113.2,
           "score": 0.853,
           "chars": [
             {
               "ch": "た",
-              "start": 113.0,
+              "start": 113.01,
               "end": 113.2
             }
           ],
@@ -6611,18 +6607,18 @@
           "pos": "名词",
           "pos1": "名詞",
           "start": 113.2,
-          "end": 113.48,
+          "end": 113.46,
           "score": 0.853,
           "chars": [
             {
               "ch": "希",
               "start": 113.2,
-              "end": 113.34
+              "end": 113.33
             },
             {
               "ch": "望",
-              "start": 113.34,
-              "end": 113.48
+              "start": 113.33,
+              "end": 113.46
             }
           ],
           "content": true,
@@ -6637,14 +6633,14 @@
           "lemma": "が",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 113.48,
-          "end": 113.76,
+          "start": 113.46,
+          "end": 113.78,
           "score": 0.853,
           "chars": [
             {
               "ch": "が",
-              "start": 113.48,
-              "end": 113.76
+              "start": 113.46,
+              "end": 113.78
             }
           ],
           "content": false,
@@ -6656,18 +6652,18 @@
           "lemma": "まだ",
           "pos": "副词",
           "pos1": "副詞",
-          "start": 113.76,
+          "start": 113.78,
           "end": 114.04,
           "score": 0.853,
           "chars": [
             {
               "ch": "ま",
-              "start": 113.76,
-              "end": 113.9
+              "start": 113.78,
+              "end": 113.91
             },
             {
               "ch": "だ",
-              "start": 113.9,
+              "start": 113.91,
               "end": 114.04
             }
           ],
@@ -6916,7 +6912,7 @@
     {
       "id": 37,
       "start": 117.28,
-      "end": 119.585,
+      "end": 119.563,
       "text": "笑い合える君がいるだけで",
       "romaji": "waraiaeru kimi ga iru dake de",
       "words": [
@@ -7033,18 +7029,18 @@
           "pos": "助词·副助詞",
           "pos1": "助詞",
           "start": 118.96,
-          "end": 119.42,
+          "end": 119.4,
           "score": 0.9,
           "chars": [
             {
               "ch": "だ",
               "start": 118.96,
-              "end": 119.19
+              "end": 119.18
             },
             {
               "ch": "け",
-              "start": 119.19,
-              "end": 119.42
+              "start": 119.18,
+              "end": 119.4
             }
           ],
           "content": false,
@@ -7056,14 +7052,14 @@
           "lemma": "で",
           "pos": "助动词",
           "pos1": "助動詞",
-          "start": 119.42,
-          "end": 119.585,
+          "start": 119.4,
+          "end": 119.563,
           "score": 0.9,
           "chars": [
             {
               "ch": "で",
-              "start": 119.42,
-              "end": 119.585
+              "start": 119.4,
+              "end": 119.563
             }
           ],
           "content": false,
@@ -7210,7 +7206,7 @@
     {
       "id": 39,
       "start": 121.34,
-      "end": 123.742,
+      "end": 123.957,
       "text": "その不安さえ抱いていこう",
       "romaji": "sono fuan sae idai te ikou",
       "words": [
@@ -7220,18 +7216,18 @@
           "pos": "连体词",
           "pos1": "連体詞",
           "start": 121.34,
-          "end": 121.66,
-          "score": 0.85,
+          "end": 121.56,
+          "score": 0.825,
           "chars": [
             {
               "ch": "そ",
               "start": 121.34,
-              "end": 121.5
+              "end": 121.45
             },
             {
               "ch": "の",
-              "start": 121.5,
-              "end": 121.66
+              "start": 121.45,
+              "end": 121.56
             }
           ],
           "content": true,
@@ -7246,18 +7242,18 @@
           "lemma": "不安",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 121.66,
+          "start": 121.56,
           "end": 122.08,
-          "score": 0.85,
+          "score": 0.825,
           "chars": [
             {
               "ch": "不",
-              "start": 121.66,
-              "end": 121.87
+              "start": 121.56,
+              "end": 121.82
             },
             {
               "ch": "安",
-              "start": 121.87,
+              "start": 121.82,
               "end": 122.08
             }
           ],
@@ -7275,7 +7271,7 @@
           "pos1": "助詞",
           "start": 122.08,
           "end": 122.62,
-          "score": 0.85,
+          "score": 0.825,
           "chars": [
             {
               "ch": "さ",
@@ -7299,7 +7295,7 @@
           "pos1": "動詞",
           "start": 122.62,
           "end": 123.06,
-          "score": 0.85,
+          "score": 0.825,
           "chars": [
             {
               "ch": "抱",
@@ -7325,13 +7321,13 @@
           "pos": "助词·接続助詞",
           "pos1": "助詞",
           "start": 123.06,
-          "end": 123.14,
-          "score": 0.85,
+          "end": 123.22,
+          "score": 0.825,
           "chars": [
             {
               "ch": "て",
               "start": 123.06,
-              "end": 123.14
+              "end": 123.22
             }
           ],
           "content": false,
@@ -7343,24 +7339,24 @@
           "lemma": "いこう",
           "pos": "副词",
           "pos1": "動詞",
-          "start": 123.14,
-          "end": 123.742,
-          "score": 0.85,
+          "start": 123.22,
+          "end": 123.957,
+          "score": 0.825,
           "chars": [
             {
               "ch": "い",
-              "start": 123.14,
-              "end": 123.341
+              "start": 123.22,
+              "end": 123.466
             },
             {
               "ch": "こ",
-              "start": 123.341,
-              "end": 123.541
+              "start": 123.466,
+              "end": 123.711
             },
             {
               "ch": "う",
-              "start": 123.541,
-              "end": 123.742
+              "start": 123.711,
+              "end": 123.957
             }
           ],
           "content": false,
@@ -7386,8 +7382,8 @@
     },
     {
       "id": 40,
-      "start": 125.24,
-      "end": 128.379,
+      "start": 125.18,
+      "end": 128.373,
       "text": "桜が散って、涙が光って",
       "romaji": "sakura ga chi te namida ga hika te",
       "words": [
@@ -7396,14 +7392,14 @@
           "lemma": "桜",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 125.24,
-          "end": 125.76,
+          "start": 125.18,
+          "end": 125.74,
           "score": 0.877,
           "chars": [
             {
               "ch": "桜",
-              "start": 125.24,
-              "end": 125.76
+              "start": 125.18,
+              "end": 125.74
             }
           ],
           "content": true,
@@ -7418,14 +7414,14 @@
           "lemma": "が",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 125.76,
-          "end": 126.04,
+          "start": 125.74,
+          "end": 126.03,
           "score": 0.877,
           "chars": [
             {
               "ch": "が",
-              "start": 125.76,
-              "end": 126.04
+              "start": 125.74,
+              "end": 126.03
             }
           ],
           "content": false,
@@ -7437,18 +7433,18 @@
           "lemma": "散る",
           "pos": "动词",
           "pos1": "動詞",
-          "start": 126.04,
+          "start": 126.03,
           "end": 126.54,
           "score": 0.877,
           "chars": [
             {
               "ch": "散",
-              "start": 126.04,
-              "end": 126.29
+              "start": 126.03,
+              "end": 126.285
             },
             {
               "ch": "っ",
-              "start": 126.29,
+              "start": 126.285,
               "end": 126.54
             }
           ],
@@ -7465,13 +7461,13 @@
           "pos": "助词·接続助詞",
           "pos1": "助詞",
           "start": 126.54,
-          "end": 127.12,
+          "end": 126.94,
           "score": 0.877,
           "chars": [
             {
               "ch": "て",
               "start": 126.54,
-              "end": 127.12
+              "end": 126.94
             }
           ],
           "content": false,
@@ -7483,14 +7479,14 @@
           "lemma": "、",
           "pos": "标点·読点",
           "pos1": "補助記号",
-          "start": 127.12,
-          "end": 127.17,
+          "start": 126.94,
+          "end": 126.99,
           "score": 0.877,
           "chars": [
             {
               "ch": "、",
-              "start": 127.12,
-              "end": 127.17
+              "start": 126.94,
+              "end": 126.99
             }
           ],
           "content": false,
@@ -7501,13 +7497,13 @@
           "lemma": "涙",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 127.12,
+          "start": 126.94,
           "end": 127.44,
           "score": 0.877,
           "chars": [
             {
               "ch": "涙",
-              "start": 127.12,
+              "start": 126.94,
               "end": 127.44
             }
           ],
@@ -7543,18 +7539,18 @@
           "pos": "动词",
           "pos1": "動詞",
           "start": 127.66,
-          "end": 128.17,
+          "end": 128.16,
           "score": 0.877,
           "chars": [
             {
               "ch": "光",
               "start": 127.66,
-              "end": 127.915
+              "end": 127.91
             },
             {
               "ch": "っ",
-              "start": 127.915,
-              "end": 128.17
+              "start": 127.91,
+              "end": 128.16
             }
           ],
           "content": true,
@@ -7569,14 +7565,14 @@
           "lemma": "て",
           "pos": "助词·接続助詞",
           "pos1": "助詞",
-          "start": 128.17,
-          "end": 128.379,
+          "start": 128.16,
+          "end": 128.373,
           "score": 0.877,
           "chars": [
             {
               "ch": "て",
-              "start": 128.17,
-              "end": 128.379
+              "start": 128.16,
+              "end": 128.373
             }
           ],
           "content": false,
@@ -7588,8 +7584,8 @@
     },
     {
       "id": 41,
-      "start": 128.48,
-      "end": 130.716,
+      "start": 128.46,
+      "end": 130.838,
       "text": "それでも前を向いていく",
       "romaji": "sore de mo mae o mui te iku",
       "words": [
@@ -7598,18 +7594,18 @@
           "lemma": "それ",
           "pos": "代词",
           "pos1": "代名詞",
-          "start": 128.48,
+          "start": 128.46,
           "end": 129.0,
-          "score": 0.842,
+          "score": 0.783,
           "chars": [
             {
               "ch": "そ",
-              "start": 128.48,
-              "end": 128.74
+              "start": 128.46,
+              "end": 128.73
             },
             {
               "ch": "れ",
-              "start": 128.74,
+              "start": 128.73,
               "end": 129.0
             }
           ],
@@ -7627,7 +7623,7 @@
           "pos1": "助詞",
           "start": 129.0,
           "end": 129.16,
-          "score": 0.842,
+          "score": 0.783,
           "chars": [
             {
               "ch": "で",
@@ -7645,13 +7641,13 @@
           "pos": "助词·係助詞",
           "pos1": "助詞",
           "start": 129.16,
-          "end": 129.353,
-          "score": 0.842,
+          "end": 129.32,
+          "score": 0.783,
           "chars": [
             {
               "ch": "も",
               "start": 129.16,
-              "end": 129.353
+              "end": 129.32
             }
           ],
           "content": false,
@@ -7663,14 +7659,14 @@
           "lemma": "前",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 129.353,
-          "end": 129.74,
-          "score": 0.842,
+          "start": 129.32,
+          "end": 129.64,
+          "score": 0.783,
           "chars": [
             {
               "ch": "前",
-              "start": 129.353,
-              "end": 129.74
+              "start": 129.32,
+              "end": 129.64
             }
           ],
           "content": true,
@@ -7685,14 +7681,14 @@
           "lemma": "を",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 129.74,
-          "end": 129.86,
-          "score": 0.842,
+          "start": 129.64,
+          "end": 129.8,
+          "score": 0.783,
           "chars": [
             {
               "ch": "を",
-              "start": 129.74,
-              "end": 129.86
+              "start": 129.64,
+              "end": 129.8
             }
           ],
           "content": false,
@@ -7704,18 +7700,18 @@
           "lemma": "向く",
           "pos": "动词",
           "pos1": "動詞",
-          "start": 129.86,
+          "start": 129.8,
           "end": 130.17,
-          "score": 0.842,
+          "score": 0.783,
           "chars": [
             {
               "ch": "向",
-              "start": 129.86,
-              "end": 130.015
+              "start": 129.8,
+              "end": 129.985
             },
             {
               "ch": "い",
-              "start": 130.015,
+              "start": 129.985,
               "end": 130.17
             }
           ],
@@ -7732,13 +7728,13 @@
           "pos": "助词·接続助詞",
           "pos1": "助詞",
           "start": 130.17,
-          "end": 130.32,
-          "score": 0.842,
+          "end": 130.405,
+          "score": 0.783,
           "chars": [
             {
               "ch": "て",
               "start": 130.17,
-              "end": 130.32
+              "end": 130.405
             }
           ],
           "content": false,
@@ -7750,19 +7746,19 @@
           "lemma": "いく",
           "pos": "助动词",
           "pos1": "動詞",
-          "start": 130.32,
-          "end": 130.716,
-          "score": 0.842,
+          "start": 130.405,
+          "end": 130.838,
+          "score": 0.783,
           "chars": [
             {
               "ch": "い",
-              "start": 130.32,
-              "end": 130.518
+              "start": 130.405,
+              "end": 130.622
             },
             {
               "ch": "く",
-              "start": 130.518,
-              "end": 130.716
+              "start": 130.622,
+              "end": 130.838
             }
           ],
           "content": false,
@@ -7788,8 +7784,8 @@
     },
     {
       "id": 42,
-      "start": 130.74,
-      "end": 133.253,
+      "start": 130.92,
+      "end": 133.238,
       "text": "風が吹いて、雲が流れて",
       "romaji": "kaze ga fui te kumo ga nagare te",
       "words": [
@@ -7798,13 +7794,13 @@
           "lemma": "風",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 130.74,
+          "start": 130.92,
           "end": 131.24,
           "score": 0.846,
           "chars": [
             {
               "ch": "風",
-              "start": 130.74,
+              "start": 130.92,
               "end": 131.24
             }
           ],
@@ -7840,18 +7836,18 @@
           "pos": "形容动词",
           "pos1": "動詞",
           "start": 131.46,
-          "end": 131.89,
+          "end": 131.91,
           "score": 0.846,
           "chars": [
             {
               "ch": "吹",
               "start": 131.46,
-              "end": 131.675
+              "end": 131.685
             },
             {
               "ch": "い",
-              "start": 131.675,
-              "end": 131.89
+              "start": 131.685,
+              "end": 131.91
             }
           ],
           "content": true,
@@ -7866,13 +7862,13 @@
           "lemma": "て",
           "pos": "助词·接続助詞",
           "pos1": "助詞",
-          "start": 131.89,
+          "start": 131.91,
           "end": 132.26,
           "score": 0.846,
           "chars": [
             {
               "ch": "て",
-              "start": 131.89,
+              "start": 131.91,
               "end": 132.26
             }
           ],
@@ -7972,13 +7968,13 @@
           "pos": "助词·接続助詞",
           "pos1": "助詞",
           "start": 133.06,
-          "end": 133.253,
+          "end": 133.238,
           "score": 0.846,
           "chars": [
             {
               "ch": "て",
               "start": 133.06,
-              "end": 133.253
+              "end": 133.238
             }
           ],
           "content": false,
@@ -7990,8 +7986,8 @@
     },
     {
       "id": 43,
-      "start": 133.48,
-      "end": 135.22,
+      "start": 133.52,
+      "end": 135.24,
       "text": "明日を運んでく my groove",
       "romaji": "asu o hakon deku my groove",
       "words": [
@@ -8000,18 +7996,18 @@
           "lemma": "明日",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 133.48,
+          "start": 133.52,
           "end": 133.74,
           "score": 0.769,
           "chars": [
             {
               "ch": "明",
-              "start": 133.48,
-              "end": 133.61
+              "start": 133.52,
+              "end": 133.63
             },
             {
               "ch": "日",
-              "start": 133.61,
+              "start": 133.63,
               "end": 133.74
             }
           ],
@@ -8074,18 +8070,18 @@
           "pos": "助动词",
           "pos1": "助動詞",
           "start": 134.31,
-          "end": 134.62,
+          "end": 134.64,
           "score": 0.769,
           "chars": [
             {
               "ch": "で",
               "start": 134.31,
-              "end": 134.465
+              "end": 134.475
             },
             {
               "ch": "く",
-              "start": 134.465,
-              "end": 134.62
+              "start": 134.475,
+              "end": 134.64
             }
           ],
           "content": false,
@@ -8097,18 +8093,18 @@
           "lemma": "my",
           "pos": "名词·普通名詞",
           "pos1": "名詞",
-          "start": 134.62,
+          "start": 134.64,
           "end": 134.88,
           "score": 0.769,
           "chars": [
             {
               "ch": "m",
-              "start": 134.62,
-              "end": 134.75
+              "start": 134.64,
+              "end": 134.76
             },
             {
               "ch": "y",
-              "start": 134.75,
+              "start": 134.76,
               "end": 134.88
             }
           ],
@@ -8121,38 +8117,38 @@
           "pos": "名词·普通名詞",
           "pos1": "名詞",
           "start": 134.88,
-          "end": 135.22,
+          "end": 135.24,
           "score": 0.769,
           "chars": [
             {
               "ch": "g",
               "start": 134.88,
-              "end": 134.937
+              "end": 134.94
             },
             {
               "ch": "r",
-              "start": 134.937,
-              "end": 134.993
+              "start": 134.94,
+              "end": 135.0
             },
             {
               "ch": "o",
-              "start": 134.993,
-              "end": 135.05
+              "start": 135.0,
+              "end": 135.06
             },
             {
               "ch": "o",
-              "start": 135.05,
-              "end": 135.107
+              "start": 135.06,
+              "end": 135.12
             },
             {
               "ch": "v",
-              "start": 135.107,
-              "end": 135.163
+              "start": 135.12,
+              "end": 135.18
             },
             {
               "ch": "e",
-              "start": 135.163,
-              "end": 135.22
+              "start": 135.18,
+              "end": 135.24
             }
           ],
           "content": false,
@@ -8163,7 +8159,7 @@
     },
     {
       "id": 44,
-      "start": 135.22,
+      "start": 135.24,
       "end": 137.2,
       "text": "Sunny days, cloudy ways",
       "romaji": "Sunny days cloudy ways",
@@ -8173,33 +8169,33 @@
           "lemma": "Sunny",
           "pos": "名词·普通名詞",
           "pos1": "名詞",
-          "start": 135.22,
+          "start": 135.24,
           "end": 135.72,
           "score": 0.826,
           "chars": [
             {
               "ch": "S",
-              "start": 135.22,
-              "end": 135.32
+              "start": 135.24,
+              "end": 135.336
             },
             {
               "ch": "u",
-              "start": 135.32,
-              "end": 135.42
+              "start": 135.336,
+              "end": 135.432
             },
             {
               "ch": "n",
-              "start": 135.42,
-              "end": 135.52
+              "start": 135.432,
+              "end": 135.528
             },
             {
               "ch": "n",
-              "start": 135.52,
-              "end": 135.62
+              "start": 135.528,
+              "end": 135.624
             },
             {
               "ch": "y",
-              "start": 135.62,
+              "start": 135.624,
               "end": 135.72
             }
           ],
@@ -8212,28 +8208,28 @@
           "pos": "名词·普通名詞",
           "pos1": "名詞",
           "start": 135.72,
-          "end": 136.14,
+          "end": 136.16,
           "score": 0.826,
           "chars": [
             {
               "ch": "d",
               "start": 135.72,
-              "end": 135.825
+              "end": 135.83
             },
             {
               "ch": "a",
-              "start": 135.825,
-              "end": 135.93
+              "start": 135.83,
+              "end": 135.94
             },
             {
               "ch": "y",
-              "start": 135.93,
-              "end": 136.035
+              "start": 135.94,
+              "end": 136.05
             },
             {
               "ch": "s",
-              "start": 136.035,
-              "end": 136.14
+              "start": 136.05,
+              "end": 136.16
             }
           ],
           "content": false,
@@ -8244,14 +8240,14 @@
           "lemma": ",",
           "pos": "标点·一般",
           "pos1": "記号",
-          "start": 136.14,
-          "end": 136.19,
+          "start": 136.16,
+          "end": 136.21,
           "score": 0.826,
           "chars": [
             {
               "ch": ",",
-              "start": 136.14,
-              "end": 136.19
+              "start": 136.16,
+              "end": 136.21
             }
           ],
           "content": false,
@@ -8262,38 +8258,38 @@
           "lemma": "cloudy",
           "pos": "名词·普通名詞",
           "pos1": "名詞",
-          "start": 136.14,
+          "start": 136.16,
           "end": 136.76,
           "score": 0.826,
           "chars": [
             {
               "ch": "c",
-              "start": 136.14,
-              "end": 136.243
+              "start": 136.16,
+              "end": 136.26
             },
             {
               "ch": "l",
-              "start": 136.243,
-              "end": 136.347
+              "start": 136.26,
+              "end": 136.36
             },
             {
               "ch": "o",
-              "start": 136.347,
-              "end": 136.45
+              "start": 136.36,
+              "end": 136.46
             },
             {
               "ch": "u",
-              "start": 136.45,
-              "end": 136.553
+              "start": 136.46,
+              "end": 136.56
             },
             {
               "ch": "d",
-              "start": 136.553,
-              "end": 136.657
+              "start": 136.56,
+              "end": 136.66
             },
             {
               "ch": "y",
-              "start": 136.657,
+              "start": 136.66,
               "end": 136.76
             }
           ],
@@ -8474,8 +8470,8 @@
     },
     {
       "id": 46,
-      "start": 139.48,
-      "end": 142.211,
+      "start": 139.52,
+      "end": 142.208,
       "text": "花鳥風月　それぞれの色で",
       "romaji": "kachou fuugetsu sorezore no iro de",
       "words": [
@@ -8484,19 +8480,19 @@
           "lemma": "花鳥",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 139.48,
-          "end": 140.14,
+          "start": 139.52,
+          "end": 140.16,
           "score": 0.791,
           "chars": [
             {
               "ch": "花",
-              "start": 139.48,
-              "end": 139.81
+              "start": 139.52,
+              "end": 139.84
             },
             {
               "ch": "鳥",
-              "start": 139.81,
-              "end": 140.14
+              "start": 139.84,
+              "end": 140.16
             }
           ],
           "content": true,
@@ -8511,18 +8507,18 @@
           "lemma": "風月",
           "pos": "名词·普通名詞",
           "pos1": "名詞",
-          "start": 140.14,
+          "start": 140.16,
           "end": 140.7,
           "score": 0.791,
           "chars": [
             {
               "ch": "風",
-              "start": 140.14,
-              "end": 140.42
+              "start": 140.16,
+              "end": 140.43
             },
             {
               "ch": "月",
-              "start": 140.42,
+              "start": 140.43,
               "end": 140.7
             }
           ],
@@ -8614,13 +8610,13 @@
           "pos": "助动词",
           "pos1": "助動詞",
           "start": 142.04,
-          "end": 142.211,
+          "end": 142.208,
           "score": 0.791,
           "chars": [
             {
               "ch": "で",
               "start": 142.04,
-              "end": 142.211
+              "end": 142.208
             }
           ],
           "content": false,
@@ -8632,8 +8628,8 @@
     },
     {
       "id": 47,
-      "start": 142.882,
-      "end": 147.969,
+      "start": 142.883,
+      "end": 147.958,
       "text": "描き続けよう、このメッセージ",
       "romaji": "egaki tsuzukeyou kono messeji",
       "words": [
@@ -8642,18 +8638,18 @@
           "lemma": "描く",
           "pos": "动词",
           "pos1": "動詞",
-          "start": 142.882,
+          "start": 142.883,
           "end": 143.82,
           "score": 0.853,
           "chars": [
             {
               "ch": "描",
-              "start": 142.882,
-              "end": 143.351
+              "start": 142.883,
+              "end": 143.352
             },
             {
               "ch": "き",
-              "start": 143.351,
+              "start": 143.352,
               "end": 143.82
             }
           ],
@@ -8752,33 +8748,33 @@
           "pos": "名词",
           "pos1": "名詞",
           "start": 146.28,
-          "end": 147.969,
+          "end": 147.958,
           "score": 0.853,
           "chars": [
             {
               "ch": "メ",
               "start": 146.28,
-              "end": 146.618
+              "end": 146.616
             },
             {
               "ch": "ッ",
-              "start": 146.618,
-              "end": 146.956
+              "start": 146.616,
+              "end": 146.951
             },
             {
               "ch": "セ",
-              "start": 146.956,
-              "end": 147.294
+              "start": 146.951,
+              "end": 147.287
             },
             {
               "ch": "ー",
-              "start": 147.294,
-              "end": 147.631
+              "start": 147.287,
+              "end": 147.623
             },
             {
               "ch": "ジ",
-              "start": 147.631,
-              "end": 147.969
+              "start": 147.623,
+              "end": 147.958
             }
           ],
           "content": true,
@@ -8898,7 +8894,7 @@
         {
           "text": "美学",
           "lemma": "美学",
-          "pos": "名词",
+          "pos": "助词",
           "pos1": "名詞",
           "start": 168.44,
           "end": 169.08,
@@ -8918,7 +8914,7 @@
           "content": true,
           "kana": "びがく",
           "romaji": "bigaku",
-          "zh": "美学",
+          "zh": "美学；审美学",
           "lemma_kana": "びがく"
         }
       ],
@@ -8926,7 +8922,7 @@
     },
     {
       "id": 49,
-      "start": 169.22,
+      "start": 169.24,
       "end": 171.32,
       "text": "過去も未来もグラフィック",
       "romaji": "kako mo mirai mo gurafikku",
@@ -8936,18 +8932,18 @@
           "lemma": "過去",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 169.22,
+          "start": 169.24,
           "end": 169.62,
           "score": 0.819,
           "chars": [
             {
               "ch": "過",
-              "start": 169.22,
-              "end": 169.42
+              "start": 169.24,
+              "end": 169.43
             },
             {
               "ch": "去",
-              "start": 169.42,
+              "start": 169.43,
               "end": 169.62
             }
           ],
@@ -9215,8 +9211,8 @@
     },
     {
       "id": 51,
-      "start": 173.68,
-      "end": 179.638,
+      "start": 173.6,
+      "end": 179.667,
       "text": "記憶の奥 永遠になる",
       "romaji": "kioku no oku eien ni naru",
       "words": [
@@ -9225,19 +9221,19 @@
           "lemma": "記憶",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 173.68,
-          "end": 174.24,
+          "start": 173.6,
+          "end": 174.22,
           "score": 0.738,
           "chars": [
             {
               "ch": "記",
-              "start": 173.68,
-              "end": 173.96
+              "start": 173.6,
+              "end": 173.91
             },
             {
               "ch": "憶",
-              "start": 173.96,
-              "end": 174.24
+              "start": 173.91,
+              "end": 174.22
             }
           ],
           "content": true,
@@ -9252,13 +9248,13 @@
           "lemma": "の",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 174.24,
+          "start": 174.22,
           "end": 174.72,
           "score": 0.738,
           "chars": [
             {
               "ch": "の",
-              "start": 174.24,
+              "start": 174.22,
               "end": 174.72
             }
           ],
@@ -9272,13 +9268,13 @@
           "pos": "名词",
           "pos1": "名詞",
           "start": 174.72,
-          "end": 175.728,
+          "end": 175.732,
           "score": 0.738,
           "chars": [
             {
               "ch": "奥",
               "start": 174.72,
-              "end": 175.728
+              "end": 175.732
             }
           ],
           "content": true,
@@ -9293,19 +9289,19 @@
           "lemma": "永遠",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 175.728,
-          "end": 178.32,
+          "start": 175.732,
+          "end": 178.34,
           "score": 0.738,
           "chars": [
             {
               "ch": "永",
-              "start": 175.728,
-              "end": 177.024
+              "start": 175.732,
+              "end": 177.036
             },
             {
               "ch": "遠",
-              "start": 177.024,
-              "end": 178.32
+              "start": 177.036,
+              "end": 178.34
             }
           ],
           "content": true,
@@ -9320,14 +9316,14 @@
           "lemma": "に",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 178.32,
-          "end": 178.75,
+          "start": 178.34,
+          "end": 178.77,
           "score": 0.738,
           "chars": [
             {
               "ch": "に",
-              "start": 178.32,
-              "end": 178.75
+              "start": 178.34,
+              "end": 178.77
             }
           ],
           "content": false,
@@ -9339,19 +9335,19 @@
           "lemma": "なる",
           "pos": "助动词",
           "pos1": "動詞",
-          "start": 178.75,
-          "end": 179.638,
+          "start": 178.77,
+          "end": 179.667,
           "score": 0.738,
           "chars": [
             {
               "ch": "な",
-              "start": 178.75,
-              "end": 179.194
+              "start": 178.77,
+              "end": 179.218
             },
             {
               "ch": "る",
-              "start": 179.194,
-              "end": 179.638
+              "start": 179.218,
+              "end": 179.667
             }
           ],
           "content": false,
@@ -9484,13 +9480,13 @@
           "pos": "名词",
           "pos1": "名詞",
           "start": 183.16,
-          "end": 183.36,
+          "end": 183.34,
           "score": 0.875,
           "chars": [
             {
               "ch": "心",
               "start": 183.16,
-              "end": 183.36
+              "end": 183.34
             }
           ],
           "content": true,
@@ -9505,14 +9501,14 @@
           "lemma": "が",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 183.36,
-          "end": 183.72,
+          "start": 183.34,
+          "end": 183.71,
           "score": 0.875,
           "chars": [
             {
               "ch": "が",
-              "start": 183.36,
-              "end": 183.72
+              "start": 183.34,
+              "end": 183.71
             }
           ],
           "content": false,
@@ -9524,18 +9520,18 @@
           "lemma": "跳ね",
           "pos": "名词",
           "pos1": "動詞",
-          "start": 183.72,
+          "start": 183.71,
           "end": 184.22,
           "score": 0.875,
           "chars": [
             {
               "ch": "跳",
-              "start": 183.72,
-              "end": 183.97
+              "start": 183.71,
+              "end": 183.965
             },
             {
               "ch": "ね",
-              "start": 183.97,
+              "start": 183.965,
               "end": 184.22
             }
           ],
@@ -9921,7 +9917,7 @@
     {
       "id": 55,
       "start": 189.34,
-      "end": 191.366,
+      "end": 191.377,
       "text": "今この場所で羽ばたこう",
       "romaji": "ima kono basho de habatakou",
       "words": [
@@ -9931,13 +9927,13 @@
           "pos": "名词",
           "pos1": "名詞",
           "start": 189.34,
-          "end": 189.68,
+          "end": 189.86,
           "score": 0.846,
           "chars": [
             {
               "ch": "今",
               "start": 189.34,
-              "end": 189.68
+              "end": 189.86
             }
           ],
           "content": true,
@@ -9952,18 +9948,18 @@
           "lemma": "此の",
           "pos": "连体词",
           "pos1": "連体詞",
-          "start": 189.68,
+          "start": 189.86,
           "end": 190.04,
           "score": 0.846,
           "chars": [
             {
               "ch": "こ",
-              "start": 189.68,
-              "end": 189.86
+              "start": 189.86,
+              "end": 189.95
             },
             {
               "ch": "の",
-              "start": 189.86,
+              "start": 189.95,
               "end": 190.04
             }
           ],
@@ -10026,33 +10022,33 @@
           "pos": "动词·一般",
           "pos1": "動詞",
           "start": 190.58,
-          "end": 191.366,
+          "end": 191.377,
           "score": 0.846,
           "chars": [
             {
               "ch": "羽",
               "start": 190.58,
-              "end": 190.737
+              "end": 190.739
             },
             {
               "ch": "ば",
-              "start": 190.737,
-              "end": 190.894
+              "start": 190.739,
+              "end": 190.899
             },
             {
               "ch": "た",
-              "start": 190.894,
-              "end": 191.052
+              "start": 190.899,
+              "end": 191.058
             },
             {
               "ch": "こ",
-              "start": 191.052,
-              "end": 191.209
+              "start": 191.058,
+              "end": 191.217
             },
             {
               "ch": "う",
-              "start": 191.209,
-              "end": 191.366
+              "start": 191.217,
+              "end": 191.377
             }
           ],
           "content": false,
@@ -10308,13 +10304,13 @@
           "pos": "名词",
           "pos1": "名詞",
           "start": 193.68,
-          "end": 193.98,
+          "end": 193.96,
           "score": 0.9,
           "chars": [
             {
               "ch": "声",
               "start": 193.68,
-              "end": 193.98
+              "end": 193.96
             }
           ],
           "content": true,
@@ -10329,14 +10325,14 @@
           "lemma": "が",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 193.98,
-          "end": 194.22,
+          "start": 193.96,
+          "end": 194.2,
           "score": 0.9,
           "chars": [
             {
               "ch": "が",
-              "start": 193.98,
-              "end": 194.22
+              "start": 193.96,
+              "end": 194.2
             }
           ],
           "content": false,
@@ -10348,18 +10344,18 @@
           "lemma": "響く",
           "pos": "动词",
           "pos1": "動詞",
-          "start": 194.22,
+          "start": 194.2,
           "end": 194.82,
           "score": 0.9,
           "chars": [
             {
               "ch": "響",
-              "start": 194.22,
-              "end": 194.52
+              "start": 194.2,
+              "end": 194.51
             },
             {
               "ch": "く",
-              "start": 194.52,
+              "start": 194.51,
               "end": 194.82
             }
           ],
@@ -10401,8 +10397,8 @@
     },
     {
       "id": 58,
-      "start": 195.7,
-      "end": 198.409,
+      "start": 195.72,
+      "end": 198.429,
       "text": "花鳥風月　終わらない歌で",
       "romaji": "kachou fuugetsu owara nai uta de",
       "words": [
@@ -10411,19 +10407,19 @@
           "lemma": "花鳥",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 195.7,
-          "end": 196.2,
+          "start": 195.72,
+          "end": 196.18,
           "score": 0.791,
           "chars": [
             {
               "ch": "花",
-              "start": 195.7,
+              "start": 195.72,
               "end": 195.95
             },
             {
               "ch": "鳥",
               "start": 195.95,
-              "end": 196.2
+              "end": 196.18
             }
           ],
           "content": true,
@@ -10438,19 +10434,19 @@
           "lemma": "風月",
           "pos": "名词·普通名詞",
           "pos1": "名詞",
-          "start": 196.2,
-          "end": 196.76,
+          "start": 196.18,
+          "end": 196.74,
           "score": 0.791,
           "chars": [
             {
               "ch": "風",
-              "start": 196.2,
-              "end": 196.48
+              "start": 196.18,
+              "end": 196.46
             },
             {
               "ch": "月",
-              "start": 196.48,
-              "end": 196.76
+              "start": 196.46,
+              "end": 196.74
             }
           ],
           "content": false,
@@ -10462,23 +10458,23 @@
           "lemma": "終わる",
           "pos": "动词",
           "pos1": "動詞",
-          "start": 196.76,
+          "start": 196.74,
           "end": 197.44,
           "score": 0.791,
           "chars": [
             {
               "ch": "終",
-              "start": 196.76,
-              "end": 196.987
+              "start": 196.74,
+              "end": 196.973
             },
             {
               "ch": "わ",
-              "start": 196.987,
-              "end": 197.213
+              "start": 196.973,
+              "end": 197.207
             },
             {
               "ch": "ら",
-              "start": 197.213,
+              "start": 197.207,
               "end": 197.44
             }
           ],
@@ -10519,13 +10515,13 @@
           "pos": "名词",
           "pos1": "名詞",
           "start": 197.8,
-          "end": 198.24,
+          "end": 198.26,
           "score": 0.791,
           "chars": [
             {
               "ch": "歌",
               "start": 197.8,
-              "end": 198.24
+              "end": 198.26
             }
           ],
           "content": true,
@@ -10540,14 +10536,14 @@
           "lemma": "で",
           "pos": "助动词",
           "pos1": "助動詞",
-          "start": 198.24,
-          "end": 198.409,
+          "start": 198.26,
+          "end": 198.429,
           "score": 0.791,
           "chars": [
             {
               "ch": "で",
-              "start": 198.24,
-              "end": 198.409
+              "start": 198.26,
+              "end": 198.429
             }
           ],
           "content": false,
@@ -10559,8 +10555,8 @@
     },
     {
       "id": 59,
-      "start": 198.94,
-      "end": 203.361,
+      "start": 198.86,
+      "end": 203.381,
       "text": "今日を生きる、それが glory",
       "romaji": "kyou o ikiru sore ga glory",
       "words": [
@@ -10569,18 +10565,18 @@
           "lemma": "今日",
           "pos": "名词",
           "pos1": "名詞",
-          "start": 198.94,
+          "start": 198.86,
           "end": 199.7,
           "score": 0.853,
           "chars": [
             {
               "ch": "今",
-              "start": 198.94,
-              "end": 199.32
+              "start": 198.86,
+              "end": 199.28
             },
             {
               "ch": "日",
-              "start": 199.32,
+              "start": 199.28,
               "end": 199.7
             }
           ],
@@ -10616,23 +10612,23 @@
           "pos": "动词",
           "pos1": "動詞",
           "start": 199.96,
-          "end": 201.22,
+          "end": 201.18,
           "score": 0.853,
           "chars": [
             {
               "ch": "生",
               "start": 199.96,
-              "end": 200.38
+              "end": 200.367
             },
             {
               "ch": "き",
-              "start": 200.38,
-              "end": 200.8
+              "start": 200.367,
+              "end": 200.773
             },
             {
               "ch": "る",
-              "start": 200.8,
-              "end": 201.22
+              "start": 200.773,
+              "end": 201.18
             }
           ],
           "content": true,
@@ -10647,14 +10643,14 @@
           "lemma": "、",
           "pos": "标点·読点",
           "pos1": "補助記号",
-          "start": 201.22,
-          "end": 201.27,
+          "start": 201.18,
+          "end": 201.23,
           "score": 0.853,
           "chars": [
             {
               "ch": "、",
-              "start": 201.22,
-              "end": 201.27
+              "start": 201.18,
+              "end": 201.23
             }
           ],
           "content": false,
@@ -10665,19 +10661,19 @@
           "lemma": "それ",
           "pos": "代词",
           "pos1": "代名詞",
-          "start": 201.22,
-          "end": 202.1,
+          "start": 201.18,
+          "end": 202.12,
           "score": 0.853,
           "chars": [
             {
               "ch": "そ",
-              "start": 201.22,
-              "end": 201.66
+              "start": 201.18,
+              "end": 201.65
             },
             {
               "ch": "れ",
-              "start": 201.66,
-              "end": 202.1
+              "start": 201.65,
+              "end": 202.12
             }
           ],
           "content": true,
@@ -10692,13 +10688,13 @@
           "lemma": "が",
           "pos": "助词·格助詞",
           "pos1": "助詞",
-          "start": 202.1,
+          "start": 202.12,
           "end": 202.36,
           "score": 0.853,
           "chars": [
             {
               "ch": "が",
-              "start": 202.1,
+              "start": 202.12,
               "end": 202.36
             }
           ],
@@ -10712,33 +10708,33 @@
           "pos": "名词·固有名詞",
           "pos1": "名詞",
           "start": 202.36,
-          "end": 203.361,
+          "end": 203.381,
           "score": 0.853,
           "chars": [
             {
               "ch": "g",
               "start": 202.36,
-              "end": 202.56
+              "end": 202.564
             },
             {
               "ch": "l",
-              "start": 202.56,
-              "end": 202.761
+              "start": 202.564,
+              "end": 202.769
             },
             {
               "ch": "o",
-              "start": 202.761,
-              "end": 202.961
+              "start": 202.769,
+              "end": 202.973
             },
             {
               "ch": "r",
-              "start": 202.961,
-              "end": 203.161
+              "start": 202.973,
+              "end": 203.177
             },
             {
               "ch": "y",
-              "start": 203.161,
-              "end": 203.361
+              "start": 203.177,
+              "end": 203.381
             }
           ],
           "content": false,
