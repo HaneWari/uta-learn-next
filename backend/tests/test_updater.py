@@ -7,6 +7,12 @@ import zipfile
 import pytest
 
 from app import updater
+from app.version import APP_VERSION
+
+
+def next_version(version: str = APP_VERSION) -> str:
+    major, minor, patch = (int(part) for part in version.split("."))
+    return f"{major}.{minor}.{patch + 1}"
 
 
 @pytest.fixture(autouse=True)
@@ -35,11 +41,12 @@ class TestVersions:
 
 class TestDecide:
     def manifest(self, **kw):
+        newer = next_version()
         base = {
-            "version": "2.0.1",
+            "version": newer,
             "runtime_id": "abc",
             "patch": {"name": "auto-update-patch.zip", "sha256": "00"},
-            "full": {"name": "UtaLearnNext-2.0.1.zip", "sha256": "11"},
+            "full": {"name": f"UtaLearnNext-{newer}.zip", "sha256": "11"},
         }
         base.update(kw)
         return base
@@ -58,7 +65,7 @@ class TestDecide:
         assert d["asset"]["name"] != "auto-update-patch.zip"
 
     def test_the_same_version_is_not_available(self):
-        d = updater.decide(self.manifest(version="2.0.0"), runtime_id="abc")
+        d = updater.decide(self.manifest(version=APP_VERSION), runtime_id="abc")
         assert d["available"] is False
         assert d["kind"] is None
 
@@ -68,7 +75,7 @@ class TestDecide:
 
     def test_the_asset_carries_the_target_version(self):
         d = updater.decide(self.manifest(), runtime_id="abc")
-        assert d["asset"]["version"] == "2.0.1"
+        assert d["asset"]["version"] == next_version()
 
     def test_the_manifest_asset_name_is_stable(self):
         # `releases/latest/download/<asset>` only resolves while every release

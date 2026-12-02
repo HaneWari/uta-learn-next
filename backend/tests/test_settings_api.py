@@ -156,7 +156,7 @@ def test_karaoke_style_options_are_validated(client):
     assert data["karaoke_stroke_width"] == 14
     assert data["karaoke_shadow"] is False
     assert data["karaoke_glow"] is False
-    assert data["default_lyric_size"] == 84
+    assert data["default_lyric_size"] == 78
     assert data["karaoke_lyric_size"] == 80
     assert data["karaoke_ruby_effects"] is False
     assert data["karaoke_ruby_stroke_width"] == 8

@@ -79,10 +79,19 @@ export function Stage({ songData, song, render = false, hasAudio, background, on
     resetForSong(song);
   }, [song, resetForSong]);
 
-  const layerHidden = (key: LayerKey, urlName: string): boolean => {
+  const layerHidden = (
+    key: LayerKey,
+    urlName: string,
+    hiddenByDefault = false,
+  ): boolean => {
     const fromUrl = urlFlag(urlName);
     if (fromUrl !== undefined) return fromUrl;
-    return storeHidden(song, key, view[key] === false);
+    // 卡拉OK样式默认不显示罗马音;歌曲没有显式记录时按样式回退。
+    // 用户手动切换后 store 里的 choice 优先,meta.view 只记录“关”。
+    const fromDataset =
+      view[key] === false ||
+      (view[key] === undefined && hiddenByDefault);
+    return storeHidden(song, key, fromDataset);
   };
   const cardsHidden = layerHidden("cards", "hidecards");
   const transHidden =
@@ -417,7 +426,7 @@ const toggleTrans = () => {
             offset={songData.meta.time_offset ?? 0}
             color={settings.karaoke_color}
             showFurigana={!layerHidden("furigana", "hidefurigana")}
-            showRomaji={!layerHidden("romaji", "hideromaji")}
+            showRomaji={!layerHidden("romaji", "hideromaji", karaoke)}
             showTranslation={!transHidden}
             song={song}
             onPatch={render ? undefined : onPatchSegment}
@@ -550,8 +559,8 @@ const toggleTrans = () => {
           <button
             className="ctx-item"
             onClick={() => {
-              const next = !layerHidden("furigana", "hidefurigana");
-              toggleLayer(song, "furigana", next);
+              const hidden = layerHidden("furigana", "hidefurigana");
+              const next = toggleLayer(song, "furigana", hidden);
               onPatchView?.({ furigana: !next });
               setKaraokeMenu(null);
             }}
@@ -561,13 +570,15 @@ const toggleTrans = () => {
           <button
             className="ctx-item"
             onClick={() => {
-              const next = !layerHidden("romaji", "hideromaji");
-              toggleLayer(song, "romaji", next);
+              const hidden = layerHidden("romaji", "hideromaji", true);
+              const next = toggleLayer(song, "romaji", hidden);
               onPatchView?.({ romaji: !next });
               setKaraokeMenu(null);
             }}
           >
-            {layerHidden("romaji", "hideromaji") ? "显示罗马音" : "隐藏罗马音"}
+            {layerHidden("romaji", "hideromaji", true)
+              ? "显示罗马音"
+              : "隐藏罗马音"}
           </button>
           <button
             className="ctx-item"

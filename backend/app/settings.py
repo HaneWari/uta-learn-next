@@ -47,10 +47,10 @@ DEFAULTS: dict[str, Any] = {
     "karaoke_jp_font": "hand",       # klee | hand | round | serif | sans
     "karaoke_zh_font": "wenkai",     # wenkai | hand | round | serif | sans
     # 字号以 px 计,全曲固定;超长句由布局折行或分句
-    "default_lyric_size": 84,
-    "default_furigana_size": 20,
-    "default_romaji_size": 18,
-    "default_translation_size": 28,
+    "default_lyric_size": 78,
+    "default_furigana_size": 36,
+    "default_romaji_size": 24,
+    "default_translation_size": 36,
     "default_ruby_highlight": False,        # 注音/罗马音跟随走字高亮
     "default_translation_highlight": False, # 翻译按句时间走字
     "default_glow": False,                  # 走字后的外发光

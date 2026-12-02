@@ -166,7 +166,8 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
   const lineRef = useRef<HTMLDivElement | null>(null);
   const cur = segments[syncState.displayIndex];
   const next = segments[syncState.displayIndex + 1] ?? null;
-  const curCue = cueWindowStart(segments, syncState.displayIndex);
+  // 两种样式共用起唱提示:首句前同样适用,前奏达到 6.3 秒就显示。
+  const curCue = cueWindowStart(segments, syncState.displayIndex, true);
   // one word list for both the render and the highlight index
   const lineWords = effectiveWords(cur);
   /* ---- lyric editing: double-click to fix the line, right-click to hide it.
