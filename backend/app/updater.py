@@ -80,8 +80,7 @@ def fetch_manifest(timeout: float = 10.0) -> dict:
                       follow_redirects=True) as client:
         r = client.get(url)
         if r.status_code == 404:
-            raise NoManifest(
-                "当前发行版没有更新清单(这个版本早于自动更新)")
+            raise NoManifest("已是最新版本")
         r.raise_for_status()
         return r.json()
 
