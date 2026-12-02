@@ -41,6 +41,13 @@ describe("splitKaraokeWords", () => {
     const words = [word("とても長い単語")];
     expect(splitKaraokeWords(words, 2)).toEqual([words]);
   });
+
+  it("does not split a latin line that only looks long by character count", () => {
+    // 19 个字母按全角字宽约 10.6em,在 15em 的预算里应该整句保留;
+    // 旧实现按 19 个字符计算,会把它误拆成上下两句。
+    const words = ["good", "morning", "sunshine"].map((text) => word(text));
+    expect(splitKaraokeWords(words, 15)).toEqual([words]);
+  });
 });
 
 describe("splitKaraokeZh", () => {

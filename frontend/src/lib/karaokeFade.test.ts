@@ -165,11 +165,30 @@ describe("karaokeFadePlan", () => {
     expect([plan.a?.index, plan.b?.index]).not.toContain(4);
   });
 
-  it("previews only the first half of an upcoming split line", () => {
+  it("previews the half of a split line that matches its slot", () => {
     const segments = [seg(0, 2), seg(2, 4), seg(4, 6)];
     const plan = karaokeFadePlan(segments, 0.5, (i) => i === 1);
     expect(plan.a).toMatchObject({ index: 0, part: null, active: true });
-    expect(plan.b).toMatchObject({ index: 1, part: 0, active: false });
+    // 第 1 句在下栏预告时放第二半,起唱后仍然留在下栏。
+    expect(plan.b).toMatchObject({ index: 1, part: 1, active: false });
+  });
+
+  it("keeps the current line until it ends when the next line overlaps", () => {
+    // 英文歌词里相邻行的时间轴经常轻微重叠:不能因为下一行 start 已到
+    // 就提前把拆句搬到画面位,否则到上一行结束时还会再淡入一次。
+    const segments = [seg(0, 2), seg(1.8, 4), seg(4, 6)];
+    const split = (i: number) => i === 1;
+
+    const during = karaokeFadePlan(segments, 1.9, split);
+    expect(during.a).toMatchObject({ index: 0, part: null, active: true });
+    expect(during.b).toMatchObject({ index: 1, part: 1, active: false });
+
+    const out = karaokeFadePlan(segments, 2.15, split);
+    expect(out.a?.index).toBe(0);
+    expect(out.a?.opacity).toBeCloseTo(0.5);
+    expect(out.b).toMatchObject({ index: 1, part: 1 });
+    // 下栏的预告半句在起唱后仍在下栏,不应该跟着淡出。
+    expect(out.b?.opacity).toBe(1);
   });
 
   it("cross-fades both slots when a split line takes over", () => {
@@ -178,14 +197,14 @@ describe("karaokeFadePlan", () => {
     const out = karaokeFadePlan(segments, 2.15, split);
     expect(out.a?.index).toBe(0);
     expect(out.a?.opacity).toBeCloseTo(0.5);
-    expect(out.b).toMatchObject({ index: 1, part: 0 });
-    expect(out.b?.opacity).toBeCloseTo(0.5);
+    expect(out.b).toMatchObject({ index: 1, part: 1 });
+    expect(out.b?.opacity).toBe(1);
 
     const mid = karaokeFadePlan(segments, 2.45, split);
     expect(mid.a).toMatchObject({ index: 1, part: 0 });
     expect(mid.a?.opacity).toBeCloseTo(0.5);
     expect(mid.b).toMatchObject({ index: 1, part: 1 });
-    expect(mid.b?.opacity).toBeCloseTo(0.5);
+    expect(mid.b?.opacity).toBe(1);
     expect(karaokeFadePlan(segments, 2.8, split).a?.opacity).toBe(1);
   });
 

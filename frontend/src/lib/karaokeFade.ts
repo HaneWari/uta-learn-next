@@ -87,15 +87,21 @@ function pairAt(
     if (a === null) a = tailPrev;
     else if (b === null) b = tailPrev;
   }
-  // 预告一句超长歌词时只放第一半:整句放进去会横向溢出,而下一拍
-  // 它真正起唱时两半会分别占据上下栏。
-  const content = (i: number | null): SlotSpec | null => {
+  // 预告一句超长歌词时只放半句:整句放进去会横向溢出。选哪一半跟着
+  // 工位走 —— 上栏预告第一半、下栏预告第二半,起唱时这一半留在原处,
+  // 不会出现“下栏的歌词突然跳到上栏”。
+  const content = (
+    i: number | null,
+    key: "a" | "b",
+  ): SlotSpec | null => {
     if (i === null) return null;
     if (i === index) return slot(i, null, true);
-    if (i === tailPrev) return slot(i, isSplit(i) ? 1 : null, true);
-    return slot(i, isSplit(i) ? 0 : null, false);
+    if (i === tailPrev) {
+      return slot(i, isSplit(i) ? (key === "a" ? 0 : 1) : null, true);
+    }
+    return slot(i, isSplit(i) ? (key === "a" ? 0 : 1) : null, false);
   };
-  return { a: content(a), b: content(b) };
+  return { a: content(a, "a"), b: content(b, "b") };
 }
 
 /** 间奏冻结时强制显示“上两句”,不显示间奏后的歌词。 */
@@ -125,14 +131,23 @@ function frozenPair(
   return { a: slot(a, null, true), b: slot(b, null, true) };
 }
 
-/** 与 useSyncEngine 的 displayIndex 同规则:唱完当前句就滚到下一句。 */
+/**
+ * 当前句的选择规则:唱完当前句就滚到下一句,但不能被下一句的起点
+ * 抢跑。英文歌词的时间轴里经常出现相邻两行轻微重叠,如果一看到
+ * 下一行的 start 就切过去,拆句的双工位会先跳一次,等上一行真正
+ * 结束时又交叉淡化一次,视觉上就是同一句淡入两遍、上下栏互换。
+ */
 function displayIndexAt(segments: Segment[], t: number): number {
+  if (!segments.length) return 0;
+  if (t < startAt(segments[0])) return 0;
   let index = 0;
   for (let i = 0; i < segments.length; i += 1) {
-    if (t >= startAt(segments[i])) index = i;
-    if (t > endAt(segments[i])) index = Math.min(i + 1, segments.length - 1);
+    const start = startAt(segments[i]);
+    if (t >= start) index = i;
+    // 先唱完的那一句仍然占着画面时,后面已经开始的句子不能抢当前位。
+    if (t >= start && t < endAt(segments[i])) return i;
   }
-  return index;
+  return Math.min(index + 1, segments.length - 1);
 }
 
 export function karaokeFadePlan(
@@ -199,22 +214,34 @@ export function karaokeFadePlan(
   if (index > 0 && (isSplit(index) || isSplit(index - 1))) {
     const at = endAt(segments[index - 1]);
     if (t >= at && t < at + FADE_SECONDS * 2) {
+      const before = pairAt(segments, index - 1, isSplit);
+      const after = pairAt(segments, index, isSplit);
+      // 拆句换位时,有一栏可能只是从“预告”变成“起唱”,歌词本身没变。
+      // 这一栏必须保持常亮,否则同一句会在 0.6 秒里淡出再淡入一遍。
+      const same = (x: SlotSpec | null, y: SlotSpec | null) =>
+        !!x && !!y && x.index === y.index && x.part === y.part;
+      const next: { a: SlotSpec | null; b: SlotSpec | null } = {
+        a: null,
+        b: null,
+      };
       if (t < at + FADE_SECONDS) {
         const opacity = 1 - (t - at) / FADE_SECONDS;
-        const before = pairAt(segments, index - 1, isSplit);
-        return {
-          a: withOpacity(before.a, opacity),
-          b: withOpacity(before.b, opacity),
-          global,
-        };
+        next.a = same(before.a, after.a)
+          ? before.a
+          : withOpacity(before.a, opacity);
+        next.b = same(before.b, after.b)
+          ? before.b
+          : withOpacity(before.b, opacity);
+        return { ...next, global };
       }
       const opacity = (t - at - FADE_SECONDS) / FADE_SECONDS;
-      const after = pairAt(segments, index, isSplit);
-      return {
-        a: withOpacity(after.a, opacity),
-        b: withOpacity(after.b, opacity),
-        global,
-      };
+      next.a = same(before.a, after.a)
+        ? after.a
+        : withOpacity(after.a, opacity);
+      next.b = same(before.b, after.b)
+        ? after.b
+        : withOpacity(after.b, opacity);
+      return { ...next, global };
     }
   }
 

@@ -9,8 +9,19 @@ import type { WordTiming } from "../types";
 
 const ZH_BREAKS = "，。！？；、,.!?;";
 
+/**
+ * 分句预算按“全角字宽”计。日文假名/汉字约占 1em,拉丁字母只有
+ * 0.56em 左右;如果一律按字数算,英文歌词会在还很宽的时候就提前
+ * 拆成上下两句,进而频繁触发双工位切换。
+ */
 function glyphCount(text: string): number {
-  return [...text].filter((ch) => ch.trim() !== "").length;
+  let width = 0;
+  for (const ch of text) {
+    if (ch.trim() === "") continue;
+    const code = ch.codePointAt(0) ?? 0;
+    width += code < 0x2e80 ? 0.56 : 1;
+  }
+  return width;
 }
 
 function isParticle(word: WordTiming): boolean {
@@ -23,7 +34,7 @@ export function splitKaraokeWords(
 ): WordTiming[][] {
   const chunks: { to: number; size: number }[] = [];
   for (let i = 0; i < words.length; i += 1) {
-    const size = Math.max(1, glyphCount(words[i].text ?? ""));
+    const size = Math.max(0.5, glyphCount(words[i].text ?? ""));
     const last = chunks[chunks.length - 1];
     if (last && isParticle(words[i])) {
       last.to = i + 1;
