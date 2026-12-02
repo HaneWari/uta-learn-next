@@ -29,10 +29,10 @@ DEFAULTS: dict[str, Any] = {
     # 显示
     "particle_reading": "pron",      # pron | literal
     "long_vowel": "ou",              # ou | macron | oo
-    "theme": "system",               # system | light | dark
+    "theme": "light",                # system | light | dark
     "reduce_motion": False,
     "ui_font": "m",                  # s | m | l : 界面字号
-    "page_zoom": 1.0,                # 0.8 - 1.5 : 整页缩放
+    "page_zoom": 1.15,               # 0.8 - 1.5 : 整页缩放
     "play_style": "default",         # default | karaoke : 播放页样式
     # 自定义背景的压暗 / 模糊强度,0 - 100。默认样式保留纸面年代感,
     # 卡拉OK样式默认原样显示;两套值分开存,切换样式不会互相覆盖。
@@ -53,27 +53,28 @@ DEFAULTS: dict[str, Any] = {
     "default_translation_size": 28,
     "default_ruby_highlight": False,        # 注音/罗马音跟随走字高亮
     "default_translation_highlight": False, # 翻译按句时间走字
-    "karaoke_lyric_size": 84,
-    "karaoke_furigana_size": 24,
-    "karaoke_romaji_size": 22,
+    "default_glow": False,                  # 走字后的外发光
+    "karaoke_lyric_size": 80,
+    "karaoke_furigana_size": 36,
+    "karaoke_romaji_size": 24,
     "karaoke_translation_size": 30,
     "karaoke_translation_highlight": True,
-    "karaoke_translation_stroke_width": 0,
-    "karaoke_top_lyric_y": 0,
-    "karaoke_top_lyric_x": 96,
-    "karaoke_bottom_lyric_y": 0,
-    "karaoke_bottom_lyric_x": 96,
+    "karaoke_translation_stroke_width": 8,
+    "karaoke_top_lyric_y": 105,
+    "karaoke_top_lyric_x": 60,
+    "karaoke_bottom_lyric_y": 60,
+    "karaoke_bottom_lyric_x": 60,
     "karaoke_top_zh_y": 0,
-    "karaoke_top_zh_x": 96,
+    "karaoke_top_zh_x": 15,
     "karaoke_bottom_zh_y": 0,
-    "karaoke_bottom_zh_x": 96,
+    "karaoke_bottom_zh_x": 15,
     "karaoke_color": "coral",        # red | coral | blue | green : 卡拉OK字幕主色
     "karaoke_custom_colors": False,  # 用下面的两只颜色替代主题预设
     "karaoke_before_color": "#FFFFFF",
     "karaoke_after_color": "#FF2020",
     "karaoke_before_stroke_color": "#000000",
     "karaoke_after_stroke_color": "#FFFFFF",
-    "karaoke_stroke_width": 12,      # 1080p 基准的描边宽度
+    "karaoke_stroke_width": 14,      # 1080p 基准的描边宽度
     "karaoke_shadow": False,         # 字幕文字与描边的投影
     "karaoke_glow": False,           # 走字后的外发光
     "karaoke_scanline_enabled": True,
@@ -82,14 +83,16 @@ DEFAULTS: dict[str, Any] = {
     # 旧版的卡拉OK字体字段;只用于把老设置迁移到新的两组字体设置
     "karaoke_font": "rounded",       # mincho | rounded
     "karaoke_ruby_effects": False,   # 注音/罗马音是否跟随走字特效
-    "karaoke_ruby_stroke_width": 1.5,
+    "karaoke_ruby_stroke_width": 8,
     "default_layers": {
         "furigana": True,
-        "romaji": True,
+        "romaji": False,
         "translation": True,
         "next_line": True,
         "cards": True,
     },
+    # 新版默认隐藏罗马音;旧设置文件没有这个版本号时迁移一次。
+    "layers_version": 2,
     # 歌词
     "jlpt_max": 0,                   # 0 = 不过滤
     # 网络
@@ -121,6 +124,11 @@ def load() -> dict:
             merged[key] = {**DEFAULTS["default_layers"], **value}
         else:
             merged[key] = value
+    if "layers_version" not in saved:
+        layers = merged.get("default_layers")
+        if isinstance(layers, dict):
+            merged["default_layers"] = {**layers, "romaji": False}
+        merged["layers_version"] = 2
     # 旧版的“黑体”与“圆体”在多数机器上落到同一只日文字体,产品里合并成圆体
     if merged.get("karaoke_font") == "gothic":
         merged["karaoke_font"] = "rounded"
@@ -151,6 +159,11 @@ def save(patch: dict) -> dict:
     """Merge `patch` into the stored settings and return the result."""
     with _LOCK:
         current = _read()
+        if current.get("layers_version") != 2:
+            layers = current.get("default_layers")
+            if isinstance(layers, dict):
+                current["default_layers"] = {**layers, "romaji": False}
+            current["layers_version"] = 2
         for key, value in patch.items():
             if key == "default_layers" and isinstance(value, dict):
                 layers = current.get("default_layers")

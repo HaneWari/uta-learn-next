@@ -224,6 +224,8 @@ export interface AppSettings {
   default_translation_size: number;
   default_ruby_highlight: boolean;
   default_translation_highlight: boolean;
+  /** 默认样式走字后的外发光 */
+  default_glow: boolean;
   karaoke_lyric_size: number;
   karaoke_furigana_size: number;
   karaoke_romaji_size: number;

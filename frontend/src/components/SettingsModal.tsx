@@ -57,11 +57,11 @@ function humanSize(bytes: number): string {
 const PACK_META = {
   custom_lyrics: {
     title: "自定义歌词扩展包",
-    hint: "含 whisper 语音识别与日中翻译模型；自定义歌词和中文翻译都需要它",
+    hint: "含 whisper 语音识别与日中翻译模型",
   },
   chromium: {
     title: "Chromium 扩展包",
-    hint: "系统浏览器无法用于导出时使用;装好后导出不再依赖已安装的 Chrome",
+    hint: "系统浏览器无法用于导出时使用",
   },
 } as const;
 
@@ -157,6 +157,7 @@ const DEFAULT_STYLE_KEYS: (keyof AppSettings)[] = [
   "default_translation_size",
   "default_ruby_highlight",
   "default_translation_highlight",
+  "default_glow",
 ];
 
 const KARAOKE_POSITION_KEYS: (keyof AppSettings)[] = [
@@ -308,10 +309,10 @@ function ZoomField({
         type="button"
         className="btn small"
         onClick={() => {
-          setDraft("100");
-          onChange(1);
+          setDraft("115");
+          onChange(1.15);
         }}
-        disabled={value === 1}
+        disabled={value === 1.15}
       >
         重置
       </button>
@@ -740,7 +741,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
               <>
                 <Section
                   title="外观"
-                  hint="只影响界面,不会改动歌曲数据"
                   action={
                     <ResetButton
                       onClick={() =>
@@ -764,10 +764,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                   onChange={(v) => update({ theme: v })}
                 />
                 <div className="setrow">
-                  <span className="setlabel">
-                    界面字号
-                    <span className="sethint">只调整按钮、菜单等界面文字,不影响歌词大小</span>
-                  </span>
+                  <span className="setlabel">界面字号</span>
                   <div className="segmented" role="radiogroup" aria-label="界面字号">
                     {(
                       [
@@ -792,7 +789,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                 <div className="setrow">
                   <span className="setlabel">
                     页面缩放
-                    <span className="sethint">整体放大或缩小界面（80–150%），歌词会一起缩放</span>
+                    <span className="sethint">80%到150%,字幕会跟随缩放设置</span>
                   </span>
                   <ZoomField
                     value={settings.page_zoom}
@@ -806,13 +803,9 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                   onChange={(v) => update({ reduce_motion: v })}
                 />
                 </Section>
-                <Section
-                  title="播放画面"
-                  hint="播放样式决定下面出现哪一组设置"
-                >
+                <Section title="播放画面">
                 <Radio
                   label="播放样式"
-                  hint="默认样式含词条卡片和下一句;卡拉OK样式为全屏点唱画面"
                   value={settings.play_style}
                   options={[
                     { value: "default", label: "默认样式" },
@@ -826,7 +819,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                   <>
                     <Section
                       title="默认样式"
-                      hint="当前使用"
                       action={
                         <ResetButton
                           onClick={() =>
@@ -842,7 +834,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                     <h5 className="subset">字幕字体</h5>
                     <Radio
                       label="日文歌词"
-                      hint="影响歌词、注音和下一句"
                       value={settings.default_jp_font}
                       options={JP_FONT_ORDER.map((font) => ({
                         value: font,
@@ -852,7 +843,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                     />
                     <Radio
                       label="中文翻译"
-                      hint="只影响默认样式的翻译字幕"
                       value={settings.default_zh_font}
                       options={ZH_FONT_ORDER.map((font) => ({
                         value: font,
@@ -878,12 +868,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                         }
                       />
                     </div>
-                    <h5 className="subset">
-                      字号
-                      <span className="sethint">
-                        整首歌使用同一字号;过长的一行按词换行
-                      </span>
-                    </h5>
+                    <h5 className="subset">字号</h5>
                     <SizeRow
                       label="歌词字号"
                       value={settings.default_lyric_size}
@@ -912,19 +897,23 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                       max={80}
                       onChange={(v) => update({ default_translation_size: v })}
                     />
+                    <h5 className="subset">特效</h5>
                     <Toggle
                       label="注音/罗马音跟随高亮"
-                      hint="已唱的词让注音和罗马音一起变成珊瑚色"
                       on={settings.default_ruby_highlight}
                       onChange={(v) => update({ default_ruby_highlight: v })}
                     />
                     <Toggle
                       label="翻译高亮"
-                      hint="按整句时间均匀扫过译文,而不是逐字对齐"
                       on={settings.default_translation_highlight}
                       onChange={(v) =>
                         update({ default_translation_highlight: v })
                       }
+                    />
+                    <Toggle
+                      label="走字后发光"
+                      on={settings.default_glow}
+                      onChange={(v) => update({ default_glow: v })}
                     />
                     </Section>
                   </>
@@ -932,7 +921,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                   <>
                     <Section
                       title="卡拉OK样式"
-                      hint="当前使用"
                       action={
                         <ResetButton
                           onClick={() =>
@@ -948,7 +936,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                     <h5 className="subset">字幕字体</h5>
                     <Radio
                       label="日文歌词"
-                      hint="影响歌词、注音和下一句"
                       value={settings.karaoke_jp_font}
                       options={JP_FONT_ORDER.map((font) => ({
                         value: font,
@@ -958,7 +945,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                     />
                     <Radio
                       label="中文翻译"
-                      hint="只影响卡拉OK样式的翻译字幕"
                       value={settings.karaoke_zh_font}
                       options={ZH_FONT_ORDER.map((font) => ({
                         value: font,
@@ -969,9 +955,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                     <div className="setrow">
                       <span className="setlabel">
                         新歌默认显示
-                        <span className="sethint">
-                          只影响之后新生成的歌曲;卡拉OK固定显示下一句,不显示词条卡片
-                        </span>
+                        <span className="sethint">只影响之后新生成的歌曲</span>
                       </span>
                       <LayerTags
                         layers={settings.default_layers}
@@ -989,7 +973,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                     <h5 className="subset">配色</h5>
                     <Radio
                       label="自定义配色"
-                      hint="预设决定字幕已唱部分的颜色;选「自定义」后可分别设置走字前后的文字与描边"
                       value={
                         settings.karaoke_custom_colors
                           ? "custom"
@@ -1041,12 +1024,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                         />
                       </>
                     )}
-                    <h5 className="subset">
-                      字号
-                      <span className="sethint">
-                        整首歌使用同一字号;过长的一行在词边界拆到上下两个位置
-                      </span>
-                    </h5>
+                    <h5 className="subset">字号</h5>
                     <SizeRow
                       label="歌词字号"
                       value={settings.karaoke_lyric_size}
@@ -1068,7 +1046,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                       max={64}
                       onChange={(v) => update({ karaoke_romaji_size: v })}
                     />
-                    <h5 className="subset">翻译</h5>
                     <SizeRow
                       label="翻译字号"
                       value={settings.karaoke_translation_size}
@@ -1076,17 +1053,40 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                       max={80}
                       onChange={(v) => update({ karaoke_translation_size: v })}
                     />
-                    <Toggle
-                      label="翻译高亮"
-                      hint="按整句时间均匀扫过译文;走字前后描边颜色跟随字幕"
-                      on={settings.karaoke_translation_highlight}
+                    <Fold title="描边与特效">
+                    <div className="setrow">
+                      <span className="setlabel">
+                        描边宽度
+                        <span className="sethint">
+                          0–32,以 1080p 为基准,导出 4K 会自动放大
+                        </span>
+                      </span>
+                      <span className="set-unit-wrap">
+                        <NumberField
+                          value={settings.karaoke_stroke_width}
+                          min={0}
+                          max={32}
+                          step={0.5}
+                          label="描边宽度"
+                          onChange={(v) => update({ karaoke_stroke_width: v })}
+                        />
+                        <span className="set-unit">px</span>
+                      </span>
+                    </div>
+                    <SizeRow
+                      label="注音/罗马音描边"
+                      hint="0–16 px"
+                      value={settings.karaoke_ruby_stroke_width}
+                      min={0}
+                      max={16}
+                      step={0.5}
                       onChange={(v) =>
-                        update({ karaoke_translation_highlight: v })
+                        update({ karaoke_ruby_stroke_width: v })
                       }
                     />
                     <SizeRow
                       label="翻译描边宽度"
-                      hint="0–16 px;颜色跟随字幕的走字前/后描边"
+                      hint="0–16 px"
                       value={settings.karaoke_translation_stroke_width}
                       min={0}
                       max={16}
@@ -1095,35 +1095,20 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                         update({ karaoke_translation_stroke_width: v })
                       }
                     />
-                    <Fold
-                      title="描边与特效"
-                      hint="字幕阴影、高光带、发光和注音特效"
-                    >
-                    <div className="setrow">
-                      <span className="setlabel">
-                        描边宽度
-                        <span className="sethint">
-                          0–16,以 1080p 为基准,导出 4K 会自动放大
-                        </span>
-                      </span>
-                      <NumberField
-                        value={settings.karaoke_stroke_width}
-                        min={0}
-                        max={16}
-                        step={0.5}
-                        label="描边宽度"
-                        onChange={(v) => update({ karaoke_stroke_width: v })}
-                      />
-                    </div>
                     <Toggle
-                      label="字幕阴影"
-                      hint="字与描边下方的投影;关掉后字幕更像同一平面上的硬描边"
-                      on={settings.karaoke_shadow}
-                      onChange={(v) => update({ karaoke_shadow: v })}
+                      label="翻译高亮"
+                      on={settings.karaoke_translation_highlight}
+                      onChange={(v) =>
+                        update({ karaoke_translation_highlight: v })
+                      }
+                    />
+                    <Toggle
+                      label="注音/罗马音跟随走字特效"
+                      on={settings.karaoke_ruby_effects}
+                      onChange={(v) => update({ karaoke_ruby_effects: v })}
                     />
                     <Toggle
                       label="扫字高光带"
-                      hint="锋面处的一条提亮带;关掉后只剩连续的颜色扫过"
                       on={settings.karaoke_scanline_enabled}
                       onChange={(v) => update({ karaoke_scanline_enabled: v })}
                     />
@@ -1150,33 +1135,17 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                       </>
                     )}
                     <Toggle
+                      label="字幕阴影"
+                      on={settings.karaoke_shadow}
+                      onChange={(v) => update({ karaoke_shadow: v })}
+                    />
+                    <Toggle
                       label="走字后发光"
-                      hint="已唱的字带一层同色外发光"
                       on={settings.karaoke_glow}
                       onChange={(v) => update({ karaoke_glow: v })}
                     />
-                    <Toggle
-                      label="注音/罗马音跟随走字特效"
-                      hint="默认关闭,注音和罗马音保持稳定阅读;开启后会随字幕一起变色、换描边并参与高光带与发光"
-                      on={settings.karaoke_ruby_effects}
-                      onChange={(v) => update({ karaoke_ruby_effects: v })}
-                    />
-                    <SizeRow
-                      label="注音/罗马音描边"
-                      hint="0–8 px;与字幕描边分开设置"
-                      value={settings.karaoke_ruby_stroke_width}
-                      min={0}
-                      max={8}
-                      step={0.5}
-                      onChange={(v) =>
-                        update({ karaoke_ruby_stroke_width: v })
-                      }
-                    />
                     </Fold>
-                    <Fold
-                      title="字幕位置"
-                      hint="负值向上、正值向下;边距从画面边缘算起"
-                    >
+                    <Fold title="字幕位置">
                     <SizeRow
                       label="上栏字幕垂直位置"
                       value={settings.karaoke_top_lyric_y}
@@ -1254,11 +1223,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                       />
                     </div>
                     </Fold>
-                    <p className="sethint karaoke-note">
-                      画面位与底栏位按句交替:下一句在原位接唱,空出的位置
-                      预览再下一句,顶部翻译也按左右两个位置同步。
-                      右键字幕可切换注音、罗马音和翻译。
-                    </p>
                     </Section>
                   </>
                 )}
@@ -1267,11 +1231,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
 
             {group === "shortcuts" && (
               <>
-                <p className="sethint">
-                  在播放页按下按键即可生效；正在输入文字时，单键快捷键会自动
-                  让位给输入框。按 <kbd className="inline-kbd">?</kbd> 也能
-                  随时打开这张表。
-                </p>
                 <ShortcutGroups />
               </>
             )}
@@ -1281,7 +1240,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
               <>
                 <Section
                   title="读法"
-                  hint="影响罗马音和注音里助词、长音的写法"
                   action={
                     <ResetButton
                       onClick={() =>
@@ -1316,14 +1274,9 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                     onChange={(v) => update({ long_vowel: v })}
                   />
                 </Section>
-                <Section title="词条卡片" hint="自动生成词条时的难度过滤">
+                <Section title="词条卡片">
                   <div className="setrow">
-                    <span className="setlabel">
-                      词条卡片难度
-                      <span className="sethint">
-                        只显示该等级及更难的词；选「不过滤」显示全部
-                      </span>
-                    </span>
+                    <span className="setlabel">词条卡片难度</span>
                     <select
                       className="setselect"
                       value={settings.jlpt_max}
@@ -1345,7 +1298,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
               <>
                 <Section
                   title="代理"
-                  hint="只影响搜索歌词、下载扩展包和检查更新"
                   action={
                     <ResetButton
                       onClick={() =>
@@ -1360,7 +1312,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                 >
                 <Radio
                   label="代理"
-                  hint="自动:先系统代理再试常见本地端口；手动:填写地址；关闭:直连"
                   value={settings.proxy_mode}
                   options={[
                     { value: "auto", label: "自动" },
@@ -1382,10 +1333,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                   </div>
                 )}
                 <div className="setrow">
-                  <span className="setlabel">
-                    测试代理
-                    <span className="sethint">检测当前代理能否访问 Google</span>
-                  </span>
+                  <span className="setlabel">测试代理</span>
                   <button className="btn" onClick={() => void testProxy()} disabled={testing}>
                     {testing ? "测试中…" : "测试"}
                   </button>
@@ -1399,7 +1347,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
               <>
                 <Section
                   title="导出设置"
-                  hint="导出窗口仍可临时更改这些选项"
                   action={
                     <ResetButton
                       onClick={() =>
@@ -1414,7 +1361,6 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                 >
                 <Radio
                   label="默认导出预设"
-                  hint="打开导出窗口时默认选中"
                   value={settings.export_preset}
                   options={[
                     { value: "landscape", label: "横屏 1080p" },
@@ -1426,9 +1372,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                 <div className="setrow">
                   <span className="setlabel">
                     同时渲染页数
-                    <span className="sethint">
-                      越大导出越快,但更占内存;默认 3
-                    </span>
+                    <span className="sethint">越大导出越快，但更占内存</span>
                   </span>
                   <select
                     className="setselect"
@@ -1448,14 +1392,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
 
             {group === "network" && (
               <>
-                <Section
-                  title="扩展包"
-                  hint="装一次即可,升级应用无需重装;体积为磁盘实际占用"
-                >
-                <p className="sethint">
-                  自定义歌词包用于语音识别、翻译和动画对齐；Chromium 包用于
-                  系统浏览器无法导出时的内置浏览器。
-                </p>
+                <Section title="扩展包">
                 {packs.length === 0 && <p className="sethint">读取中...</p>}
                 {packs.map((pack) => {
                   const meta = PACK_META[pack.key];
@@ -1500,14 +1437,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
 
             {group === "data" && (
               <>
-                <Section
-                  title="旧版本数据"
-                  hint="从旧版目录导入歌曲和扩展包；同名歌曲会跳过"
-                >
-                <p className="sethint">
-                  旧设置只在当前还没有设置时沿用。复制会保留旧目录，
-                  移动会把旧目录里的歌曲移走，建议先复制。
-                </p>
+                <Section title="旧版本数据">
                 <div className="setrow">
                   <span className="setlabel">
                     扫描旧版本
@@ -1516,7 +1446,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                         ? "扫描中…"
                         : legacy.items.length
                           ? `找到 ${legacy.items.length} 个旧安装`
-                          : "在同级目录里找 v1.x 的数据"}
+                          : ""}
                     </span>
                   </span>
                   <button
@@ -1605,17 +1535,9 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                   </div>
                 ))}
                 </Section>
-                <Section
-                  title="恢复默认"
-                  hint="只重置设置,不会删除歌曲、扩展包或导出文件"
-                >
+                <Section title="恢复默认">
                   <div className="setrow">
-                    <span className="setlabel">
-                      恢复所有设置
-                      <span className="sethint">
-                        外观、播放、歌词、读法、导出和网络设置都会恢复默认
-                      </span>
-                    </span>
+                    <span className="setlabel">恢复所有设置</span>
                     <button
                       type="button"
                       className="btn"
@@ -1636,7 +1558,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
 
             {group === "about" && (
               <>
-                <Section title="版本" hint="当前安装的应用版本">
+                <Section title="版本">
                 <div className="setrow about-hero">
                   <span className="about-id">
                     <span className="about-name">Uta Learn Next</span>
@@ -1660,7 +1582,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                   </span>
                 </div>
                 </Section>
-                <Section title="路径与诊断" hint="诊断包不含音频、歌词和个人信息">
+                <Section title="路径与诊断">
                 {about && (
                   <>
                     <div className="setrow">
@@ -1685,7 +1607,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                   </>
                 )}
                 </Section>
-                <Section title="版本更新" hint="检查 GitHub 上的最新发行版">
+                <Section title="版本更新">
                 <div className="setrow">
                   <span className="setlabel">
                     更新状态
@@ -1738,15 +1660,8 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                     </button>
                   </div>
                 </div>
-                <p className="sethint">
-                  第三方组件：ffmpeg（GPL）、faster-whisper（MIT）、
-                  opus-mt-ja-zh（CC-BY-4.0）。完整许可证见发行版内 LICENSES/。
-                </p>
-                <p className="sethint">
-                  预装曲目「花鳥風月」由 mastin.channel 提供,著作权免费、可商用。
-                </p>
                 </Section>
-                <Section title="启动与隐私" hint="修改会立即保存">
+                <Section title="启动与隐私">
                   <Toggle
                     label="自动检查更新"
                     hint="启动时在后台检查一次是否有新版本"

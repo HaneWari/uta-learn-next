@@ -20,6 +20,7 @@ class TestDefaults:
         assert data["telemetry"] is True
         assert data["proxy_mode"] == "auto"
         assert data["default_layers"]["cards"] is True
+        assert data["default_layers"]["romaji"] is False
 
     def test_a_corrupt_file_falls_back_to_defaults(self):
         settings.SETTINGS_FILE.write_text("{{{", encoding="utf-8")
@@ -27,7 +28,7 @@ class TestDefaults:
 
     def test_a_non_object_file_falls_back_to_defaults(self):
         settings.SETTINGS_FILE.write_text("[1, 2]", encoding="utf-8")
-        assert settings.load()["theme"] == "system"
+        assert settings.load()["theme"] == "light"
 
     def test_subtitle_font_defaults(self):
         data = settings.load()
@@ -51,6 +52,22 @@ class TestSave:
         assert layers["romaji"] is False
         assert layers["furigana"] is True
 
+    def test_old_layer_settings_migrate_romaji_off_once(self):
+        settings.SETTINGS_FILE.write_text(
+            json.dumps({"default_layers": {"cards": False, "romaji": True}}),
+            encoding="utf-8",
+        )
+        data = settings.load()
+        assert data["default_layers"]["romaji"] is False
+        assert data["default_layers"]["cards"] is False
+        assert data["layers_version"] == 2
+
+        settings.save({"theme": "dark"})
+        saved = settings.load()
+        settings.save({"default_layers": {"romaji": True}})
+        assert settings.load()["default_layers"]["romaji"] is True
+        assert saved["default_layers"]["romaji"] is False
+
     def test_unknown_keys_survive_a_round_trip(self):
         settings.save({"from_a_newer_build": {"x": 1}})
         assert settings.load()["from_a_newer_build"] == {"x": 1}
@@ -62,13 +79,13 @@ class TestSave:
 
     def test_reset_restores_defaults(self):
         settings.save({"theme": "dark"})
-        assert settings.reset()["theme"] == "system"
+        assert settings.reset()["theme"] == "light"
         assert not settings.SETTINGS_FILE.exists()
 
     def test_display_scale_defaults_exist(self):
         data = settings.load()
         assert data["ui_font"] == "m"
-        assert data["page_zoom"] == 1.0
+        assert data["page_zoom"] == 1.15
 
     def test_old_karaoke_font_migrates_to_the_subtitle_font(self):
         settings.SETTINGS_FILE.write_text(

@@ -82,14 +82,14 @@ def api_settings_patch(patch: SettingsPatch, response: Response):
         if value is not None and not re.fullmatch(r"#[0-9a-fA-F]{6}", str(value)):
             raise HTTPException(status_code=400, detail=f"{key} 需为 #RRGGBB")
     stroke = data.get("karaoke_stroke_width")
-    if stroke is not None and not 0 <= float(stroke) <= 16:
-        raise HTTPException(status_code=400, detail="描边宽度需在 0 - 16 之间")
+    if stroke is not None and not 0 <= float(stroke) <= 32:
+        raise HTTPException(status_code=400, detail="描边宽度需在 0 - 32 之间")
     scan_width = data.get("karaoke_scanline_width")
     if scan_width is not None and not 4 <= float(scan_width) <= 48:
         raise HTTPException(status_code=400, detail="高光带宽度需在 4 - 48 之间")
     ruby_stroke = data.get("karaoke_ruby_stroke_width")
-    if ruby_stroke is not None and not 0 <= float(ruby_stroke) <= 8:
-        raise HTTPException(status_code=400, detail="注音描边宽度需在 0 - 8 之间")
+    if ruby_stroke is not None and not 0 <= float(ruby_stroke) <= 16:
+        raise HTTPException(status_code=400, detail="注音描边宽度需在 0 - 16 之间")
     zh_stroke = data.get("karaoke_translation_stroke_width")
     if zh_stroke is not None and not 0 <= float(zh_stroke) <= 16:
         raise HTTPException(status_code=400, detail="翻译描边宽度需在 0 - 16 之间")
