@@ -15,7 +15,10 @@
     "has_audio": true,
     "audio_file": "audio.mp3",
     "revision": 1,
-    "app_version": "2.0.0"
+    "app_version": "2.0.0",
+    "view": {
+      "romaji": false
+    }
   },
   "segments": [
     {
@@ -4060,7 +4063,7 @@
       "start": 71.58,
       "end": 75.267,
       "text": "この一歩が明日を染める",
-      "romaji": "kono ippo ga asu o someru",
+      "romaji": "kono ippo ga ashita o someru",
       "words": [
         {
           "text": "この",
@@ -4156,11 +4159,11 @@
             }
           ],
           "content": true,
-          "kana": "あす",
-          "romaji": "asu",
+          "kana": "あした",
+          "romaji": "ashita",
           "zh": "明天",
           "jlpt": "N3",
-          "lemma_kana": "あす"
+          "lemma_kana": "あした"
         },
         {
           "text": "を",
@@ -7973,7 +7976,7 @@
       "start": 133.52,
       "end": 135.24,
       "text": "明日を運んでく my groove",
-      "romaji": "asu o hakon deku my groove",
+      "romaji": "ashita o hakon deku my groove",
       "words": [
         {
           "text": "明日",
@@ -7996,11 +7999,11 @@
             }
           ],
           "content": true,
-          "kana": "あす",
-          "romaji": "asu",
+          "kana": "あした",
+          "romaji": "ashita",
           "zh": "明天",
           "jlpt": "N3",
-          "lemma_kana": "あす"
+          "lemma_kana": "あした"
         },
         {
           "text": "を",
