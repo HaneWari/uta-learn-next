@@ -381,6 +381,10 @@ html[data-theme="dark"] .cue-dot {
   display: inline-block;
   white-space: inherit;
   --tp-left: 0.18em;
+  /* 字形墨迹、描边和光晕都会画到行盒外面。after 层原先按行盒
+     上下裁切,中文的顶横和底部笔画就被削掉一截——左右已经有出血量,
+     上下用同一份补偿把裁切边推到字形之外。 */
+  --tp-bleed: 0.45em;
 }
 
 .trans-before,
@@ -394,11 +398,12 @@ html[data-theme="dark"] .cue-dot {
 
 .trans-after {
   position: absolute;
-  top: 0;
-  bottom: 0;
+  top: calc(-1 * var(--tp-bleed));
+  bottom: calc(-1 * var(--tp-bleed));
   left: -0.18em;
   right: -0.18em;
-  padding: 0 0.18em;
+  /* 负位移与 padding 相等,文字仍落在原来的基线位置 */
+  padding: var(--tp-bleed) 0.18em;
   color: var(--trans-hot, inherit);
   -webkit-text-stroke-color: var(--trans-stroke-after, transparent);
   clip-path: inset(0 var(--tp-right, 100%) 0 var(--tp-left, 0.18em));
