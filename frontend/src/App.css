@@ -3208,12 +3208,20 @@ html[data-theme="dark"] .btn.danger {
   color: var(--coral-deep);
 }
 
+.exportbtn:disabled {
+  cursor: progress;
+}
+
 .exportbtn:disabled,
 .exportbtn.busy {
-  cursor: progress;
   color: var(--coral-deep);
   border-color: rgba(255, 138, 61, 0.6);
   background: rgba(255, 138, 61, 0.08);
+}
+
+/* 导出中按钮仍然可点:再点一次打开进度/停止窗口 */
+.exportbtn.busy {
+  cursor: pointer;
 }
 
 .exportlink {
@@ -4428,6 +4436,32 @@ html[data-theme="dark"] .local-preview {
   justify-content: flex-end;
   gap: 10px;
   margin-top: 12px;
+}
+
+.exportrun {
+  margin: 10px 0 4px;
+}
+
+.exportrun-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--chip);
+  overflow: hidden;
+}
+
+.exportrun-bar span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(255, 138, 61, 0.75), var(--coral-deep));
+  transition: width 0.3s ease;
+}
+
+.exportrun-pct {
+  margin-top: 8px;
+  font-size: calc(12.5px * var(--ui-scale, 1));
+  font-variant-numeric: tabular-nums;
+  color: var(--coral-deep);
 }
 
 .exportlist {

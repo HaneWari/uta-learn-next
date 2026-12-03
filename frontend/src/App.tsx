@@ -36,6 +36,7 @@ export default function App() {
   const [exporting, setExporting] = useState(false);
   const [exportPct, setExportPct] = useState(0);
   const [exportNote, setExportNote] = useState<string | null>(null);
+  const [exportJobId, setExportJobId] = useState<string | null>(null);
   const [envOpen, setEnvOpen] = useState(false);
   const [envChecking, setEnvChecking] = useState(false);
   const [background, setBackground] = useState<StageBackground>(DEFAULT_BG);
@@ -145,6 +146,7 @@ export default function App() {
           clipStart: choice.clipStart > 0 ? choice.clipStart : undefined,
           clipEnd: choice.clipEnd,
         });
+        setExportJobId(job_id);
         // the job runs server-side: closing this dialog does not stop it, and
         // the toast below reports the result whenever it lands
         const job = await waitForJob(
@@ -167,14 +169,22 @@ export default function App() {
       } catch (e) {
         setExportNote(e instanceof Error ? e.message : String(e));
       } finally {
+        setExportJobId(null);
         setExporting(false);
+        // 进度窗口留着就会退回预设表单,像是一次新导出;任务结束就关掉
+        setExportOpen(false);
       }
     },
     [song],
   );
 
   const runExport = useCallback(async () => {
-    if (!song || exporting) return;
+    if (!song) return;
+    // 导出已经跑起来了:再点一次按钮是打开进度/停止窗口,不再重新探测环境
+    if (exporting) {
+      setExportOpen(true);
+      return;
+    }
     // Check the export environment first: a green probe falls straight through
     // to the export; anything wrong opens the env modal with a fix instead of
     // a bare failure toast. The button shows a brief "checking" state so the
@@ -197,6 +207,11 @@ export default function App() {
     // environment is fine: ask what to render rather than guessing
     setExportOpen(true);
   }, [song, exporting]);
+
+  const stopExport = useCallback(() => {
+    if (exportJobId) void api.cancelJob(exportJobId).catch(() => undefined);
+    setExportOpen(false);
+  }, [exportJobId]);
 
   const handleDeleted = useCallback(
     (name: string) => {
@@ -346,9 +361,19 @@ export default function App() {
 
             <button
               className={`exportbtn${exporting || envChecking ? " busy" : ""}`}
-              onClick={() => void runExport()}
-              disabled={!song || exporting || envChecking}
-              title="把当前这首导出为 60fps 的 MP4（分辨率按导出预设）"
+              onClick={() => {
+                if (exporting) {
+                  setExportOpen(true);
+                  return;
+                }
+                void runExport();
+              }}
+              disabled={!song || envChecking}
+              title={
+                exporting
+                  ? "查看导出进度或停止导出"
+                  : "把当前这首导出为 60fps 的 MP4（分辨率按导出预设）"
+              }
             >
               {envChecking
                 ? "检查环境…"
@@ -424,6 +449,8 @@ export default function App() {
           }
           settings={settings}
           onClose={() => setExportOpen(false)}
+          running={exporting ? exportPct : null}
+          onStop={stopExport}
           onStart={(choice) => {
             setExportOpen(false);
             void startExportJob(choice);
