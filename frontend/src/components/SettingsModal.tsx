@@ -520,6 +520,10 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
     patch: Partial<AppSettings>;
   } | null>(null);
   const [about, setAbout] = useState<AboutInfo | null>(null);
+  /* 诊断包由后端落盘:WebView2 不处理 <a download>,点链接只会生成文件 */
+  const [diag, setDiag] = useState<{ name: string; path: string } | null>(null);
+  const [diagBusy, setDiagBusy] = useState(false);
+  const [diagError, setDiagError] = useState<string | null>(null);
   /* 扩展包:真实体积 + 安装/删除动作 */
   const [packs, setPacks] = useState<PackStatus[]>([]);
   const [packBusy, setPackBusy] = useState<string | null>(null);
@@ -682,6 +686,19 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         checking: false,
         error: e instanceof Error ? e.message : String(e),
       }));
+    }
+  }
+
+  async function makeDiagnostics() {
+    setDiagBusy(true);
+    setDiagError(null);
+    try {
+      const bundle = await api.createDiagnostics();
+      setDiag({ name: bundle.name, path: bundle.path });
+    } catch (e) {
+      setDiagError(e instanceof Error ? e.message : String(e));
+    } finally {
+      setDiagBusy(false);
     }
   }
 
@@ -1605,10 +1622,37 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                           含版本、环境与最近日志；不含音频、歌词与个人信息
                         </span>
                       </span>
-                      <a className="btn" href={api.diagnosticsUrl()} download>
-                        导出诊断包
-                      </a>
+                      <button
+                        className="btn"
+                        onClick={() => void makeDiagnostics()}
+                        disabled={diagBusy}
+                      >
+                        {diagBusy ? "正在打包…" : "导出诊断包"}
+                      </button>
                     </div>
+                    {diagError && (
+                      <p className="sethint">诊断包生成失败：{diagError}</p>
+                    )}
+                    {diag && (
+                      <div className="setrow">
+                        <span className="setlabel">
+                          已保存
+                          <span className="sethint" title={diag.path}>
+                            {diag.name}
+                          </span>
+                        </span>
+                        <button
+                          className="btn"
+                          onClick={() => {
+                            void api
+                              .revealDiagnostics(diag.name)
+                              .catch(() => undefined);
+                          }}
+                        >
+                          打开文件夹
+                        </button>
+                      </div>
+                    )}
                   </>
                 )}
                 </Section>

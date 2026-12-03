@@ -43,6 +43,19 @@ def test_an_unknown_key_is_refused(client):
     assert "nope" in r.json()["detail"]
 
 
+def test_diagnostics_are_written_to_disk(client, tmp_path, monkeypatch):
+    """桌面外壳不处理 <a download>,所以接口必须落盘并回报路径。"""
+    from app.api import settings_api
+
+    monkeypatch.setattr(settings_api, "DATA_DIR", tmp_path)
+    r = client.post("/api/diagnostics", json={})
+    assert r.status_code == 200
+    body = r.json()
+    path = tmp_path / "_diagnostics" / body["name"]
+    assert body["path"] == str(path)
+    assert path.is_file() and path.stat().st_size > 0
+
+
 def test_display_scale_values_are_validated(client):
     assert client.patch("/api/settings", json={"ui_font": "l"}).status_code == 200
     assert client.patch("/api/settings", json={"ui_font": "huge"}).status_code == 400

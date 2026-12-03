@@ -90,6 +90,10 @@ export const api = {
     }>("/api/legacy/import", { path, move }),
 
   diagnosticsUrl: () => `${BASE}/api/diagnostics`,
+  createDiagnostics: () =>
+    post<{ name: string; path: string; dir: string }>("/api/diagnostics", {}),
+  revealDiagnostics: (file: string) =>
+    post<{ opened: string }>("/api/diagnostics/reveal", { file }),
 
   /* personal word book — global file, so it survives dataset deletion */
   vocab: (song?: string) =>

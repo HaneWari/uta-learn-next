@@ -4,15 +4,17 @@ from __future__ import annotations
 import platform
 import re
 import socket
+import sys
 import time
+from pathlib import Path
 
 import httpx
 from fastapi import APIRouter, HTTPException, Response
 from fastapi.responses import FileResponse
 
-from app import guard, legacy_import, logs, packs, settings, telemetry
+from app import binaries, guard, legacy_import, logs, packs, settings, telemetry
 from app.paths import APP_ROOT, DATA_DIR, EXPORT_DIR
-from app.schemas import ProxyTestRequest, SettingsPatch
+from app.schemas import ProxyTestRequest, RevealRequest, SettingsPatch
 from app.sources import resolve_proxy
 from app.version import APP_NAME, APP_VERSION
 
@@ -189,13 +191,50 @@ def api_about():
     }
 
 
-@router.get("/api/diagnostics")
-def api_diagnostics():
-    """Build the support zip on demand; never uploaded anywhere automatically."""
-    stamp = __import__("time").strftime("%Y%m%d-%H%M%S")
+def _diagnostic_bundle() -> Path:
+    stamp = time.strftime("%Y%m%d-%H%M%S")
     dest = DATA_DIR / "_diagnostics" / f"diagnostics-{stamp}.zip"
     logs.build_bundle(dest)
+    return dest
+
+
+@router.post("/api/diagnostics")
+def api_diagnostics_create():
+    """Build the support zip on disk and hand its path back.
+
+    桌面外壳的 WebView2 不处理 `<a download>`:请求确实到了后端(旧实现每次都
+    生成 zip),但下载条不出现,用户看到的就是「点了没反应」。改成服务端落盘,
+    前端拿到路径后再用「打开文件夹」把文件亮出来。
+    """
+    dest = _diagnostic_bundle()
+    return {"name": dest.name, "path": str(dest), "dir": str(dest.parent)}
+
+
+@router.get("/api/diagnostics")
+def api_diagnostics():
+    """Same bundle as a download, for a browser that handles it."""
+    dest = _diagnostic_bundle()
     return FileResponse(dest, media_type="application/zip", filename=dest.name)
+
+
+@router.post("/api/diagnostics/reveal")
+def api_diagnostics_reveal(payload: RevealRequest | None = None):
+    """Open the diagnostics folder (or select the bundle inside it)."""
+    folder = DATA_DIR / "_diagnostics"
+    folder.mkdir(parents=True, exist_ok=True)
+    # only the file name is honoured, never a path from the request
+    name = Path(payload.file).name if payload and payload.file else None
+    if sys.platform == "win32":
+        if name:
+            binaries.popen(["explorer", "/select,", str(folder / name)])
+        else:
+            binaries.popen(["explorer", str(folder)])
+    elif sys.platform == "darwin":
+        target = str(folder / name) if name else str(folder)
+        binaries.popen(["open", "-R", target] if name else ["open", target])
+    else:
+        binaries.popen(["xdg-open", str(folder)])
+    return {"opened": str(folder)}
 
 
 @router.get("/api/telemetry/payload")

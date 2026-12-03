@@ -673,11 +673,39 @@ export interface paths {
         };
         /**
          * Api Diagnostics
-         * @description Build the support zip on demand; never uploaded anywhere automatically.
+         * @description Same bundle as a download, for a browser that handles it.
          */
         get: operations["api_diagnostics_api_diagnostics_get"];
         put?: never;
-        post?: never;
+        /**
+         * Api Diagnostics Create
+         * @description Build the support zip on disk and hand its path back.
+         *
+         *     桌面外壳的 WebView2 不处理 `<a download>`:请求确实到了后端(旧实现每次都
+         *     生成 zip),但下载条不出现,用户看到的就是「点了没反应」。改成服务端落盘,
+         *     前端拿到路径后再用「打开文件夹」把文件亮出来。
+         */
+        post: operations["api_diagnostics_create_api_diagnostics_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/diagnostics/reveal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Api Diagnostics Reveal
+         * @description Open the diagnostics folder (or select the bundle inside it).
+         */
+        post: operations["api_diagnostics_reveal_api_diagnostics_reveal_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2259,6 +2287,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    api_diagnostics_create_api_diagnostics_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+        };
+    };
+    api_diagnostics_reveal_api_diagnostics_reveal_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RevealRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
