@@ -99,7 +99,10 @@ def wait_ready(base: str, timeout: float = 90.0) -> bool:
 
 def start_server(port: int) -> threading.Thread:
     """Run uvicorn in a thread so the GUI owns the main thread."""
-    os.chdir(BACKEND)
+    # Keep the working directory at the app root: `backend/` is the folder an
+    # update replaces, and Windows refuses to move a directory that any process
+    # uses as its CWD. Importing `main` only needs it on `sys.path`.
+    os.chdir(APP_ROOT)
     sys.path.insert(0, str(BACKEND))
     import uvicorn
 
