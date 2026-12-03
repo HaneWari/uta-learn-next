@@ -559,7 +559,9 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
   padding: 0.5em 0.55em;
   overflow: hidden;
   text-overflow: ellipsis;
-  --trans-before: #fff;
+  /* 走字前颜色跟随主字幕,纸感底色/自定义背景都不再单独改色:
+     两行字必须同色,否则起唱瞬间翻译会从黑字跳成白字。 */
+  --trans-before: var(--k-before, #fff);
   --trans-hot: var(--k-color);
   --trans-stroke-w: var(--k-zh-stroke-w, 0px);
   --trans-stroke-before: var(--k-before-stroke, #000);
@@ -588,7 +590,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 
 .karaoke-zh.next {
   flex: 0 1 auto;
-  color: #fff;
+  color: var(--k-before, #fff);
 }
 
 
@@ -618,20 +620,8 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
   background: transparent;
 }
 
-/* 纸感底色上的翻译改用主题墨色;自定义配色时尊重用户设的走字前颜色。 */
-.app.karaoke-style[data-bg="default"] .karaoke-zh {
-  --trans-before: var(--ink);
-  --trans-stroke-before: transparent;
-  filter: none;
-}
-
-.app.karaoke-style[data-bg="default"] .karaoke-zh.next {
-  color: var(--ink);
-}
-
-/* 纸感底色只改背景与翻译,字幕正文继续使用卡拉OK自己的走字前颜色/描边。
-   预告句没有 .karaoke-layer 这一层,若只覆盖当前句就会在起唱瞬间出现
-   「淡入是白字黑边、起唱变黑字无描边」的跳变。 */
+/* 纸感底色上唯一需要改色的是空态文字:字幕与翻译都沿用卡拉OK自己的走字前
+   配色/描边,否则起唱瞬间会出现「淡入是白字黑边、起唱变黑字无描边」的跳变。 */
 
 .app.karaoke-style[data-bg="default"] .karaoke-empty {
   color: var(--ink);
