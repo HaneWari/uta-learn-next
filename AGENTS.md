@@ -33,6 +33,9 @@ learning app (FastAPI backend + React/Vite frontend, packaged as a no-install po
   prefix, same URL shape for every release. The build prunes
   pip/setuptools/onnxruntime, ships
   **only** `ffmpeg.exe` (duration comes from `binaries.probe_duration`, no ffprobe),
+  and zips `localdata/` only for the songs under `tools/preinstall/` — a build
+  folder that was started once carries this machine's settings and imports, so
+  everything else under `localdata/` is skipped (`make_zip(keep_localdata=…)`).
   re-quantises the whisper pack to int8 (~461 → 237 MB) and drops Playwright's
   `chrome-headless-shell` from the Chromium pack (~333 → 209 MB).
 
@@ -136,6 +139,16 @@ cd frontend && npx eslint src && npx tsc --noEmit && npm test && npm run build
   filter chain produced zero frames (happened when the progress-bar calibration read the
   card row's orange accent in portrait). `_has_video()` guards both muxes; keep that
   check when touching the calibration path.
+- **The update swap copies, never renames** — Windows refuses to rename a directory
+  that is any process's working directory (`WinError 32`), and the app used to start
+  with CWD = `backend/`, so every real "一键更新" failed to apply. `updater.apply_pending`
+  / `rollback` copy file by file and `desktop.py` keeps CWD at the app root; don't go
+  back to `Path.rename` for the app layer.
+- **The swap runs before the rest of `app` is imported** — `app/patch_boot.py` only
+  uses the standard library and `main.py` calls it at the very top, before the
+  routers and `app.version`. Applying it from the lifespan (as it used to) replaced
+  the files after the process had already loaded the old modules, so users had to
+  restart twice to see the new version.
 - **`no_recorder` is not a failure** — the frame renderer needs no Playwright video
   component, so `env_check` returns `ok` with `compat_ready: false` on such a machine.
   Only `no_playwright` / `no_browser` / `no_ffmpeg` block an export.
