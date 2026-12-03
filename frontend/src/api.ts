@@ -219,14 +219,18 @@ export const api = {
         notes?: string;
         /** the asset the updater would download (patch or full package) */
         asset?: { name?: string; size?: number; version?: string };
+        /** raw manifest, echoed back when starting the download */
+        manifest?: Record<string, unknown>;
         /** set when the latest release predates the updater (no manifest) */
         note?: string;
         error?: string;
       }>(r),
     ),
 
-  updateApply: () =>
-    post<{ job_id: string; kind: string }>("/api/update/apply", {}),
+  updateApply: (manifest?: Record<string, unknown> | null) =>
+    post<{ job_id: string; kind: string }>("/api/update/apply", {
+      manifest: manifest ?? null,
+    }),
 
   updateRollback: () =>
     post<{ rolled_back: boolean; needs_restart: boolean }>(

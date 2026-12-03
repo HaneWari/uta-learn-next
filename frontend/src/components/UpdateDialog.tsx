@@ -7,6 +7,8 @@ export interface UpdateInfo {
   kind?: "patch" | "full";
   /** patch/full asset size in bytes, straight from update.json */
   size?: number;
+  /** raw manifest from the check, sent back so apply needs no second fetch */
+  manifest?: Record<string, unknown>;
 }
 
 const RELEASES = "https://github.com/HaneWari/uta-learn-next/releases";
@@ -54,7 +56,7 @@ export function UpdateDialog({
     setPct(0);
     setError(null);
     try {
-      const { job_id } = await api.updateApply();
+      const { job_id } = await api.updateApply(info.manifest);
       const done = await waitForJob(job_id, (j) =>
         setPct(Math.round(j.progress * 100)),
       );

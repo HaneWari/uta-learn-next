@@ -47,8 +47,8 @@ const KARAOKE_LAYER_ITEMS: [LayerKey, string][] = [
 ];
 
 /** "1.2 GB" / "237 MB" — the settings page never shows raw bytes. */
-function humanSize(bytes: number): string {
-  if (!bytes || bytes <= 0) return "—";
+function humanSize(bytes?: number): string {
+  if (!bytes || bytes <= 0) return "大小未知";
   const mb = bytes / 1048576;
   if (mb >= 1024) return `${(mb / 1024).toFixed(2)} GB`;
   return `${Math.round(mb)} MB`;
@@ -539,6 +539,8 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
     latest?: string;
     kind?: "patch" | "full";
     runtimeChanged?: boolean;
+    size?: number;
+    manifest?: Record<string, unknown>;
     notes?: string;
     note?: string;
     error?: string;
@@ -665,6 +667,8 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         latest: r.latest,
         kind: r.kind,
         runtimeChanged: r.runtime_changed,
+        size: r.asset?.size,
+        manifest: r.manifest,
         notes: r.notes,
         note: r.note,
         error: r.error,
@@ -683,7 +687,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   async function applyUpdate() {
     setUpd((u) => ({ ...u, applying: true, pct: 0 }));
     try {
-      const { job_id } = await api.updateApply();
+      const { job_id } = await api.updateApply(upd.manifest);
       const done = await waitForJob(job_id, (j) =>
         setUpd((u) => ({ ...u, pct: Math.round(j.progress * 100) })),
       );
@@ -1618,7 +1622,7 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                           ? "检查中..."
                           : upd.available
                             ? upd.kind === "patch"
-                              ? `新版本 ${upd.latest}（补丁，约 1MB）`
+                              ? `新版本 ${upd.latest}（补丁，${humanSize(upd.size)}）`
                               : `新版本 ${upd.latest}（运行时变化，需完整包）`
                             : upd.note
                               ? upd.note

@@ -104,6 +104,7 @@ export default function App() {
             latest: r.latest,
             kind: r.kind,
             size: r.asset?.size,
+            manifest: r.manifest,
           });
         }
       })

@@ -17,6 +17,7 @@ import hashlib
 import json
 import os
 import shutil
+import time
 import zipfile
 from pathlib import Path
 
@@ -40,6 +41,14 @@ BACKUP = APP_ROOT / "app.prev"
 
 def _state_file() -> Path:
     return STAGING / "state.json"
+
+
+# The manifest a check just fetched. `apply` used to fetch it a second time,
+# so a proxy hiccup or a release republished between the two calls turned a
+# successful check into "无法获取更新清单". Checks prime this cache; the
+# download step prefers the manifest the client already has.
+_MANIFEST_TTL = 600.0
+_manifest_cache: tuple[float, dict] | None = None
 
 
 class NoManifest(RuntimeError):
@@ -75,6 +84,7 @@ def fetch_manifest(timeout: float = 10.0) -> dict:
     reported as "no update information" rather than an HTTP error the UI would
     show verbatim.
     """
+    global _manifest_cache
     url = f"https://github.com/{REPO}/releases/latest/download/{MANIFEST_ASSET}"
     with httpx.Client(proxy=resolve_proxy(), timeout=timeout,
                       follow_redirects=True) as client:
@@ -82,7 +92,17 @@ def fetch_manifest(timeout: float = 10.0) -> dict:
         if r.status_code == 404:
             raise NoManifest("已是最新版本")
         r.raise_for_status()
-        return r.json()
+        manifest = r.json()
+    _manifest_cache = (time.monotonic(), manifest)
+    return manifest
+
+
+def cached_manifest(max_age: float = _MANIFEST_TTL) -> dict | None:
+    """The manifest from a recent check, or None when it is too old."""
+    hit = _manifest_cache
+    if not hit or time.monotonic() - hit[0] > max_age:
+        return None
+    return hit[1]
 
 
 def decide(manifest: dict, runtime_id: str | None = None) -> dict:
@@ -95,15 +115,18 @@ def decide(manifest: dict, runtime_id: str | None = None) -> dict:
     patch = manifest.get("patch") or {}
     patch = {**patch, "version": latest}
     full = {**(manifest.get("full") or {}), "version": latest}
+    # 补丁优先,但清单里没有补丁资产时退回完整包:否则下载会在
+    # “缺少资产名”处失败,而界面上明明显示可以一键更新。
+    use_patch = same_runtime and bool(str(patch.get("name") or ""))
     return {
         "current": APP_VERSION,
         "latest": latest,
         "available": available,
-        "kind": ("patch" if same_runtime else "full") if available else None,
+        "kind": ("patch" if use_patch else "full") if available else None,
         "runtime_changed": available and not same_runtime,
         "notes": manifest.get("notes") or "",
         "published_at": manifest.get("published_at") or "",
-        "asset": patch if same_runtime else full,
+        "asset": patch if use_patch else full,
     }
 
 
