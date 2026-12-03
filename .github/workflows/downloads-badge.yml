@@ -1,0 +1,80 @@
+name: downloads badge
+
+# The README badge must count the app itself, not the add-ons: the Chromium /
+# custom-lyrics packs, update.json and auto-update-patch.zip all live on the
+# same releases and would otherwise inflate the number.
+on:
+  schedule:
+    - cron: "43 1 * * *"
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Count official packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+
+          repo = os.environ["GITHUB_REPOSITORY"]
+          token = os.environ["GH_TOKEN"]
+          # 正式包: UtaLearnNext-<x.y.z>.zip, plus the historical -lite / -full
+          # variants (both are the app; -chromium and -custom-lyrics are add-ons)
+          official = re.compile(
+              r"^UtaLearnNext-\d+\.\d+\.\d+(?:-(?:lite|full))?\.zip$"
+          )
+
+          total, page = 0, 1
+          while True:
+              url = (f"https://api.github.com/repos/{repo}/releases"
+                     f"?per_page=100&page={page}")
+              req = urllib.request.Request(url, headers={
+                  "Authorization": f"Bearer {token}",
+                  "Accept": "application/vnd.github+json",
+                  "User-Agent": "uta-learn-next-downloads-badge",
+              })
+              with urllib.request.urlopen(req) as resp:
+                  releases = json.load(resp)
+              for release in releases:
+                  for asset in release.get("assets", []):
+                      if official.match(asset["name"]):
+                          total += asset["download_count"]
+              if len(releases) < 100:
+                  break
+              page += 1
+
+          os.makedirs("badge", exist_ok=True)
+          with open("badge/downloads.json", "w", encoding="utf-8") as fh:
+              json.dump({
+                  "schemaVersion": 1,
+                  "label": "Downloads",
+                  "message": f"{total:,}",
+                  "color": "green",
+                  "cacheSeconds": 3600,
+              }, fh, ensure_ascii=False)
+              fh.write("\n")
+          print(f"official package downloads: {total}")
+          PY
+
+      - name: Publish to the badge branch
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          cd badge
+          git init -q
+          git checkout -q -b badges
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads.json
+          git commit -q -m "chore: refresh downloads badge"
+          git push -q --force \
+            "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
