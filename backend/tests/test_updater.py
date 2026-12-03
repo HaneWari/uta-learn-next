@@ -154,6 +154,18 @@ class TestApplyAndRollback:
         assert updater.rollback() is True
         assert (app / "backend" / "main.py").read_text(encoding="utf-8") == "old"
 
+    def test_apply_works_while_the_live_backend_is_the_cwd(self, tmp_path,
+                                                           monkeypatch):
+        # Windows refuses to rename a directory that is some process's working
+        # directory, and the app itself starts with one. The old rename-based
+        # swap failed with WinError 32 on every real update.
+        app = self._prepare(tmp_path)
+        monkeypatch.chdir(app / "backend")
+        assert updater.apply_pending() == "2.0.1"
+        assert (app / "backend" / "main.py").read_text(encoding="utf-8") == "new"
+        assert updater.rollback() is True
+        assert (app / "backend" / "main.py").read_text(encoding="utf-8") == "old"
+
     def test_rollback_without_a_backup_reports_false(self):
         assert updater.rollback() is False
 

@@ -23,6 +23,7 @@ from pathlib import Path
 
 import httpx
 
+from app import patch_boot
 from app.paths import APP_ROOT
 from app.sources import resolve_proxy
 from app.version import APP_VERSION
@@ -212,52 +213,27 @@ def mark_pending(version: str) -> None:
 
 
 def pending_version() -> str | None:
-    try:
-        state = json.loads(_state_file().read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return None
-    return state.get("version") if state.get("ready") else None
+    return patch_boot.pending_version(STAGING)
 
 
 def apply_pending() -> str | None:
-    """Swap the staged patch in. Runs at startup, before the server binds.
+    """Swap the staged patch in, using this module's configured paths.
 
-    The previous app layer is renamed to `app.prev/` first, so a failed start
-    can be rolled back; only then is the new one moved into place.
+    The real work lives in `app.patch_boot`, which `main.py` imports first so
+    the swap happens before the routers are read from disk; this wrapper keeps
+    the test/`update_api` entry point (and its monkeypatched paths) working.
     """
-    pending = STAGING / "pending"
-    if not pending.is_dir():
-        return None
-    version = pending_version()
-
-    # backend and frontend/dist are moved one at a time, each with its own
-    # backup, so a crash between the two is still recoverable
-    for rel in ("backend", "frontend/dist"):
-        new = pending / rel
-        if not new.exists():
-            continue
-        live = APP_ROOT / rel
-        backup = BACKUP / rel
-        backup.parent.mkdir(parents=True, exist_ok=True)
-        shutil.rmtree(backup, ignore_errors=True)
-        if live.exists():
-            live.rename(backup)
-        new.rename(live)
-
-    shutil.rmtree(STAGING, ignore_errors=True)
-    return version
+    return patch_boot.apply_pending(APP_ROOT, STAGING, BACKUP)
 
 
 def rollback() -> bool:
     """Restore `app.prev/` over the live app layer."""
     if not BACKUP.is_dir():
         return False
-    for rel in ("backend", "frontend/dist"):
+    for rel in patch_boot.LAYERS:
         old = BACKUP / rel
         if not old.exists():
             continue
-        live = APP_ROOT / rel
-        shutil.rmtree(live, ignore_errors=True)
-        old.rename(live)
+        patch_boot.copy_over(old, APP_ROOT / rel)
     shutil.rmtree(BACKUP, ignore_errors=True)
     return True

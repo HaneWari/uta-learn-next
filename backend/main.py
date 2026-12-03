@@ -12,16 +12,29 @@
 路由按领域放在 `app/api/` 下,这里只做装配 —— 每次改路由都动同一个千行文件
 既容易冲突,也让测试只能整包启动。
 """
+# ruff: noqa: E402
+# 下面的 import 顺序是刻意的:更新必须先落盘,再导入其余模块。
 from __future__ import annotations
 
 import logging
 from contextlib import asynccontextmanager
 
+from app import patch_boot
+
+# 待应用的补丁要赶在路由和 `app.version` 之前换好:那些模块一旦导入,这个进程
+# 就固定在旧版本上,用户重启一次看到的仍是旧版,得再重启一次才生效。
+# `patch_boot` 只依赖标准库,所以它自己不会提前加载将被替换的文件。
+try:
+    _applied_patch = patch_boot.apply_pending()
+    _patch_error = ""
+except Exception as exc:  # noqa: BLE001 - 更新失败也不能拦住应用启动
+    _applied_patch, _patch_error = None, str(exc)
+
 from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
-from app import guard, jobs, logs, telemetry, updater
+from app import guard, jobs, logs, telemetry
 from app.api import config as config_api
 from app.api import export_api, packs_api, settings_api, update_api
 from app.api import songs as songs_api
@@ -37,12 +50,13 @@ DEV, TOKEN, LOCAL_HOSTS = guard.DEV, guard.TOKEN, guard.LOCAL_HOSTS
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
-    # a staged patch is swapped in before anything reads the app layer
-    applied = updater.apply_pending()
     logs.setup()
     logs.log().info("启动 %s %s", APP_NAME, APP_VERSION)
-    if applied:
-        logs.log().info("已应用更新 %s", applied)
+    # 换包在 import 阶段就做完了(见文件顶部),这里只负责把它记下来
+    if _applied_patch:
+        logs.log().info("已应用更新 %s", _applied_patch)
+    elif _patch_error:
+        logs.log().warning("更新未能应用: %s", _patch_error)
     # jobs from the previous run come back as `interrupted` so the UI can show
     # "程序退出时未完成" instead of a 404 for a job id it still remembers
     restored = jobs.load_state()
