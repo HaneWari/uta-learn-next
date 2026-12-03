@@ -420,13 +420,21 @@ def prune_site_packages(base: Path) -> int:
     return freed
 
 
-def make_zip(base: Path, out: Path, extra: dict[str, Path] | None = None) -> Path:
-    """Zip `base`, optionally adding extra trees under their own folder name."""
+def make_zip(base: Path, out: Path, extra: dict[str, Path] | None = None,
+             keep_localdata: set[Path] | None = None) -> Path:
+    """Zip `base`, optionally adding extra trees under their own folder name.
+
+    `localdata/` is skipped as a whole — a build folder that was started once
+    carries this machine's settings, logs and imported songs — except for the
+    files named in `keep_localdata` (relative to `base`), which is how the
+    preinstalled songs reach a fresh install.
+    """
     out.parent.mkdir(parents=True, exist_ok=True)
     if out.exists():
         out.unlink()
     say(f"打包 {out.name} …")
     total = 0
+    keep = {p.as_posix() for p in (keep_localdata or ())}
     with zipfile.ZipFile(out, "w", zipfile.ZIP_DEFLATED, compresslevel=6) as z:
         for f in base.rglob("*"):
             if not f.is_file():
@@ -439,7 +447,8 @@ def make_zip(base: Path, out: Path, extra: dict[str, Path] | None = None) -> Pat
             if "__pycache__" in rel.parts or rel.suffix == ".pyc":
                 continue
             if rel.parts[0] in ("localdata", "exports", "_update", "app.prev"):
-                continue
+                if rel.parts[0] != "localdata" or rel.as_posix() not in keep:
+                    continue
             z.write(f, f"UtaLearnNext/{rel}")
             total += 1
         for folder, src in (extra or {}).items():
@@ -772,8 +781,15 @@ def main() -> int:
     # Preinstalled songs belong to a fresh install, not to a patch: copy them
     # straight into the package's localdata so first launch already has music.
     preinstall = ROOT / "tools" / "preinstall"
+    preinstalled: set[Path] = set()
     if preinstall.is_dir():
         copy_tree(preinstall, base / "localdata")
+        # only these files bypass `make_zip`'s localdata exclusion; anything
+        # else under localdata is this machine's user data
+        preinstalled = {
+            Path("localdata") / f.relative_to(preinstall)
+            for f in preinstall.rglob("*") if f.is_file()
+        }
         say("已复制预装曲目")
     # the desktop shell lives at the app root: it owns the port choice, the
     # readiness wait and the pywebview window
@@ -798,7 +814,8 @@ def main() -> int:
         return 0
 
     zip_root = Path(args.zip_out).resolve() if args.zip_out else out_root
-    full = make_zip(base, zip_root / f"UtaLearnNext-{VERSION}.zip")
+    full = make_zip(base, zip_root / f"UtaLearnNext-{VERSION}.zip",
+                    keep_localdata=preinstalled)
     # A patch is only useful if an *older* build can install it. The release
     # that first carried the updater has no predecessor with one, so it ships
     # the full package alone; `--patch-from <version>` declares the oldest
