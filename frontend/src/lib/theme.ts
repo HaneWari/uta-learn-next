@@ -47,16 +47,13 @@ export function useTheme(customBackground = false, renderMode = false) {
   // handles the whole page uniformly — the two settings stay independent.
   useEffect(() => {
     const root = document.documentElement;
-    // The export renderer screenshots a fixed viewport and then encodes those
-    // frames; a user's personal zoom must not resize them. `?render=1` is the
-    // recorder page, so it always renders at 100% / default font.
-    if (renderMode) {
-      root.dataset.font = "m";
-      root.style.setProperty("--page-zoom", "1");
-      delete root.dataset.zoom;
-      return;
-    }
-    root.dataset.font = ui_font;
+    // `?render=1` is the recorder page. It keeps the default UI font (the
+    // frame's typography is set by the stage settings, not by the window), but
+    // it *does* honour the page zoom: the user picked their subtitle sizes,
+    // card widths and margins while looking at the app at that zoom, so an
+    // export at 100% would come out visibly smaller than the stage they tuned.
+    // `zoom` only shrinks the CSS viewport; 100vh/100% still fill the frame.
+    root.dataset.font = renderMode ? "m" : ui_font;
     const zoom = Number.isFinite(page_zoom) ? Math.min(1.5, Math.max(0.8, page_zoom)) : 1;
     root.style.setProperty("--page-zoom", String(zoom));
     root.dataset.zoom = zoom === 1 ? "" : "on";

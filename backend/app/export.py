@@ -295,11 +295,16 @@ def _has_video(path: Path) -> bool:
     picture at all.
     """
     try:
-        out = binaries.run(
+        proc = binaries.run(
             [binaries.ffmpeg(), "-hide_banner", "-i", str(path)],
-            capture_output=True, text=True, check=False,
-        ).stderr
+            capture_output=True, text=True, errors="replace", check=False,
+        )
     except (OSError, subprocess.SubprocessError):
         return False
+    # `stderr` can come back None on some Windows setups (the same redirect
+    # mishap `binaries.probe_duration` guards against). `"Video:" in None`
+    # raised `argument of type 'NoneType' is not iterable` *after* the file had
+    # already been written, so a good export still reported a failed job.
+    out = proc.stderr or proc.stdout or ""
     # `Stream #0:0 ...: Video:` appears only when a video stream exists
     return "Video:" in out

@@ -309,10 +309,11 @@ function ZoomField({
         type="button"
         className="btn small"
         onClick={() => {
-          setDraft("115");
-          onChange(1.15);
+          const reset = DEFAULT_SETTINGS.page_zoom;
+          setDraft(String(Math.round(reset * 100)));
+          onChange(reset);
         }}
-        disabled={value === 1.15}
+        disabled={value === DEFAULT_SETTINGS.page_zoom}
       >
         重置
       </button>
