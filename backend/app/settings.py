@@ -32,7 +32,7 @@ DEFAULTS: dict[str, Any] = {
     "theme": "light",                # system | light | dark
     "reduce_motion": False,
     "ui_font": "m",                  # s | m | l : 界面字号
-    "page_zoom": 1.15,               # 0.8 - 1.5 : 整页缩放
+    "page_zoom": 1.10,               # 0.8 - 1.5 : 整页缩放
     "play_style": "default",         # default | karaoke : 播放页样式
     # 自定义背景的压暗 / 模糊强度,0 - 100。默认样式保留纸面年代感,
     # 卡拉OK样式默认原样显示;两套值分开存,切换样式不会互相覆盖。
@@ -57,17 +57,17 @@ DEFAULTS: dict[str, Any] = {
     "karaoke_lyric_size": 80,
     "karaoke_furigana_size": 36,
     "karaoke_romaji_size": 24,
-    "karaoke_translation_size": 30,
+    "karaoke_translation_size": 38,
     "karaoke_translation_highlight": True,
     "karaoke_translation_stroke_width": 8,
-    "karaoke_top_lyric_y": 105,
+    "karaoke_top_lyric_y": 80,
     "karaoke_top_lyric_x": 60,
-    "karaoke_bottom_lyric_y": 60,
+    "karaoke_bottom_lyric_y": 30,
     "karaoke_bottom_lyric_x": 60,
-    "karaoke_top_zh_y": 0,
-    "karaoke_top_zh_x": 15,
-    "karaoke_bottom_zh_y": 0,
-    "karaoke_bottom_zh_x": 15,
+    "karaoke_top_zh_y": -15,
+    "karaoke_top_zh_x": 0,
+    "karaoke_bottom_zh_y": -15,
+    "karaoke_bottom_zh_x": 0,
     "karaoke_color": "coral",        # red | coral | blue | green : 卡拉OK字幕主色
     "karaoke_custom_colors": False,  # 用下面的两只颜色替代主题预设
     "karaoke_before_color": "#FFFFFF",

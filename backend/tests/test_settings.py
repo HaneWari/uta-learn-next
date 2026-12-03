@@ -85,7 +85,7 @@ class TestSave:
     def test_display_scale_defaults_exist(self):
         data = settings.load()
         assert data["ui_font"] == "m"
-        assert data["page_zoom"] == 1.15
+        assert data["page_zoom"] == 1.10
 
     def test_old_karaoke_font_migrates_to_the_subtitle_font(self):
         settings.SETTINGS_FILE.write_text(

@@ -108,7 +108,7 @@ def test_translation_and_position_defaults_are_validated(client):
     assert data["karaoke_translation_highlight"] is True
     assert data["karaoke_translation_stroke_width"] == 8
     assert data["karaoke_top_lyric_x"] == 60
-    assert data["karaoke_bottom_zh_x"] == 15
+    assert data["karaoke_bottom_zh_x"] == 0
 
     assert (
         client.patch(
