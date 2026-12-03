@@ -8,7 +8,10 @@ import { lineRomaji } from "./romaji";
  * 出现“override 生效了一半”的分叉。读音标记 `[汉字](よみ)` 只是注记,
  * 永远不参与显示和字数统计。
  */
-export const READING_MARK = /[【[]([^】\]]+)[】\]]\s*[（(]([^（）()]*)[）)]/g;
+// 标注后面顺手打的空格属于排版(和后端 `parse_reading_marks` 一致):
+// `【投】(na) げ` 渲染成「投げ」,不能多出一个空格。
+export const READING_MARK =
+  /[【[]([^】\]]+)[】\]]\s*[（(]([^（）()]*)[）)][ \t\u3000]*/g;
 
 export function stripMarks(text: string): string {
   return text.replace(READING_MARK, "$1");

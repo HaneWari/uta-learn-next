@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import type { Segment } from "../types";
 import { pushUndo } from "../lib/saveQueue";
-import { shownText, shownZh } from "../lib/lyricText";
+import { shownZh } from "../lib/lyricText";
 
 /**
  * 单句歌词编辑器,默认样式与卡拉OK样式共用。
@@ -35,7 +35,9 @@ export function useLineEditor({
   function startEdit() {
     if (!cur || !onPatch) return;
     beforeStart?.();
-    setDraft({ text: shownText(cur), zh: shownZh(cur) ?? "" });
+    // 编辑框回显原文(含 `[汉字](よみ)`):用去标注后的显示文本回填,第二次
+    // 编辑就会把标注冲掉,保存后读音又退回自动识别的结果。
+    setDraft({ text: cur.lyric_override?.text ?? cur.text ?? "", zh: shownZh(cur) ?? "" });
     setEditing(true);
   }
 

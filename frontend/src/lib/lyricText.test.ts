@@ -22,4 +22,8 @@ describe("stripMarks", () => {
       "この一歩(いっぽ)が明日を染める",
     );
   });
+
+  it("drops the spacing typed after a mark", () => {
+    expect(stripMarks("【投】(na) げ【捨】(su) てられた")).toBe("投げ捨てられた");
+  });
 });

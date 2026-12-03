@@ -93,6 +93,28 @@ class TestReadingMarks:
         assert tokens[0]["romaji"] == "asu"
         assert [(t["start"], t["end"]) for t in tokens] == before
 
+    def test_spacing_after_a_mark_is_annotation_formatting(self):
+        """`【投】(na) げ` 里的空格是标注排版,不能变成歌词里的空格。"""
+        plain, marks = parse_reading_marks("【投】(na) げ【捨】(su) てられた 空きカン")
+        assert plain == "投げ捨てられた 空きカン"
+        assert [m["kana"] for m in marks] == ["な", "す"]
+
+    def test_a_mark_inside_a_word_keeps_the_rest_of_its_reading(self):
+        plain, marks = parse_reading_marks("【投】(na) げ【捨】(su) てられた")
+        tokens = analyze(plain)
+        apply_reading_marks(plain, tokens, marks)
+        word = next(t for t in tokens if t["surface"] == "投げ捨て")
+        # 标注只覆盖「投」「捨」两个字,不能把整个词的读音替换成 な / す
+        assert word["kana"] == "なげすて"
+        assert word["romaji"] == "nagesute"
+
+    def test_a_mark_inside_a_kanji_run_replaces_only_that_char(self):
+        plain, marks = parse_reading_marks("【空】(a) きカン")
+        tokens = analyze(plain)
+        apply_reading_marks(plain, tokens, marks)
+        word = next(t for t in tokens if t["surface"] == "空きカン")
+        assert word["kana"] == "あきかん"
+
 
 class TestEnrich:
     def test_particle_keeps_both_readings(self):

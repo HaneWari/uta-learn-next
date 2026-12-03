@@ -456,9 +456,15 @@ def parse_reading_marks(text: str) -> tuple[str, list[dict]]:
         at = m.start() - shift
         marks.append({"base": base, "kana": kana, "at": at})
         out.append(base)
+        # 标注后面顺手打的空格("【投】(na) げ")是排版,不是歌词:留着它会把
+        # 一个词切成两个 token,注音就会被按字覆盖成 な / す。真需要空格时
+        # 写在标注之前即可。
+        end = m.end()
+        while end < len(text) and text[end] in " \t\u3000":
+            end += 1
         # the annotation "(よみ)" and the brackets disappear; `base` stays
-        shift += (m.end() - m.start()) - len(base)
-        last = m.end()
+        shift += (end - m.start()) - len(base)
+        last = end
     out.append(text[last:])
     return "".join(out), marks
 
@@ -482,8 +488,22 @@ def apply_reading_marks(text: str, tokens: list[dict],
         if not hit or not kana:
             continue
         if len(hit) == 1:
-            hit[0]["kana"] = kana
-            hit[0]["romaji"] = to_romaji(kana)
+            token = hit[0]
+            start = max(a, token["start"])
+            end = min(b, token["end"])
+            surface = token["surface"]
+            old = token.get("kana") or ""
+            covered = end - start
+            # 只标了词里的一部分(【投】(na) げ...):按字替换那一段读音,保留
+            # 其余部分;做不到逐字对齐时(读音和字数不一致)才退回整词覆盖。
+            if (start > token["start"] or end < token["end"]) \
+                    and len(old) == len(surface) and len(kana) == covered:
+                new_kana = old[:start - token["start"]] + kana \
+                    + old[end - token["start"]:]
+            else:
+                new_kana = kana
+            token["kana"] = new_kana
+            token["romaji"] = to_romaji(new_kana)
             continue
         # spread the reading over the covered tokens proportionally to their
         # original mora, so 明日 → あす still reads one word of it at a time
