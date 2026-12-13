@@ -92,9 +92,11 @@ def render_segment(base_url: str, song: str, preset_name: str,
         try:
             for i in range(frames):
                 t = start + i / FPS
+                # seek 返回的 Promise 会在这一帧真的画上屏之后才 resolve
+                # (见 useSyncEngine):等 React 提交 + 几帧 rAF,让逐字高亮、
+                # 注音、罗马音、扫字锋面和淡入淡出都跟上这一秒。只等 1ms
+                # 会截到换句前的画面,实测 60 帧里有 17 帧是旧的整屏内容。
                 page.evaluate("(t) => window.__utaSeek.seek(t)", t)
-                # let the DOM settle: the seek only changes React state
-                page.wait_for_timeout(1)
                 shot = cdp.send("Page.captureScreenshot", {
                     "format": "jpeg", "quality": 95,
                     "captureBeyondViewport": False,

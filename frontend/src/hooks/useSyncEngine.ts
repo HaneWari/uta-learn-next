@@ -131,12 +131,24 @@ export function useSyncEngine(
       clockRef.current = 0;
       sync(0, totalDur);
       const api = {
+        /*
+         * 导出器逐帧调用 seek 后立刻截图,而换句这类状态切换要走一遍
+         * React 提交,再加上各个 rAF 循环把时间写进 CSS 变量。等待放在这里
+         * 而不是导出器那边:这样每一帧都等到“这一秒真的画上屏”为止,
+         * 不会截到上一帧的画面(逐字高亮会因此卡顿、整句跳变)。
+         */
         seek: (t: number) => {
           const clamped = Math.max(0, Math.min(totalDur, t));
           clockRef.current = clamped;
           lastTimeRef.current = clamped;
           sync(clamped, totalDur);
-          return onSeek?.(clamped);
+          const media = Promise.resolve(onSeek?.(clamped));
+          const painted = new Promise<void>((done) => {
+            requestAnimationFrame(() =>
+              requestAnimationFrame(() => requestAnimationFrame(() => done())),
+            );
+          });
+          return media.then(() => painted);
         },
         duration: () => totalDur,
       };

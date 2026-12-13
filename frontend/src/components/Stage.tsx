@@ -21,6 +21,14 @@ import { useSettings } from "../lib/settings";
 
 const SEEK_STEP = 3;
 
+/** 谢幕卡:离结尾 6 秒开始,3 秒淡入后停留 3 秒(与 useSyncEngine 一致)。 */
+const OUTRO_LEAD = 6;
+const CURTAIN_FADE = 3;
+
+/** CSS 动画跑的是墙上时钟,导出只能按虚拟时间逐帧推进,所以渲染模式下
+ *  谢幕卡的淡入和舞台的退场改成由这里按虚拟时间写两个 CSS 变量。 */
+const easeOut = (p: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, p)), 3);
+
 /** URL flag names the export recorder uses for each layer. */
 const LAYER_URL: Record<"furigana" | "romaji" | "next_line", string> = {
   furigana: "hidefurigana",
@@ -249,6 +257,34 @@ const toggleTrans = () => {
     // 3 倍模糊半径刚好遮住高斯模糊的采样边,50% 时约等于旧版的 6% 外扩。
     "--bg-over": `${(bgBlurPx * 3 + 2).toFixed(1)}px`,
   } as CSSProperties;
+  /* 渲染模式下谢幕卡的淡入和舞台退场按虚拟时间走(见 App.css 的
+     render-mode):播放时它们是 CSS 动画,而导出是逐帧推进的,动画的墙上
+     时钟对不上,成片里的谢幕卡会是突然出现的。 */
+  const appRef = useRef<HTMLDivElement>(null);
+  const totalSeconds = songData.meta.duration_seconds ?? 0;
+  useEffect(() => {
+    if (!render) return;
+    let raf = 0;
+    const loop = () => {
+      const el = appRef.current;
+      const since = clockRef.current - (totalSeconds - OUTRO_LEAD);
+      if (el && totalSeconds > 0 && since > 0) {
+        el.style.setProperty(
+          "--curtain-op",
+          easeOut(since / CURTAIN_FADE).toFixed(3),
+        );
+        // 默认样式的舞台退场是 1.4 秒,卡拉OK样式是 0.3 秒
+        const fade = karaoke ? 0.3 : 1.4;
+        el.style.setProperty(
+          "--stage-op",
+          (1 - Math.min(1, since / fade)).toFixed(3),
+        );
+      }
+      raf = requestAnimationFrame(loop);
+    };
+    loop();
+    return () => cancelAnimationFrame(raf);
+  }, [render, totalSeconds, clockRef, karaoke]);
   const [karaokeMenu, setKaraokeMenu] = useState<
     { x: number; y: number } | null
   >(null);
@@ -365,6 +401,7 @@ const toggleTrans = () => {
 
   return (
     <div
+      ref={appRef}
       className={`app${render ? " render-mode" : ""}${karaoke ? " karaoke-style" : ""}${syncState.outro ? " outro" : ""}`}
       data-bg={custom ? "custom" : "default"}
       style={bgVars}
@@ -403,6 +440,9 @@ const toggleTrans = () => {
           audioRef={audioRef}
           audioSrc={audioSrc}
           hasAudio={withAudio}
+          render={render}
+          clockRef={clockRef}
+          totalDuration={songData.meta.duration_seconds}
           rate={playback.rate}
           onRate={playback.setRate}
           looping={!!playback.loopSegment}

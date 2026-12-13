@@ -1444,6 +1444,28 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
   display: none;
 }
 
+/* 逐帧导出只认虚拟时间,而 CSS 动画和过渡跑的是墙上时钟:导出每帧要花几十
+   毫秒截图,换句那一帧新歌词和新卡片还停在 opacity 0,成片里就整行缺失。
+   渲染模式一律关掉它们;需要淡入淡出的地方(谢幕卡、舞台退场)改由 Stage
+   按虚拟时间写 --curtain-op / --stage-op。 */
+.app.render-mode *,
+.app.render-mode *::before,
+.app.render-mode *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.app.render-mode.outro .curtain {
+  opacity: var(--curtain-op, 1);
+  transform: translateY(calc((1 - var(--curtain-op, 1)) * 14px));
+}
+
+.app.render-mode.outro .stage,
+.app.render-mode.outro .vocab,
+.app.render-mode.outro .karaoke-stage {
+  opacity: var(--stage-op, 0);
+}
+
 @media (max-width: 720px) {
   .brand-word {
     display: none;

@@ -6,6 +6,11 @@ interface PlayerProps {
   audioRef: RefObject<HTMLAudioElement | null>;
   audioSrc: string;
   hasAudio?: boolean;
+  /** 导出页(`?render=1`):不挂音频元素,进度条读导出器给的虚拟时钟 */
+  render?: boolean;
+  clockRef?: RefObject<number>;
+  /** 导出页里进度条的分母:音频时长(虚拟时钟走的是歌词时间轴) */
+  totalDuration?: number;
   /** current speed, owned by the stage so `[` / `]` can change it too */
   rate?: number;
   onRate?: (value: number) => void;
@@ -31,6 +36,9 @@ export function Player({
   audioRef,
   audioSrc,
   hasAudio = true,
+  render = false,
+  clockRef,
+  totalDuration,
   rate: controlledRate,
   onRate,
   looping = false,
@@ -69,8 +77,9 @@ export function Player({
   // render would touch a ref, which the hooks lint rejects (and React may
   // render before the media element has metadata anyway)
   const [duration, setDuration] = useState(0);
+  const total = render ? (totalDuration ?? 0) : duration;
   const ratio = (t: number) =>
-    duration ? Math.min(100, Math.max(0, (t / duration) * 100)) : 0;
+    total ? Math.min(100, Math.max(0, (t / total) * 100)) : 0;
 
   const timeAt = (clientX: number, el: HTMLElement) => {
     const d = duration;
@@ -83,7 +92,7 @@ export function Player({
     const pct = ratio(t);
     if (barRef.current) barRef.current.style.width = `${pct}%`;
     if (knobRef.current) knobRef.current.style.left = `${pct}%`;
-    if (timeRef.current) timeRef.current.textContent = `${fmt(t)} / ${fmt(duration)}`;
+    if (timeRef.current) timeRef.current.textContent = `${fmt(t)} / ${fmt(total)}`;
   };
 
   const seekTo = (t: number) => {
@@ -205,21 +214,33 @@ export function Player({
   useEffect(() => {
     let raf = 0;
     const tick = () => {
-      const a = audioRef.current;
-      if (a && !scrubbing.current) {
-        const d = a.duration || 0;
-        const pct = d ? Math.min(100, (a.currentTime / d) * 100) : 0;
+      if (render) {
+        // 导出页不挂音频:读导出器逐帧给的虚拟时钟,否则进度条永远停在 0
+        const d = totalDuration ?? 0;
+        const t = clockRef?.current ?? 0;
+        const pct = d ? Math.min(100, Math.max(0, (t / d) * 100)) : 0;
         if (barRef.current) barRef.current.style.width = `${pct}%`;
         if (knobRef.current) knobRef.current.style.left = `${pct}%`;
         if (timeRef.current) {
-          timeRef.current.textContent = `${fmt(a.currentTime)} / ${fmt(d)}`;
+          timeRef.current.textContent = `${fmt(t)} / ${fmt(d)}`;
+        }
+      } else {
+        const a = audioRef.current;
+        if (a && !scrubbing.current) {
+          const d = a.duration || 0;
+          const pct = d ? Math.min(100, (a.currentTime / d) * 100) : 0;
+          if (barRef.current) barRef.current.style.width = `${pct}%`;
+          if (knobRef.current) knobRef.current.style.left = `${pct}%`;
+          if (timeRef.current) {
+            timeRef.current.textContent = `${fmt(a.currentTime)} / ${fmt(d)}`;
+          }
         }
       }
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [audioRef]);
+  }, [audioRef, render, totalDuration, clockRef]);
 
   const changeRate = (r: number) => {
     setLocalRate(r);
@@ -235,7 +256,8 @@ export function Player({
 
   return (
     <>
-      {hasAudio && (
+      {/* 导出页不挂音频:它只会停在 0 秒,舞台各处会把“当前时间”读成 0 */}
+      {hasAudio && !render && (
         <audio
           ref={audioRef}
           src={audioSrc}
