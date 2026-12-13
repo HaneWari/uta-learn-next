@@ -116,6 +116,9 @@ function WordView({
             <span
               key={ci}
               className={`ch ${st}`}
+              // 走字后发光要跟着锋面一起出现,叠在字形上的阴影层靠这个属性
+              // 拿到同一个字(见 App.css 的 .ch.sung::after)。
+              data-ch={ch}
               ref={st === "active" ? (el) => { activeRef.current = el; } : undefined}
             >
               {ch}

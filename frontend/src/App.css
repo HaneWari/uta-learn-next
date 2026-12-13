@@ -6512,7 +6512,29 @@ html[data-zoom="on"] .bgmodal.setmodal {
 }
 
 /* 默认样式的走字后发光。卡拉OK样式用 text-shadow,这里的高亮是
-   background-clip 渐变字,drop-shadow 才能跟着字形轮廓走。 */
-.stage[data-glow="on"] .cur-block .ch.sung {
+   background-clip 渐变字,drop-shadow 才能跟着字形轮廓走。
+   发光不能直接挂在字上:字是 background-clip 的渐变字,只有整字唱完才切到
+   .sung,挂在字上就是"字结束后瞬间整体发光"。改为叠一层同字副本,按走字
+   进度 --p 从左向右裁切,发光才会和锋面同步出现。 */
+.stage[data-glow="on"] .cur-block .ch {
+  position: relative;
+}
+
+.stage[data-glow="on"] .cur-block .ch.sung::after,
+.stage[data-glow="on"] .cur-block .ch.active::after {
+  content: attr(data-ch);
+  position: absolute;
+  left: 0;
+  top: 0;
+  line-height: inherit;
+  color: var(--coral-deep);
   filter: drop-shadow(0 0 8px var(--coral-deep));
+  pointer-events: none;
+}
+
+/* 只裁"当前"字:它的 --p 就是走字进度,发光要跟着锋面一起出现。
+   已唱的字必须整字发光 —— 它身上残留的 --p 可能停在下一个字起唱前的
+   任意值,继续按 --p 裁会让唱完的字缺一截光晕。 */
+.stage[data-glow="on"] .cur-block .ch.active::after {
+  clip-path: inset(0 calc((1 - var(--p, 0)) * 100%) 0 0);
 }
