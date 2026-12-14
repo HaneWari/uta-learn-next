@@ -2314,11 +2314,19 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
      fall into two rows on windows narrower than 1400px. */
   flex: 0 0 calc((100% - 3 * var(--vgap)) / 4);
   min-width: 0;
-  display: flex;
-  flex-direction: column;
+  /* Every card is the same height too. A long gloss used to wrap and grow its
+     own card, which stretched the whole row (the row is `align-items: stretch`)
+     and made one word's definition resize every other card. */
+  height: var(--vcard-h, 150px);
+  box-sizing: border-box;
+  overflow: hidden;
+  display: grid;
+  /* three fixed rows: head / body / meta. Nothing may push a row taller. */
+  grid-template-rows: minmax(0, auto) minmax(0, 1fr) minmax(0, auto);
+  align-content: start;
   gap: 6px;
   text-align: left;
-  padding: 16px 22px 17px;
+  padding: 14px 20px 14px;
   border-radius: 15px;
   border: 1px solid rgba(178, 146, 116, 0.36);
   border-left: 4px solid var(--coral);
@@ -2330,30 +2338,43 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 .vhead {
   display: flex;
   align-items: baseline;
-  gap: 11px;
-  flex-wrap: wrap;
+  gap: 10px;
+  /* never wrap: a second head row would grow the card */
+  flex-wrap: nowrap;
+  min-width: 0;
 }
 
 .vw {
   font-family: var(--ui-jp);
-  font-size: clamp(22px, 1.6vw, 30px);
+  font-size: var(--vw-size, clamp(22px, 1.6vw, 30px));
   font-weight: 600;
   color: var(--coral-deep);
   letter-spacing: 0.02em;
   line-height: 1.15;
   white-space: nowrap;
+  /* the headword may be squeezed instead of growing the card; `--vw-size`
+     (set from the text length) shrinks the glyphs before it ever ellipsizes */
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .vkana {
   font-family: var(--ui-jp);
-  font-size: clamp(16px, 1.1vw, 19px);
+  font-size: clamp(15px, 1.05vw, 18px);
   color: #5d4733;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   white-space: nowrap;
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .vtag {
   margin-left: auto;
+  flex: 0 0 auto;
   font-size: calc(12px * var(--ui-scale, 1));
   font-weight: 600;
   letter-spacing: 0.12em;
@@ -2365,16 +2386,22 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .vroma {
+  flex: 0 1 auto;
+  min-width: 0;
   font-size: calc(13px * var(--ui-scale, 1));
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   color: #9c8874;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .vmeta {
   display: flex;
   align-items: baseline;
-  gap: 12px;
-  flex-wrap: wrap;
+  gap: 10px;
+  flex-wrap: nowrap;
+  min-width: 0;
   min-height: 18px;
 }
 
@@ -2382,26 +2409,38 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
   display: flex;
   align-items: baseline;
   gap: 10px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  min-width: 0;
+  overflow: hidden;
 }
 
 .vpos {
   flex: 0 0 auto;
+  max-width: 46%;
   font-size: calc(12.5px * var(--ui-scale, 1));
   letter-spacing: 0.08em;
   color: var(--coral-deep);
   padding: 2px 8px;
   border-radius: 5px;
   background: rgba(255, 138, 61, 0.12);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .vzh {
+  flex: 1 1 auto;
+  min-width: 0;
   font-size: clamp(17px, 1.2vw, 21px);
   letter-spacing: 0.03em;
   color: #2a2119;
   line-height: 1.4;
+  /* two lines at most, then ellipsis: a long definition must not resize the card */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .vex {

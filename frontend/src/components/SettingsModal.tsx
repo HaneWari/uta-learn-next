@@ -1726,36 +1726,38 @@ export function SettingsModal({
                       模型 ID
                       {llmProbing && <span className="sethint">正在获取模型列表…</span>}
                     </span>
-                    <input
-                      className="setinput"
-                      list="llm-model-list"
-                      placeholder="gpt-4o-mini"
-                      spellCheck={false}
+                    <select
+                      className="setselect"
+                      aria-label="模型 ID"
                       value={settings.llm_model}
                       onChange={(e) => update({ llm_model: e.target.value })}
-                    />
-                    <datalist id="llm-model-list">
+                    >
+                      {/* 上游没给出列表时仍保留已保存的值,否则选择器会显示空白 */}
+                      {!llmModels.includes(settings.llm_model) &&
+                        settings.llm_model && (
+                          <option value={settings.llm_model}>
+                            {settings.llm_model}
+                          </option>
+                        )}
+                      {llmModels.length === 0 && !settings.llm_model && (
+                        <option value="">填写 Base URL 和 API Key 后获取</option>
+                      )}
                       {llmModels.map((m) => (
-                        <option key={m} value={m} />
+                        <option key={m} value={m}>
+                          {m}
+                        </option>
                       ))}
-                    </datalist>
+                    </select>
                   </div>
                   <div className="setrow">
                     <span className="setlabel">推理强度</span>
                     <input
                       className="setinput"
-                      list="llm-effort-list"
                       placeholder="medium"
                       spellCheck={false}
                       value={settings.llm_effort}
                       onChange={(e) => update({ llm_effort: e.target.value })}
                     />
-                    <datalist id="llm-effort-list">
-                      <option value="minimal" />
-                      <option value="low" />
-                      <option value="medium" />
-                      <option value="high" />
-                    </datalist>
                   </div>
                   <div className="setrow">
                     <span className="setlabel">测试连接</span>

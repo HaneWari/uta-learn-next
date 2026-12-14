@@ -87,15 +87,24 @@ export function computeCards(
   const shown = generated.filter(
     (w) => !ov.hide.includes(segment.words.indexOf(w)),
   );
-  const genCards: VocabCardData[] = shown.map((w) => {
-    const idx = segment.words.indexOf(w);
-    return {
-      key: `w${idx}`,
-      kind: "word",
-      id: idx,
-      w: { ...w, ...ov.replace[idx] },
-    };
-  });
+  // an LLM pass wrote the whole row: every generated word is hidden on purpose
+  // and the `extra` cards are the only thing the user asked for. Treat an
+  // all-hidden override as "generated cards off" instead of letting a stale
+  // index slip through and show a card the LLM replaced.
+  const allHidden =
+    segment.words.length > 0 &&
+    segment.words.every((_, i) => ov.hide.includes(i));
+  const genCards: VocabCardData[] = allHidden
+    ? []
+    : shown.map((w) => {
+        const idx = segment.words.indexOf(w);
+        return {
+          key: `w${idx}`,
+          kind: "word",
+          id: idx,
+          w: { ...w, ...ov.replace[idx] },
+        };
+      });
   const extraCards: VocabCardData[] = ov.extra.map((w, i) => ({
     key: `wx${i}`,
     kind: "word",

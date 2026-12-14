@@ -94,6 +94,18 @@ export function VocabCards({
     setLocalSeg(null);
   }, [segment?.id]);
 
+  /**
+   * Which lyric line the row currently shows.
+   *
+   * The card elements are keyed by card key (`w0`, `wx1`, …), so two lines
+   * that happen to produce the same keys reuse the same DOM nodes — and a CSS
+   * animation that already finished never replays, which is why some cards used
+   * to pop in instantly while their neighbours were still fading. Tagging the
+   * row with the line id remounts every card on a line change, so the whole
+   * row fades in again, strictly left to right.
+   */
+  const rowKey = `${song ?? ""}:${segment?.id ?? "none"}`;
+
   /* ---- drag to reorder (every card, FLIP-animated) ---- */
   const [dragKey, setDragKey] = useState<string | null>(null);
   const [overKey, setOverKey] = useState<string | null>(null);
@@ -434,6 +446,7 @@ export function VocabCards({
     <>
       <div
         ref={rowRef}
+        key={rowKey}
         className={`vocab${empty ? " empty" : ""}${hidden ? " collapsed" : ""}`}
         onContextMenu={(e) => {
           // only the padding between cards adds a new one; right-clicking a

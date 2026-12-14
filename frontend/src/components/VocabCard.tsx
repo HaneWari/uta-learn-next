@@ -1,6 +1,23 @@
 import type { GrammarHit, WordTiming } from "../types";
 import type { GrammarEdit, VocabEdit } from "./cardEdit";
 
+/**
+ * Font size for a card's headword, as a share of the card's base size.
+ *
+ * The card is a fixed size, so a long word has to give somewhere: the glyphs
+ * shrink first, and only a word that is still too long at the floor gets an
+ * ellipsis. Counting in `em` of the card's own width keeps this independent
+ * of the actual pixel size, which changes with the window and the page zoom.
+ */
+function headScale(text: string): string {
+  // roughly how many full-width glyphs fit beside the reading and the JLPT tag
+  const budget = 9;
+  const len = [...text].length;
+  if (len <= budget) return "1";
+  // never below ~62%: below that the word stops being readable at a glance
+  return `${Math.max(0.62, budget / len).toFixed(3)}`;
+}
+
 /* ---------- editable card model ----------
 
  * The generated picks are only the starting point. Every card on the row can
@@ -89,6 +106,8 @@ export function VocabCard({
       style={{
         animationDelay: `${i * 70}ms`,
         transition: "transform 0.18s var(--ease-out)",
+        // a long headword shrinks instead of growing the card
+        ["--vw-size" as string]: `calc(clamp(22px, 1.6vw, 30px) * ${headScale(head)})`,
       }}
       onDoubleClick={onEdit}
       onContextMenu={onContext}
@@ -101,7 +120,7 @@ export function VocabCard({
       onDragEnd={onDragEnd}
     >
       <header className="vhead">
-        <span className="vw" lang="ja">{head}</span>
+        <span className="vw" lang="ja" title={head}>{head}</span>
         {kana && <span className="vkana" lang="ja">{kana}</span>}
         {w.jlpt && <span className="vtag">{w.jlpt}</span>}
       </header>
@@ -183,6 +202,7 @@ export function GrammarCard({
       style={{
         animationDelay: `${i * 70}ms`,
         transition: "transform 0.18s var(--ease-out)",
+        ["--vw-size" as string]: `calc(clamp(20px, 1.5vw, 27px) * ${headScale(g.name)})`,
       }}
       onDoubleClick={onEdit}
       onContextMenu={onContext}
@@ -195,7 +215,7 @@ export function GrammarCard({
       onDragEnd={onDragEnd}
     >
       <header className="vhead">
-        <span className="vw" lang="ja">{g.name}</span>
+        <span className="vw" lang="ja" title={g.name}>{g.name}</span>
         {g.level && <span className="vtag gtag">{g.level}</span>}
       </header>
       <div className="vbody">
