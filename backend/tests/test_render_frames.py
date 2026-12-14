@@ -10,17 +10,41 @@ class TestPageCount:
     def test_an_explicit_request_is_honoured(self):
         assert render_frames.page_count(2) == 2
 
-    def test_it_is_capped_at_four(self):
-        assert render_frames.page_count(9) == render_frames.MAX_PAGES
+    def test_it_is_capped_at_ten(self):
+        assert render_frames.MAX_PAGES == 10
+        assert render_frames.page_count(9) == 9
+        assert render_frames.page_count(11) == render_frames.MAX_PAGES
 
-    def test_zero_or_negative_falls_back_to_the_default(self):
-        assert 1 <= render_frames.page_count(0) <= render_frames.MAX_PAGES
+    def test_zero_or_negative_falls_back_to_five(self):
+        assert render_frames.DEFAULT_PAGES == 5
+        assert render_frames.page_count(0) == 5
+        assert render_frames.page_count(-3) == 5
+        assert render_frames.page_count(None) == 5
 
     def test_a_running_cpu_job_drops_it_to_one(self, monkeypatch):
         from app import jobs
 
-        monkeypatch.setattr(jobs, "list_jobs", lambda active_only=False: [{"id": "x"}])
+        monkeypatch.setattr(
+            jobs, "list_jobs",
+            lambda active_only=False: [{"id": "x", "resource": "cpu"}])
         assert render_frames.page_count(4) == 1
+
+    def test_the_export_job_itself_does_not_drop_it(self, monkeypatch):
+        """导出任务自己就在运行,不能因为它把并行页数压成 1。"""
+        from app import jobs
+
+        monkeypatch.setattr(
+            jobs, "list_jobs",
+            lambda active_only=False: [{"id": "x", "resource": "export"}])
+        assert render_frames.page_count(5) == 5
+
+    def test_a_download_does_not_drop_it(self, monkeypatch):
+        from app import jobs
+
+        monkeypatch.setattr(
+            jobs, "list_jobs",
+            lambda active_only=False: [{"id": "x", "resource": "net"}])
+        assert render_frames.page_count(5) == 5
 
     def test_an_idle_machine_uses_the_requested_count(self, monkeypatch):
         from app import jobs

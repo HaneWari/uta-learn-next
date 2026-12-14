@@ -242,7 +242,9 @@ async def api_export(payload: ExportRequest, request: Request):
             clip_start=clip_start,
             extra_query=("&hidecards=1" if hide_cards else "")
             + ("&hidetrans=1" if hide_trans else ""),
-            pages=int(settings.get("export_pages", 3) or 3),
+            pages=int(settings.get("export_pages",
+                                   render_frames.DEFAULT_PAGES)
+                      or render_frames.DEFAULT_PAGES),
         )
         return {"file": out.name, "url": f"/api/exports/{out.name}",
                 "size": out.stat().st_size, "duration": duration,

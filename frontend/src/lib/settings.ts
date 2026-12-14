@@ -76,7 +76,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   proxy_mode: "auto",
   proxy_url: "",
   export_preset: "landscape",
-  export_pages: 3,
+  export_pages: 5,
   install_id: "",
   telemetry_last_day: "",
 };

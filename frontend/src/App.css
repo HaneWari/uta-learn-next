@@ -354,10 +354,12 @@ body {
 }
 
 .cue-dot[data-state="active"] {
+  /* 走字途中必须和正文、唱完之后同为 --coral-deep:原来这里用较浅的
+     --coral,圆点在高亮过程中会明显比走字后的颜色淡一截。 */
   background: linear-gradient(
     90deg,
     var(--coral-deep) 0%,
-    var(--coral) calc(var(--p, 0) * 100%),
+    var(--coral-deep) calc(var(--p, 0) * 100%),
     var(--cue-ink) calc(var(--p, 0) * 100%),
     var(--cue-ink) 100%
   );
@@ -1456,8 +1458,11 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 }
 
 .app.render-mode.outro .curtain {
-  opacity: var(--curtain-op, 1);
-  transform: translateY(calc((1 - var(--curtain-op, 1)) * 14px));
+  /* 回退值必须是 0:Stage 的 rAF 循环要等读到新时间才写 --curtain-op,
+     而 .outro 是同步加上的。回退成 1 的话,谢幕卡淡入的第一帧会先整屏
+     全黑闪一下,再被真正的不透明度盖掉。 */
+  opacity: var(--curtain-op, 0);
+  transform: translateY(calc((1 - var(--curtain-op, 0)) * 14px));
 }
 
 .app.render-mode.outro .stage,

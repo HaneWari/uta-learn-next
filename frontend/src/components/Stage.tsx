@@ -259,25 +259,35 @@ const toggleTrans = () => {
   } as CSSProperties;
   /* 渲染模式下谢幕卡的淡入和舞台退场按虚拟时间走(见 App.css 的
      render-mode):播放时它们是 CSS 动画,而导出是逐帧推进的,动画的墙上
-     时钟对不上,成片里的谢幕卡会是突然出现的。 */
+     时钟对不上,成片里的谢幕卡会是突然出现的。
+     必须留在 rAF 里:谢幕那几秒 React 不会每帧重渲染,只在提交时写值的话
+     淡入会停在第一帧。两个变量每帧都写,包括还没进谢幕的时刻,这样
+     `.outro` 同步加上的那一帧不会先落到 CSS 回退值上。 */
   const appRef = useRef<HTMLDivElement>(null);
-  const totalSeconds = songData.meta.duration_seconds ?? 0;
+  /* 和 useSyncEngine 算 `.outro` 的口径保持一致:duration_seconds 缺失时
+     回退到末句的结束时间,否则两边对"离结尾 6 秒"的起点不一致。 */
+  const totalSeconds =
+    songData.meta.duration_seconds ||
+    songData.segments[songData.segments.length - 1]?.end ||
+    0;
   useEffect(() => {
     if (!render) return;
     let raf = 0;
     const loop = () => {
       const el = appRef.current;
-      const since = clockRef.current - (totalSeconds - OUTRO_LEAD);
-      if (el && totalSeconds > 0 && since > 0) {
+      const since = totalSeconds > 0
+        ? clockRef.current - (totalSeconds - OUTRO_LEAD)
+        : 0;
+      // 默认样式的舞台退场是 1.4 秒,卡拉OK样式是 0.3 秒
+      const fade = karaoke ? 0.3 : 1.4;
+      if (el) {
         el.style.setProperty(
           "--curtain-op",
-          easeOut(since / CURTAIN_FADE).toFixed(3),
+          since > 0 ? easeOut(since / CURTAIN_FADE).toFixed(3) : "0",
         );
-        // 默认样式的舞台退场是 1.4 秒,卡拉OK样式是 0.3 秒
-        const fade = karaoke ? 0.3 : 1.4;
         el.style.setProperty(
           "--stage-op",
-          (1 - Math.min(1, since / fade)).toFixed(3),
+          since > 0 ? (1 - Math.min(1, since / fade)).toFixed(3) : "1",
         );
       }
       raf = requestAnimationFrame(loop);

@@ -858,6 +858,13 @@ function drawProgress(
 const FOOTER_GAP = 20;
 const FOOTER_ITEM_GAP = 12;
 const QR_BOTTOM_PAD = 24;
+/* 右下角水印固定贴在卡片底边。固定比例下页脚没有剩余空间,进度条右端的
+   总时长和感言的署名会与水印叠在一起,所以页脚内容必须停在 SIGNATURE_BAND
+   之上,放不下时交给 fitParams 继续压缩。各模板原来的基线离底边 12–22px
+   不等,统一成 SIGNATURE_BASELINE,水印才和页脚保持同样的间距。 */
+const SIGNATURE_SIZE = 9.5;
+const SIGNATURE_BASELINE = 16;
+const SIGNATURE_BAND = SIGNATURE_BASELINE + SIGNATURE_SIZE + 8;
 
 /**
  * 链接越长,二维码版本越高、模块越多。适当放大整枚码,让模块直径
@@ -884,6 +891,9 @@ function footerFlowHeight(
   if (env.extras.progress) h += 36 + FOOTER_ITEM_GAP;
   if (note) h += note.height + FOOTER_ITEM_GAP;
   if (qrEnabled(env)) h += qrSize + QR_BOTTOM_PAD + FOOTER_ITEM_GAP;
+  /* 右下角的水印固定贴着底边,页脚要给这一条留出位置,否则照片模板会把
+     歌词块压到水印上。 */
+  h += SIGNATURE_BAND;
   return h;
 }
 
@@ -915,18 +925,29 @@ function drawFooter(
     cursor += drawNote(ctx, colors, note, x, cursor, noteW, align, draw);
     cursor += FOOTER_ITEM_GAP;
   }
-  if (!qrEnabled(env)) return cursor;
+  /* 没有二维码时也要避开右下角的水印:进度条右端的总时长和感言的署名
+     都贴右对齐,固定比例下很容易和水印叠在一起。 */
+  if (!qrEnabled(env)) {
+    if (H && cursor > H - SIGNATURE_BAND) {
+      return H + (cursor - (H - SIGNATURE_BAND));
+    }
+    return cursor;
+  }
 
   const link = env.extras.link.trim();
   if (H) {
     const qrY = H - QR_BOTTOM_PAD - qrSize;
-    if (cursor > qrY - FOOTER_ITEM_GAP) {
-      return H + (cursor - (qrY - FOOTER_ITEM_GAP));
+    /* 固定比例下右下角还压着水印:页脚(进度条的总时长、感言的署名)和
+       二维码都要停在 SIGNATURE_BAND 之上,放不下就返回一个超出 H 的坐标,
+       让 fitParams 继续压缩内容,而不是叠在水印上。 */
+    const floor = Math.min(qrY - FOOTER_ITEM_GAP, H - SIGNATURE_BAND);
+    if (cursor > floor) {
+      return H + (cursor - floor);
     }
     if (draw) {
       drawQR(ctx, link, x, qrY, qrSize, colors.qrFg, colors.qrBg, env.qrLogo);
     }
-    return Math.max(cursor, qrY + qrSize + QR_BOTTOM_PAD);
+    return Math.max(cursor, Math.min(qrY + qrSize + QR_BOTTOM_PAD, H));
   }
 
   if (draw) {
@@ -960,7 +981,7 @@ function drawSignature(
   draw: boolean,
 ): void {
   if (!draw) return;
-  setFont(ctx, 500, 9.5, uiZhFamily());
+  setFont(ctx, 500, SIGNATURE_SIZE, uiZhFamily());
   ctx.fillStyle = color;
   drawSpaced(ctx, "UTA LEARN NEXT", right, y, 1.6, "right");
 }
@@ -1499,7 +1520,7 @@ const compact: LayoutFn = (env, p, H, draw) => {
     68,
   );
   if (H) {
-    drawSignature(ctx, colors.signature, x + maxW, H - 18, draw);
+    drawSignature(ctx, colors.signature, x + maxW, H - SIGNATURE_BASELINE, draw);
     return y > H ? y + 20 : H;
   }
   if (draw) drawSignature(ctx, colors.signature, x + maxW, y + 16, draw);
@@ -1589,7 +1610,7 @@ const classic: LayoutFn = (env, p, H, draw) => {
     64,
   );
   if (H) {
-    drawSignature(ctx, colors.signature, x + maxW, H - 20, draw);
+    drawSignature(ctx, colors.signature, x + maxW, H - SIGNATURE_BASELINE, draw);
     return y > H ? y + 20 : H;
   }
   if (draw) drawSignature(ctx, colors.signature, x + maxW, y + 16, draw);
@@ -1786,7 +1807,7 @@ function drawPhotoLyrics(
     env.state.align,
     56,
   );
-  drawSignature(ctx, ink.signature, DESIGN_WIDTH - 32, H - 16, draw);
+  drawSignature(ctx, ink.signature, DESIGN_WIDTH - 32, H - SIGNATURE_BASELINE, draw);
 }
 
 function drawPhotoBackground(
@@ -2030,7 +2051,7 @@ const quiet: LayoutFn = (env, p, H, draw) => {
     60,
   );
   if (H) {
-    drawSignature(ctx, colors.signature, DESIGN_WIDTH - x, H - 22, draw);
+    drawSignature(ctx, colors.signature, DESIGN_WIDTH - x, H - SIGNATURE_BASELINE, draw);
     return y > H ? y + 20 : H;
   }
   if (draw) drawSignature(ctx, colors.signature, DESIGN_WIDTH - x, y + 22, draw);
@@ -2212,7 +2233,7 @@ const stage: LayoutFn = (env, p, H, draw) => {
     env.state.align,
     60,
   );
-  if (draw) drawSignature(ctx, colors.signature, DESIGN_WIDTH - x, totalH - 12, true);
+  if (draw) drawSignature(ctx, colors.signature, DESIGN_WIDTH - x, totalH - SIGNATURE_BASELINE, true);
   return natural;
 };
 

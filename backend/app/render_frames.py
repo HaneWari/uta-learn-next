@@ -11,12 +11,11 @@ straight into one x264 pass with the original audio. A frame can only depend on
 longer competes with playback for the clock.
 
 Parallelism: the timeline is cut into N contiguous ranges, each rendered by its
-own page, then concatenated. `cpu / 2` capped at 4 by default, and it drops to
-1 while a `cpu` job (whisper) is running, because both are CPU-bound.
+own page, then concatenated. 5 pages by default and 10 at most, and it drops
+to 1 while a `cpu` job (whisper) is running, because both are CPU-bound.
 """
 from __future__ import annotations
 
-import os
 import subprocess
 import tempfile
 import threading
@@ -26,21 +25,21 @@ from urllib.parse import quote
 from app import binaries, export
 
 FPS = export.FPS
-DEFAULT_PAGES = 3
-MAX_PAGES = 4
+DEFAULT_PAGES = 5
+MAX_PAGES = 10
 
 
 def page_count(requested: int | None = None) -> int:
     """How many pages to render with, honouring the setting and load."""
-    if requested and requested > 0:
-        n = requested
-    else:
-        n = min(MAX_PAGES, max(1, (os.cpu_count() or 2) // 2))
+    n = requested if requested and requested > 0 else DEFAULT_PAGES
     n = max(1, min(MAX_PAGES, n))
-    # whisper and frame rendering both want every core; one at a time
+    # whisper and frame rendering both want every core; one at a time.
+    # Only a `cpu` job counts: the export job itself is always running here,
+    # and counting it made every export render with a single page.
     from app import jobs
 
-    if jobs.list_jobs(active_only=True):
+    if any(j.get("resource") == "cpu"
+           for j in jobs.list_jobs(active_only=True)):
         n = 1
     return n
 
