@@ -359,8 +359,13 @@ Development Group，CC BY-SA）。该数据文件同样按 **CC BY-SA 4.0** 分�
 
 界面与词条卡片固定使用随包分发的 [霞鹜文楷 Lite](https://github.com/lxgw/LxgwWenKai-Lite)，
 日文 UI 文字固定使用随包的 [Klee One](https://github.com/fontworks-fonts/Klee)，
-两者均为 SIL Open Font License 1.1，许可证全文见 `frontend/public/fonts/OFL.txt` 与
-`frontend/public/fonts/KleeOne-OFL.txt`。
+字幕可选日文黑体 [Noto Sans JP](https://github.com/notofonts/noto-cjk)、
+明朝 [Noto Serif JP](https://github.com/notofonts/noto-cjk)、
+圆体 [M PLUS Rounded 1c](https://github.com/google/fonts/tree/main/ofl/mplusrounded1c)
+与手写 [Zen Kurenaido](https://github.com/googlefonts/zen-kurenaido)，均随包分发。
+以上字体均为 SIL Open Font License 1.1，许可证全文见 `frontend/public/fonts/` 下的
+`OFL.txt`、`KleeOne-OFL.txt`、`Noto-OFL.txt`、`MPLUSRounded1c-OFL.txt` 与
+`ZenKurenaido-OFL.txt`。
 
 歌词内容来自 QQ 音乐、酷狗、Lrclib，仅用于个人学习，请遵守各来源的服务条款；
 分发由本工具生成的、包含受版权保护歌词的数据集可能构成侵权。

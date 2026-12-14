@@ -13,6 +13,7 @@ import {
   JP_FONT_ORDER,
   ZH_FONT_LABEL,
   ZH_FONT_ORDER,
+  ensureShareFontsLoaded,
   ensureUiFontsLoaded,
 } from "../lib/fonts";
 import { useSettings } from "../lib/settings";
@@ -284,6 +285,18 @@ export function ShareCardModal({
       alive = false;
     };
   }, []);
+
+  // 歌词/译文字体是用户可切换的,canvas 不会因为 ctx.font 里写了名字就去
+  // 下载 @font-face;换一种就补加载一种,加载完重绘。
+  useEffect(() => {
+    let alive = true;
+    void ensureShareFontsLoaded(state.jpFont, state.zhFont).then(() => {
+      if (alive) setFontEpoch((n) => n + 1);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [state.jpFont, state.zhFont]);
 
   // 恢复这首歌上次用的封面,但不改动已保存的配色。
   useEffect(() => {

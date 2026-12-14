@@ -55,8 +55,16 @@ export function useTheme(customBackground = false, renderMode = false) {
     // `zoom` only shrinks the CSS viewport; 100vh/100% still fill the frame.
     root.dataset.font = renderMode ? "m" : ui_font;
     const zoom = Number.isFinite(page_zoom) ? Math.min(1.5, Math.max(0.8, page_zoom)) : 1;
-    root.style.setProperty("--page-zoom", String(zoom));
-    root.dataset.zoom = zoom === 1 ? "" : "on";
+    // 竖屏成片是给手机看的,而 1080×1920 在桌面上仍按宽屏逻辑排版:字号全是
+    // px,卡片、进度条和谢幕卡在手机上会缩成一小团。导出竖屏时把整页再放大
+    // 一档(zoom 会把可用 CSS 宽度等比例收窄,所以 100% 仍然铺满画面)。
+    const portrait =
+      renderMode &&
+      typeof window !== "undefined" &&
+      window.matchMedia("(orientation: portrait)").matches;
+    const effective = zoom * (portrait ? 1.05 : 1);
+    root.style.setProperty("--page-zoom", String(effective));
+    root.dataset.zoom = effective === 1 ? "" : "on";
   }, [ui_font, page_zoom, renderMode]);
 }
 

@@ -278,9 +278,19 @@ const toggleTrans = () => {
       const since = totalSeconds > 0
         ? clockRef.current - (totalSeconds - OUTRO_LEAD)
         : 0;
+      // 默认样式的歌词/卡片淡入也改由虚拟时间驱动:导出时 CSS 动画被整体
+      // 停掉,按墙上时钟播放的动画会截到 opacity 0 的那一帧。这里把「这一
+      // 句已经唱了多久」写进变量,样式表再换算成透明度。
+      const seg = visibleSegments[syncState.displayIndex];
+      // 第一句在开唱前就作为“当前句”挂在舞台上(长前奏也一样),不能等到
+      // 它的 start 才淡入;后面的句子则是 displayIndex 换到它时开始。
+      const entered = syncState.displayIndex === 0 ? 0 : (seg?.start ?? 0);
+      const line = seg ? Math.max(0, clockRef.current - entered) : 0;
       // 默认样式的舞台退场是 1.4 秒,卡拉OK样式是 0.3 秒
       const fade = karaoke ? 0.3 : 1.4;
       if (el) {
+        el.style.setProperty("--line-in", line.toFixed(3));
+        el.style.setProperty("--row-in", line.toFixed(3));
         el.style.setProperty(
           "--curtain-op",
           since > 0 ? easeOut(since / CURTAIN_FADE).toFixed(3) : "0",
@@ -294,7 +304,14 @@ const toggleTrans = () => {
     };
     loop();
     return () => cancelAnimationFrame(raf);
-  }, [render, totalSeconds, clockRef, karaoke]);
+  }, [
+    render,
+    totalSeconds,
+    clockRef,
+    karaoke,
+    visibleSegments,
+    syncState.displayIndex,
+  ]);
   const [karaokeMenu, setKaraokeMenu] = useState<
     { x: number; y: number } | null
   >(null);

@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useMemo } from "react";
 import type { SongData } from "../types";
 import { effectiveWords } from "../lib/words";
+import { loadSettings } from "../lib/settings";
 
 interface FlatKana {
   segmentId: number;
@@ -153,11 +154,31 @@ export function useSyncEngine(
         duration: () => totalDur,
       };
       (window as unknown as { __utaSeek?: typeof api }).__utaSeek = api;
-      // the exporter polls this instead of guessing when the stage is ready
-      (window as unknown as { __utaReady?: boolean }).__utaReady = true;
+      /*
+       * 导出器截第一帧之前必须等到两件事都完成,否则成片开头会闪一下
+       * 回退字体/默认字号:
+       *   1. /api/settings 返回并提交到 React(用户选的字幕字体和缩放);
+       *   2. 这些字体真正加载完 —— @font-face 是 swap,先画出来的是系统
+       *      字体,字体到位后整行会重新排版。
+       * 两帧 rAF 留给设置提交后的那次渲染,再等 document.fonts.ready。
+       */
+      let alive = true;
+      void (async () => {
+        await loadSettings();
+        await new Promise<void>((done) => {
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => done()),
+          );
+        });
+        await (document.fonts?.ready ?? Promise.resolve());
+        if (alive) {
+          (window as unknown as { __utaReady?: boolean }).__utaReady = true;
+        }
+      })();
       return () => {
-        delete (window as unknown as { __utaSeek?: typeof api }).__utaSeek;
+        alive = false;
         delete (window as unknown as { __utaReady?: boolean }).__utaReady;
+        delete (window as unknown as { __utaSeek?: typeof api }).__utaSeek;
       };
     }
 

@@ -2,8 +2,9 @@
  * 字幕与分享卡使用的字体。
  *
  * 界面本身固定使用霞鹜文楷;这里只描述「日文歌词」和「中文翻译」两条
- * 独立的字体链。所有字体名都走系统字体或随包分发的 Klee One / 霞鹜文楷,
- * 避免用户机器上安装的字体不同导致排版漂移。
+ * 独立的字体链。日文四种字形都随包分发(Noto Sans/Serif JP、M PLUS
+ * Rounded 1c、Zen Kurenaido),不再落到中文的幼圆/楷体;中文译文用霞鹜文楷。
+ * 用户机器上装了什么字体都不会改变排版。
  */
 
 export type JpFont = "sans" | "serif" | "round" | "hand" | "klee";
@@ -42,19 +43,19 @@ export const ZH_FONT_LABEL: Record<ZhFont, string> = {
 };
 
 const SANS_JP =
-  '"Yu Gothic UI", "Yu Gothic", YuGothic, "Hiragino Sans", "Noto Sans JP", Meiryo, sans-serif';
+  '"Noto Sans JP", "Yu Gothic UI", "Yu Gothic", YuGothic, "Hiragino Sans", Meiryo, sans-serif';
 const SANS_ZH =
   '"Microsoft YaHei UI", "Microsoft YaHei", "DengXian", "PingFang SC", "Noto Sans SC", "LXGW WenKai Lite", sans-serif';
 const SERIF_JP =
-  '"Yu Mincho", YuMincho, "Hiragino Mincho ProN", "Noto Serif JP", "SimSun", serif';
+  '"Noto Serif JP", "Yu Mincho", YuMincho, "Hiragino Mincho ProN", serif';
 const SERIF_ZH =
   '"SimSun", "Songti SC", "STSong", "Noto Serif SC", "LXGW WenKai Lite", serif';
 const ROUND_JP =
-  '"YouYuan", "幼圆", "Hiragino Maru Gothic ProN", "Yu Gothic UI", "M PLUS Rounded 1c", sans-serif';
+  '"M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Yu Gothic UI", sans-serif';
 const ROUND_ZH =
   '"YouYuan", "幼圆", "Microsoft YaHei UI", "Microsoft YaHei", "LXGW WenKai Lite", sans-serif';
 const HAND_JP =
-  '"KaiTi", "STKaiti", "Kaiti SC", "STXingkai", "Yu Mincho", serif';
+  '"Zen Kurenaido", "Klee One", "Yu Mincho", YuMincho, serif';
 const HAND_ZH =
   '"KaiTi", "STKaiti", "Kaiti SC", "STXingkai", "LXGW WenKai Lite", serif';
 const KLEE =
@@ -86,6 +87,23 @@ export const ZH_FONT_STACK: Record<ZhFont, string> = {
 export const UI_JP_FONT_STACK = KLEE;
 export const UI_ZH_FONT_STACK = WENKAI;
 
+/** 随包分发的字体族名,canvas 需要显式加载后才能绘制。 */
+const JP_FONT_FAMILY: Record<JpFont, string> = {
+  sans: "Noto Sans JP",
+  serif: "Noto Serif JP",
+  round: "M PLUS Rounded 1c",
+  hand: "Zen Kurenaido",
+  klee: "Klee One",
+};
+
+const ZH_FONT_FAMILY: Record<ZhFont, string> = {
+  sans: "Microsoft YaHei UI",
+  serif: "SimSun",
+  round: "YouYuan",
+  hand: "KaiTi",
+  wenkai: "LXGW WenKai Lite",
+};
+
 const fontLoads = new Map<string, Promise<void>>();
 
 function loadFont(family: string): Promise<void> {
@@ -111,4 +129,12 @@ export function ensureUiFontsLoaded(): Promise<void> {
   return Promise.all([loadFont("Klee One"), loadFont("LXGW WenKai Lite")]).then(
     () => undefined,
   );
+}
+
+/** 分享卡 canvas 用到的歌词/译文族;选了哪种就加载哪种。 */
+export function ensureShareFontsLoaded(jp: JpFont, zh: ZhFont): Promise<void> {
+  return Promise.all([
+    loadFont(JP_FONT_FAMILY[jp]),
+    loadFont(ZH_FONT_FAMILY[zh]),
+  ]).then(() => undefined);
 }

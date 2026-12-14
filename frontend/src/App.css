@@ -21,6 +21,40 @@
   font-display: swap;
 }
 
+/* 日文黑体/明朝/圆体/手写。之前只有 Klee One 是真正的日文字体,另外
+   几种会落到中文的幼圆、楷体,导出时同一句里中日文字形明显不搭。 */
+@font-face {
+  font-family: "Noto Sans JP";
+  src: url("/fonts/NotoSansJP-Regular.otf") format("opentype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Noto Serif JP";
+  src: url("/fonts/NotoSerifJP-Regular.otf") format("opentype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "M PLUS Rounded 1c";
+  src: url("/fonts/MPLUSRounded1c-Regular.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Zen Kurenaido";
+  src: url("/fonts/ZenKurenaido-Regular.ttf") format("truetype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
   --paper: #f7f0e3;
   --paper-2: #fdf8ee;
@@ -1455,6 +1489,106 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
 .app.render-mode *::after {
   animation: none !important;
   transition: none !important;
+}
+
+/* 默认样式的入场动画改由 Stage 的虚拟时钟写 --line-in/--row-in。
+   0.44s 对应 .cur-block 的 riseIn,0.5s 对应卡片,间距 70ms 与播放时一致。 */
+.app.render-mode .cur-block {
+  opacity: clamp(0, calc(var(--line-in, 0.44) / 0.44), 1);
+  transform: translateY(
+    calc((1 - clamp(0, calc(var(--line-in, 0.44) / 0.44), 1)) * 16px)
+  );
+  filter: blur(
+    calc((1 - clamp(0, calc(var(--line-in, 0.44) / 0.44), 1)) * 5px)
+  );
+}
+
+.app.render-mode .vcard {
+  opacity: clamp(
+    0,
+    calc((var(--row-in, 1) - var(--card-delay, 0)) / 0.5),
+    1
+  );
+  transform: translateY(
+    calc(
+      (1 - clamp(0, calc((var(--row-in, 1) - var(--card-delay, 0)) / 0.5), 1)) *
+        10px
+    )
+  );
+}
+
+/* 这两项是播放练习用的开关,不属于成片内容。 */
+.app.render-mode .modetoggle {
+  display: none;
+}
+
+/* 竖屏成片是手机全屏观看,歌名、进度条和谢幕卡按横屏的 px 值会显得很小。
+   这里只放大这几种“外框”元素,字幕字号仍由用户设置决定。 */
+@media (orientation: portrait) {
+  .app.render-mode .stage-title-main {
+    font-size: 34px;
+  }
+  .app.render-mode .stage-title-artist {
+    font-size: 21px;
+  }
+  .app.render-mode .progress {
+    height: 26px;
+  }
+  .app.render-mode .progress .track,
+  .app.render-mode .progress .fill {
+    height: 6px;
+    border-radius: 3px;
+  }
+  .app.render-mode .progress .knob {
+    width: 16px;
+    height: 16px;
+  }
+  .app.render-mode .time {
+    font-size: 18px;
+  }
+  /* 竖屏卡片仍保持一行四张,但屏幕物理尺寸只有 1080,按桌面字号会显得
+     又小又挤。卡片本身加高,头词/读音/释义整体放大约三成。 */
+  .app.render-mode .vocab {
+    --vw-scale: 1.28;
+    /* 竖屏时把卡片栏的左右留白收窄,给四张固定宽度的卡片更多正文空间;
+       导出页没有右键交互,不需要留出点击热区。 */
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .app.render-mode .vcard {
+    --vcard-h: 172px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  /* 头词 + 读音 + JLPT 在 1080 宽的画面里放不下一行时,让等级标签
+     换到下一行,而不是把单词和读音挤成省略号。 */
+  .app.render-mode .vcard .vhead {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .app.render-mode .vcard .vkana {
+    font-size: 17px;
+  }
+  .app.render-mode .vcard .vp {
+    font-size: 14px;
+  }
+  .app.render-mode .vcard .vzh {
+    font-size: 19px;
+  }
+  .app.render-mode .vcard .vtag {
+    font-size: 13px;
+  }
+  .app.render-mode .curtain-mark {
+    width: 104px;
+    height: 104px;
+    font-size: 46px;
+  }
+  .app.render-mode .curtain-title {
+    font-size: 54px;
+  }
+  .app.render-mode .curtain-sub {
+    font-size: 20px;
+  }
 }
 
 .app.render-mode.outro .curtain {

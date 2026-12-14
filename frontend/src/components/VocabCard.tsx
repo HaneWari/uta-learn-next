@@ -105,9 +105,11 @@ export function VocabCard({
       }
       style={{
         animationDelay: `${i * 70}ms`,
+        ["--card-delay" as string]: (i * 0.07).toFixed(2),
         transition: "transform 0.18s var(--ease-out)",
         // a long headword shrinks instead of growing the card
-        ["--vw-size" as string]: `calc(clamp(22px, 1.6vw, 30px) * ${headScale(head)})`,
+        ["--vw-size" as string]:
+          `calc(clamp(22px, 1.6vw, 30px) * ${headScale(head)} * var(--vw-scale, 1))`,
       }}
       onDoubleClick={onEdit}
       onContextMenu={onContext}
@@ -201,8 +203,10 @@ export function GrammarCard({
       }
       style={{
         animationDelay: `${i * 70}ms`,
+        ["--card-delay" as string]: (i * 0.07).toFixed(2),
         transition: "transform 0.18s var(--ease-out)",
-        ["--vw-size" as string]: `calc(clamp(20px, 1.5vw, 27px) * ${headScale(g.name)})`,
+        ["--vw-size" as string]:
+          `calc(clamp(20px, 1.5vw, 27px) * ${headScale(g.name)} * var(--vw-scale, 1))`,
       }}
       onDoubleClick={onEdit}
       onContextMenu={onContext}
