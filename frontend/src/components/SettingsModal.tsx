@@ -1635,7 +1635,11 @@ export function SettingsModal({
                             .then((r) =>
                               setLegacy((s) => ({
                                 ...s,
-                                note: `已复制 ${r.copied} 首，跳过 ${r.skipped} 首`,
+                                note: [
+                                  `已复制 ${r.copied} 首，跳过 ${r.skipped} 首`,
+                                  r.settings,
+                                  r.vocab,
+                                ].filter(Boolean).join(" · "),
                               })),
                             )
                             .catch((e: unknown) =>
@@ -1656,7 +1660,11 @@ export function SettingsModal({
                             .then((r) =>
                               setLegacy((s) => ({
                                 ...s,
-                                note: `已移动 ${r.copied} 首，跳过 ${r.skipped} 首`,
+                                note: [
+                                  `已移动 ${r.copied} 首，跳过 ${r.skipped} 首`,
+                                  r.settings,
+                                  r.vocab,
+                                ].filter(Boolean).join(" · "),
                               })),
                             )
                             .catch((e: unknown) =>

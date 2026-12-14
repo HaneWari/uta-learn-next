@@ -104,6 +104,7 @@ export const api = {
       skipped: number;
       packs: Record<string, string>;
       settings: string;
+      vocab: string;
     }>("/api/legacy/import", { path, move }),
 
   diagnosticsUrl: () => `${BASE}/api/diagnostics`,

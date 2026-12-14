@@ -155,3 +155,61 @@ class TestImport:
         saved = json.loads(
             (workspace / "localdata" / "settings.json").read_text(encoding="utf-8"))
         assert saved["proxy_mode"] == "off"
+
+    def test_api_settings_merge_into_an_existing_file(self, workspace):
+        old = make_install(workspace.parent / "old")
+        (old / "localdata" / "settings.json").write_text(
+            json.dumps({"llm_base_url": "https://old/v1",
+                        "llm_api_key": "sk-old",
+                        "llm_model": "old-model",
+                        "llm_effort": "low"}),
+            encoding="utf-8")
+        (workspace / "localdata").mkdir(parents=True, exist_ok=True)
+        (workspace / "localdata" / "settings.json").write_text(
+            '{"proxy_mode":"off"}', encoding="utf-8")
+        result = legacy_import.import_from(str(old))
+        assert "API" in result["settings"]
+        saved = json.loads(
+            (workspace / "localdata" / "settings.json").read_text(encoding="utf-8"))
+        assert saved["proxy_mode"] == "off"
+        assert saved["llm_base_url"] == "https://old/v1"
+        assert saved["llm_api_key"] == "sk-old"
+        assert saved["llm_model"] == "old-model"
+
+    def test_current_api_settings_win_over_the_old_ones(self, workspace):
+        old = make_install(workspace.parent / "old")
+        (old / "localdata" / "settings.json").write_text(
+            '{"llm_base_url":"https://old/v1"}', encoding="utf-8")
+        (workspace / "localdata").mkdir(parents=True, exist_ok=True)
+        (workspace / "localdata" / "settings.json").write_text(
+            '{"llm_base_url":"https://new/v1"}', encoding="utf-8")
+        legacy_import.import_from(str(old))
+        saved = json.loads(
+            (workspace / "localdata" / "settings.json").read_text(encoding="utf-8"))
+        assert saved["llm_base_url"] == "https://new/v1"
+
+    def test_the_word_book_is_copied(self, workspace):
+        old = make_install(workspace.parent / "old")
+        item = {"song": "song-a", "segment_id": 0, "text": "夢", "zh": "梦"}
+        (old / "localdata" / "_vocab.json").write_text(
+            json.dumps([item], ensure_ascii=False), encoding="utf-8")
+        result = legacy_import.import_from(str(old))
+        assert "生词本" in result["vocab"]
+        saved = json.loads(
+            (workspace / "localdata" / "_vocab.json").read_text(encoding="utf-8"))
+        assert [i["text"] for i in saved] == ["夢"]
+
+    def test_the_word_book_merges_without_duplicates(self, workspace):
+        old = make_install(workspace.parent / "old")
+        old_item = {"song": "song-a", "segment_id": 0, "text": "夢", "zh": "梦"}
+        new_item = {"song": "song-b", "segment_id": 1, "text": "花", "zh": "花"}
+        (old / "localdata" / "_vocab.json").write_text(
+            json.dumps([old_item], ensure_ascii=False), encoding="utf-8")
+        (workspace / "localdata").mkdir(parents=True, exist_ok=True)
+        (workspace / "localdata" / "_vocab.json").write_text(
+            json.dumps([old_item, new_item], ensure_ascii=False), encoding="utf-8")
+        result = legacy_import.import_from(str(old))
+        assert result["vocab"] == ""
+        saved = json.loads(
+            (workspace / "localdata" / "_vocab.json").read_text(encoding="utf-8"))
+        assert [i["text"] for i in saved] == ["夢", "花"]

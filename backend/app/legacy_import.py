@@ -25,6 +25,10 @@ from app.paths import APP_ROOT, DATA_DIR
 SKIP = {"_uploads", "_ui", "_cache", "_lyrics", "_diagnostics", ".jobs.json",
         "settings.json", "logs"}
 
+# 旧安装里的 API 接入配置。新安装已经有 settings.json 时也不能整份覆盖,
+# 但用户填过的 Base URL / Key / 模型必须跟过来,否则要重新配一遍。
+LLM_KEYS = ("llm_base_url", "llm_api_key", "llm_model", "llm_effort")
+
 
 def _is_dataset(folder: Path) -> bool:
     return (folder / "song_data.json").is_file()
@@ -218,6 +222,74 @@ def _clean(value: str) -> str:
     return re.sub(r"[^0-9.]", "", value).strip(".")
 
 
+def _merge_llm_settings(old: dict, current: dict) -> bool:
+    changed = False
+    for key in LLM_KEYS:
+        value = old.get(key)
+        if value in (None, "") or current.get(key) not in (None, ""):
+            continue
+        current[key] = value
+        changed = True
+    return changed
+
+
+def _vocab_key(item: dict) -> str:
+    return f"{item.get('song', '')}/{item.get('segment_id', '')}/{item.get('text', '')}"
+
+
+def _import_vocab(src: Path, dest: Path, move: bool) -> str:
+    """把旧安装的 `_vocab.json` 合并进生词本。
+
+    生词本在 `localdata/` 根目录,不在任何歌曲子目录里,原来的歌曲循环不会
+    碰到它。重复的条目以当前安装为准,旧条目只补新。
+    """
+    source = src / "localdata" / "_vocab.json"
+    if not source.is_file():
+        return ""
+    try:
+        old = json.loads(source.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    if not isinstance(old, list):
+        return ""
+    if not dest.exists():
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        if move:
+            shutil.move(str(source), str(dest))
+        else:
+            shutil.copy2(source, dest)
+        return f"生词本 {len(old)} 条"
+
+    try:
+        current = json.loads(dest.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        current = []
+    if not isinstance(current, list):
+        current = []
+    seen = {_vocab_key(item) for item in current if isinstance(item, dict)}
+    added = 0
+    for item in old:
+        if not isinstance(item, dict):
+            continue
+        key = _vocab_key(item)
+        if key in seen:
+            continue
+        seen.add(key)
+        current.append(item)
+        added += 1
+    if added:
+        tmp = dest.with_suffix(".json.tmp")
+        tmp.write_text(
+            json.dumps(current, ensure_ascii=False, indent=1), encoding="utf-8")
+        os.replace(tmp, dest)
+    if move:
+        try:
+            source.unlink()
+        except OSError:
+            pass
+    return f"生词本新增 {added} 条" if added else ""
+
+
 def import_from(source: str, move: bool = False) -> dict:
     """Copy or move one candidate's data into this install."""
     src = Path(source).resolve()
@@ -264,13 +336,33 @@ def import_from(source: str, move: bool = False) -> dict:
             shutil.copytree(origin, dest, dirs_exist_ok=True)
         packs[name] = "已导入"
 
-    # the old settings are worth keeping when this install has none yet
+    # the old settings are worth keeping when this install has none yet; with
+    # an existing file, only merge the API keys so a configured upstream keeps
+    # working without overwriting newer display/proxy choices.
     settings_src = src / "localdata" / "settings.json"
     settings_dest = DATA_DIR / "settings.json"
     settings_note = ""
-    if settings_src.is_file() and not settings_dest.exists():
-        shutil.copy2(settings_src, settings_dest)
-        settings_note = "已沿用旧设置的代理与显示偏好"
+    if settings_src.is_file():
+        if not settings_dest.exists():
+            settings_dest.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(settings_src, settings_dest)
+            settings_note = "已沿用旧设置的代理、显示偏好与 API 配置"
+        else:
+            try:
+                old = json.loads(settings_src.read_text(encoding="utf-8"))
+                current = json.loads(settings_dest.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                old, current = {}, {}
+            if isinstance(old, dict) and isinstance(current, dict) \
+                    and _merge_llm_settings(old, current):
+                tmp = settings_dest.with_suffix(".json.tmp")
+                tmp.write_text(
+                    json.dumps(current, ensure_ascii=False, indent=2),
+                    encoding="utf-8")
+                os.replace(tmp, settings_dest)
+                settings_note = "已同步旧版 API 配置"
+
+    vocab_note = _import_vocab(src, DATA_DIR / "_vocab.json", move)
 
     return {"copied": copied, "skipped": skipped, "packs": packs,
-            "settings": settings_note, "source": str(src)}
+            "settings": settings_note, "vocab": vocab_note, "source": str(src)}
