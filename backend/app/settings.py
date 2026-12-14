@@ -44,7 +44,7 @@ DEFAULTS: dict[str, Any] = {
     # 界面文字固定走霞鹜文楷,日文 UI 固定走 Klee One。
     "default_jp_font": "round",      # klee | hand | round | serif | sans
     "default_zh_font": "wenkai",     # wenkai | hand | round | serif | sans
-    "karaoke_jp_font": "hand",       # klee | hand | round | serif | sans
+    "karaoke_jp_font": "round",      # klee | hand | round | serif | sans
     "karaoke_zh_font": "wenkai",     # wenkai | hand | round | serif | sans
     # 字号以 px 计,全曲固定;超长句由布局折行或分句
     "default_lyric_size": 78,

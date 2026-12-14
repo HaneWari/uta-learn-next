@@ -34,7 +34,7 @@ class TestDefaults:
         data = settings.load()
         assert data["default_jp_font"] == "round"
         assert data["default_zh_font"] == "wenkai"
-        assert data["karaoke_jp_font"] == "hand"
+        assert data["karaoke_jp_font"] == "round"
         assert data["karaoke_zh_font"] == "wenkai"
 
 

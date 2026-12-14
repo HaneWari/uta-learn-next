@@ -301,6 +301,11 @@ body {
   display: inline-block;
   white-space: pre;
   color: #241c14;
+  /* background-clip:text 只画在字的盒子里。英文的 g / y 尾巴会伸出
+     1.06 的行高,高亮后就被裁掉;用 padding 扩出绘制区,再用负 margin
+     抵掉,排版位置保持不变。 */
+  padding: 0 0.06em 0.18em;
+  margin: 0 -0.06em -0.18em;
 }
 
 .ch.sung {
@@ -1526,37 +1531,37 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
    这里只放大这几种“外框”元素,字幕字号仍由用户设置决定。 */
 @media (orientation: portrait) {
   .app.render-mode .stage-title-main {
-    font-size: 34px;
+    font-size: 40px;
   }
   .app.render-mode .stage-title-artist {
-    font-size: 21px;
+    font-size: 23px;
   }
   .app.render-mode .progress {
-    height: 26px;
+    height: 30px;
   }
   .app.render-mode .progress .track,
   .app.render-mode .progress .fill {
-    height: 6px;
-    border-radius: 3px;
+    height: 7px;
+    border-radius: 4px;
   }
   .app.render-mode .progress .knob {
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
   }
   .app.render-mode .time {
-    font-size: 18px;
+    font-size: 20px;
   }
-  /* 竖屏卡片仍保持一行四张,但屏幕物理尺寸只有 1080,按桌面字号会显得
-     又小又挤。卡片本身加高,头词/读音/释义整体放大约三成。 */
+  /* 1080 宽的竖屏只放得下 3 张卡,仍按“四张一行”的宽度会把左右空出
+     一大截,字也被压得很小。竖屏成片固定用 3 张一行的卡宽(与数量无关),
+     再加高卡片、放大头词/读音/释义。 */
   .app.render-mode .vocab {
-    --vw-scale: 1.28;
-    /* 竖屏时把卡片栏的左右留白收窄,给四张固定宽度的卡片更多正文空间;
-       导出页没有右键交互,不需要留出点击热区。 */
+    --vw-scale: 1.5;
     padding-left: 16px;
     padding-right: 16px;
   }
   .app.render-mode .vcard {
-    --vcard-h: 172px;
+    flex: 0 0 calc((100% - 2 * var(--vgap)) / 3);
+    --vcard-h: 200px;
     padding-left: 12px;
     padding-right: 12px;
   }
@@ -1567,16 +1572,19 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
     row-gap: 4px;
   }
   .app.render-mode .vcard .vkana {
-    font-size: 17px;
-  }
-  .app.render-mode .vcard .vp {
-    font-size: 14px;
-  }
-  .app.render-mode .vcard .vzh {
     font-size: 19px;
   }
+  .app.render-mode .vcard .vp {
+    font-size: 16px;
+  }
+  .app.render-mode .vcard .vzh {
+    font-size: 22px;
+  }
   .app.render-mode .vcard .vtag {
-    font-size: 13px;
+    font-size: 14px;
+  }
+  .app.render-mode .vcard .vroma {
+    font-size: 16px;
   }
   .app.render-mode .curtain-mark {
     width: 104px;

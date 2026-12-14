@@ -28,7 +28,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   karaoke_bg_blur: 0,
   default_jp_font: "round",
   default_zh_font: "wenkai",
-  karaoke_jp_font: "hand",
+  karaoke_jp_font: "round",
   karaoke_zh_font: "wenkai",
   default_lyric_size: 78,
   default_furigana_size: 36,
