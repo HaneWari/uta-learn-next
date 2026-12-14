@@ -60,6 +60,7 @@ export default function App() {
     songData,
     error,
     loading,
+    reload: reloadSong,
     patch: patchSegment,
     setTimeOffset,
     setTransHidden,
@@ -425,7 +426,14 @@ export default function App() {
         />
       )}
 
-      {settingsOpen && <SettingsModal onClose={() => setSettingsOpen(false)} />}
+      {settingsOpen && (
+        <SettingsModal
+          onClose={() => setSettingsOpen(false)}
+          song={song}
+          songTitle={songData?.meta.title || song || ""}
+          onGenerated={reloadSong}
+        />
+      )}
       {updOpen && updInfo && (
         <UpdateDialog
           info={updInfo}

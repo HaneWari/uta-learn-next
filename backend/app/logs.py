@@ -29,6 +29,9 @@ LOG_FILE = LOG_DIR / "utalearn.log"
 MAX_BYTES = 2 * 1024 * 1024
 BACKUPS = 5
 
+# 诊断包是发给别人的:API Key 只能留下"已设置"这个事实。
+_SECRET_KEYS = ("llm_api_key",)
+
 _USER_PATTERNS = (
     re.compile(r"([A-Za-z]:[\\/]Users[\\/])[^\\/\r\n\"']+", re.IGNORECASE),
     re.compile(r"(/home/)[^/\r\n\"']+"),
@@ -101,7 +104,8 @@ def environment() -> dict:
             "chromium": packs.chromium_installed(),
         },
         "settings": {
-            k: v for k, v in settings.load().items()
+            k: (v if k not in _SECRET_KEYS else ("<已设置>" if v else ""))
+            for k, v in settings.load().items()
             # never ship the install id or anything network-identifying
             if k not in ("install_id", "telemetry_last_day")
         },

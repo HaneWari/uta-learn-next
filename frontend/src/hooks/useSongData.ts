@@ -26,26 +26,43 @@ export function useSongData(song: string | null) {
   const transHiddenRef = useRef<(h: boolean, p: boolean) => void>(() => {});
   const patchViewRef = useRef<(v: Record<string, boolean>) => void>(() => {});
 
+  const load = useCallback(
+    (target: string, signal?: { alive: boolean }) =>
+      fetch(`/api/songs/${encodeURIComponent(target)}`, { cache: "no-store" })
+        .then((res) => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then((data) => {
+          if (!signal || signal.alive) setResult({ song: target, data });
+        })
+        .catch((err) => {
+          if (!signal || signal.alive) setResult({ song: target, error: err.message });
+        }),
+    [],
+  );
+
   useEffect(() => {
     if (!song) return;
-    let alive = true;
-
-    fetch(`/api/songs/${encodeURIComponent(song)}`, { cache: "no-store" })
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
-      })
-      .then((data) => {
-        if (alive) setResult({ song, data });
-      })
-      .catch((err) => {
-        if (alive) setResult({ song, error: err.message });
-      });
-
+    const signal = { alive: true };
+    void load(song, signal);
     return () => {
-      alive = false;
+      signal.alive = false;
     };
-  }, [song]);
+  }, [song, load]);
+
+  /**
+   * Re-read the dataset from disk.
+   *
+   * Something outside the stage rewrote it — an LLM pass writing cards or
+   * translations straight into `song_data.json` — and the in-memory copy is
+   * stale. The refetch is keyed by song, so a song switch mid-flight can never
+   * land the previous dataset on screen.
+   */
+  const reload = useCallback(async () => {
+    if (!song) return;
+    await load(song);
+  }, [song, load]);
 
   const current = result && result.song === song ? result : null;
   const songData = current?.data ?? null;
@@ -195,5 +212,14 @@ export function useSongData(song: string | null) {
     patchViewRef.current = patchView;
   }, [patch, setTimeOffset, setTransHidden, patchView]);
 
-  return { songData, error, loading, patch, setTimeOffset, setTransHidden, patchView };
+  return {
+    songData,
+    error,
+    loading,
+    reload,
+    patch,
+    setTimeOffset,
+    setTransHidden,
+    patchView,
+  };
 }

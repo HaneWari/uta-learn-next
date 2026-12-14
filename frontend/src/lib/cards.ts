@@ -103,6 +103,28 @@ export function computeCards(
     w,
   }));
 
+  // A hand-made (or LLM-generated) card takes the place of the generated card
+  // for the same word instead of sitting beside it — otherwise the row shows
+  // the same word twice. It inherits the generated card's slot, so the row
+  // stays in reading order; an extra that matches no generated word is
+  // appended as before.
+  const extraByText = new Map<string, VocabCardData>();
+  for (const card of extraCards) {
+    if (card.w.text && !extraByText.has(card.w.text)) {
+      extraByText.set(card.w.text, card);
+    }
+  }
+  const usedExtra = new Set<string>();
+  const wordCards: VocabCardData[] = genCards.map((card) => {
+    const twin = extraByText.get(card.w.text);
+    if (!twin || usedExtra.has(twin.key)) return card;
+    usedExtra.add(twin.key);
+    return twin;
+  });
+  for (const card of extraCards) {
+    if (!usedExtra.has(card.key)) wordCards.push(card);
+  }
+
   const grammar: GrammarCardData[] = [
     ...(segment.grammar ?? [])
       .filter((g) => !gov.remove.includes(g.id))
@@ -128,7 +150,7 @@ export function computeCards(
   // One ordering for the whole row. Newer saves store every card's `key`
   // (`w${index}` / `wx${i}` / `g-${id}` / `gx${i}`); older saves only listed
   // generated word indexes, which are normalised to `w${index}` keys first.
-  const all: CardData[] = [...genCards, ...extraCards, ...grammar];
+  const all: CardData[] = [...wordCards, ...grammar];
   const byKey = new Map(all.map((c) => [c.key, c] as const));
   const defaultKeys = all.map((c) => c.key);
   const storedKeys = ov.order.map((o) =>

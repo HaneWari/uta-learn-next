@@ -18,6 +18,7 @@ type Group =
   | "export"
   | "network"
   | "data"
+  | "experimental"
   | "about";
 
 const GROUPS: { id: Group; label: string }[] = [
@@ -27,6 +28,7 @@ const GROUPS: { id: Group; label: string }[] = [
   { id: "export", label: "导出" },
   { id: "network", label: "网络与扩展包" },
   { id: "data", label: "数据与恢复" },
+  { id: "experimental", label: "实验性功能" },
   { id: "about", label: "应用与关于" },
 ];
 
@@ -506,7 +508,19 @@ function ColorRow({
   );
 }
 
-export function SettingsModal({ onClose }: { onClose: () => void }) {
+export function SettingsModal({
+  onClose,
+  song,
+  songTitle,
+  onGenerated,
+}: {
+  onClose: () => void;
+  /** 当前曲目：生成词条卡片/翻译要作用在它上面；没有则按钮禁用 */
+  song?: string | null;
+  songTitle?: string;
+  /** 生成结束后调用：外部 LLM 直接改了 song_data.json，舞台要重新读一遍 */
+  onGenerated?: () => void | Promise<void>;
+}) {
   const [settings, update] = useSettings();
   const [group, setGroup] = useState<Group>(() => {
     const saved = window.localStorage.getItem("uln.settings.group");
@@ -531,6 +545,15 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
   const [confirmRemove, setConfirmRemove] = useState<PackStatus["key"] | null>(null);
   const [proxyNote, setProxyNote] = useState<string | null>(null);
   const [testing, setTesting] = useState(false);
+  /* 实验性 → 自定义 API 接入 */
+  const [llmModels, setLlmModels] = useState<string[]>([]);
+  const [llmProbing, setLlmProbing] = useState(false);
+  const [llmNote, setLlmNote] = useState<string | null>(null);
+  const [llmBusy, setLlmBusy] = useState<"test" | "cards" | "translate" | null>(
+    null,
+  );
+  const [llmPct, setLlmPct] = useState(0);
+  const [llmStage, setLlmStage] = useState("");
   /* legacy data import (§5.5.3) */
   const [legacy, setLegacy] = useState<{
     scanning: boolean;
@@ -686,6 +709,99 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
         checking: false,
         error: e instanceof Error ? e.message : String(e),
       }));
+    }
+  }
+
+  /* ---------- 实验性:自定义 API 接入 ---------- */
+
+  /** 表单里当前的值;设置是乐观写入的,请求要带表单值而不是等落盘。 */
+  const llmConfig = () => ({
+    base_url: settings.llm_base_url.trim(),
+    api_key: settings.llm_api_key.trim(),
+    model: settings.llm_model.trim(),
+    effort: settings.llm_effort,
+  });
+
+  /** 地址或密钥一变就重新探测模型列表;列表为空时用户仍可手填模型 ID。 */
+  const probeLlmModels = useCallback(async () => {
+    const base = settings.llm_base_url.trim();
+    const key = settings.llm_api_key.trim();
+    if (!base || !key) {
+      setLlmModels([]);
+      return;
+    }
+    setLlmProbing(true);
+    try {
+      const r = await api.llmModels(base, key);
+      setLlmModels(r.models);
+      // 模型 ID 还空着就直接选第一个,省掉一次手填
+      if (r.models.length && !settings.llm_model.trim()) {
+        update({ llm_model: r.models[0] });
+      }
+    } catch {
+      // 探测失败不弹错:很多自建端点根本没有 /models,手填模型 ID 照样能用
+      setLlmModels([]);
+    } finally {
+      setLlmProbing(false);
+    }
+  }, [settings.llm_base_url, settings.llm_api_key, settings.llm_model, update]);
+
+  // 填好地址和密钥后自动探测;停止输入 600ms 再发,避免每敲一个字符就请求一次
+  useEffect(() => {
+    if (group !== "experimental") return;
+    if (!settings.llm_base_url.trim() || !settings.llm_api_key.trim()) {
+      setLlmModels([]);
+      return;
+    }
+    const t = setTimeout(() => void probeLlmModels(), 600);
+    return () => clearTimeout(t);
+    // 探测只依赖地址与密钥:模型 ID 变了不需要再问一次
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [group, settings.llm_base_url, settings.llm_api_key]);
+
+  async function testLlm() {
+    setLlmBusy("test");
+    setLlmNote(null);
+    try {
+      const r = await api.llmTest(llmConfig());
+      setLlmNote(`连接成功（${r.model}），上游回复：${r.reply || "（空）"}`);
+    } catch (e) {
+      setLlmNote(`连接失败：${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setLlmBusy(null);
+    }
+  }
+
+  async function generateLlm(kind: "cards" | "translate") {
+    if (!song) return;
+    setLlmBusy(kind);
+    setLlmNote(null);
+    setLlmPct(0);
+    setLlmStage("");
+    try {
+      const { job_id } =
+        kind === "cards"
+          ? await api.llmCards(song, llmConfig())
+          : await api.llmTranslate(song, llmConfig());
+      const done = await waitForJob(job_id, (j) => {
+        setLlmPct(Math.round(j.progress * 100));
+        setLlmStage(j.message);
+      });
+      if (done.status !== "done") {
+        throw new Error(done.error || "生成失败");
+      }
+      // 外部 LLM 直接改了 song_data.json,舞台里的那份内存副本已经过期
+      await onGenerated?.();
+      const r = done.result as { lines?: number; cards?: number } | null;
+      setLlmNote(
+        kind === "cards"
+          ? `已写入 ${r?.lines ?? 0} 行、共 ${r?.cards ?? 0} 张词条卡片`
+          : `已写入 ${r?.lines ?? 0} 行翻译`,
+      );
+    } catch (e) {
+      setLlmNote(`生成失败：${e instanceof Error ? e.message : String(e)}`);
+    } finally {
+      setLlmBusy(null);
     }
   }
 
@@ -1574,6 +1690,118 @@ export function SettingsModal({ onClose }: { onClose: () => void }) {
                       恢复默认
                     </button>
                   </div>
+                </Section>
+              </>
+            )}
+
+            {group === "experimental" && (
+              <>
+                <Section
+                  title="自定义 API 接入"
+                  hint="可调用外部LLM生成当前曲目的词条卡片及翻译"
+                >
+                  <div className="setrow">
+                    <span className="setlabel">Base URL</span>
+                    <input
+                      className="setinput"
+                      placeholder="https://api.openai.com/v1"
+                      spellCheck={false}
+                      value={settings.llm_base_url}
+                      onChange={(e) => update({ llm_base_url: e.target.value })}
+                    />
+                  </div>
+                  <div className="setrow">
+                    <span className="setlabel">API Key</span>
+                    <input
+                      className="setinput"
+                      type="password"
+                      placeholder="sk-..."
+                      spellCheck={false}
+                      value={settings.llm_api_key}
+                      onChange={(e) => update({ llm_api_key: e.target.value })}
+                    />
+                  </div>
+                  <div className="setrow">
+                    <span className="setlabel">
+                      模型 ID
+                      {llmProbing && <span className="sethint">正在获取模型列表…</span>}
+                    </span>
+                    <input
+                      className="setinput"
+                      list="llm-model-list"
+                      placeholder="gpt-4o-mini"
+                      spellCheck={false}
+                      value={settings.llm_model}
+                      onChange={(e) => update({ llm_model: e.target.value })}
+                    />
+                    <datalist id="llm-model-list">
+                      {llmModels.map((m) => (
+                        <option key={m} value={m} />
+                      ))}
+                    </datalist>
+                  </div>
+                  <div className="setrow">
+                    <span className="setlabel">推理强度</span>
+                    <input
+                      className="setinput"
+                      list="llm-effort-list"
+                      placeholder="medium"
+                      spellCheck={false}
+                      value={settings.llm_effort}
+                      onChange={(e) => update({ llm_effort: e.target.value })}
+                    />
+                    <datalist id="llm-effort-list">
+                      <option value="minimal" />
+                      <option value="low" />
+                      <option value="medium" />
+                      <option value="high" />
+                    </datalist>
+                  </div>
+                  <div className="setrow">
+                    <span className="setlabel">测试连接</span>
+                    <button
+                      className="btn"
+                      onClick={() => void testLlm()}
+                      disabled={llmBusy !== null}
+                    >
+                      {llmBusy === "test" ? "测试中…" : "测试"}
+                    </button>
+                  </div>
+                </Section>
+                <Section title="生成">
+                  <div className="setrow">
+                    <span className="setlabel">
+                      当前曲目
+                      <span className="sethint">
+                        {song
+                          ? songTitle || song
+                          : "先在播放页打开一首歌"}
+                      </span>
+                    </span>
+                    <div className="llm-actions">
+                      <button
+                        className="btn"
+                        onClick={() => void generateLlm("cards")}
+                        disabled={!song || llmBusy !== null}
+                      >
+                        {llmBusy === "cards" ? "生成中…" : "生成词条卡片"}
+                      </button>
+                      <button
+                        className="btn"
+                        onClick={() => void generateLlm("translate")}
+                        disabled={!song || llmBusy !== null}
+                      >
+                        {llmBusy === "translate" ? "生成中…" : "生成翻译"}
+                      </button>
+                    </div>
+                  </div>
+                  {llmBusy && llmBusy !== "test" && (
+                    <p className="setnote">
+                      {llmStage ? `${llmStage} ` : ""}
+                      {llmPct}%
+                    </p>
+                  )}
+                  {llmNote && <p className="setnote">{llmNote}</p>}
                 </Section>
               </>
             )}

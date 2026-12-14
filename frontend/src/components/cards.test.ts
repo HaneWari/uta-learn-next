@@ -182,6 +182,36 @@ describe("computeCards", () => {
     expect(cards.map((c) => c.key)).toEqual(["w0", "wx0"]);
   });
 
+  it("lets an extra card take the slot of the generated card for that word", () => {
+    const cards = computeCards(
+      segment({
+        words: fourWords,
+        vocab_override: { extra: [word("一", { zh: "LLM 译" })] },
+      }),
+      4,
+    );
+    // the row keeps its reading order and shows the word once
+    expect(cards.map((c) => (c.kind === "word" ? c.w.text : c.g.name))).toEqual([
+      "一",
+      "二",
+      "三",
+      "四",
+    ]);
+    expect(cards[0].key).toBe("wx0");
+    expect(cards[0].kind === "word" && cards[0].w.zh).toBe("LLM 译");
+  });
+
+  it("keeps an extra card that matches no generated word at the end", () => {
+    const cards = computeCards(
+      segment({
+        words: [fourWords[0]],
+        vocab_override: { extra: [word("手作り")] },
+      }),
+      4,
+    );
+    expect(cards.map((c) => c.key)).toEqual(["w0", "wx0"]);
+  });
+
   it("applies a per-word replacement to the displayed copy", () => {
     const cards = computeCards(
       segment({

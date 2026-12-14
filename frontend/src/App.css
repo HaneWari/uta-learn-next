@@ -3974,6 +3974,20 @@ html[data-theme="dark"] .legacy-card header {
   text-decoration: none;
 }
 
+/* 实验性 → 自定义 API 接入:两个生成按钮并排,窄窗口下换行 */
+.llm-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.llm-actions .btn {
+  font-size: calc(13px * var(--ui-scale, 1));
+  padding: 7px 15px;
+}
+
 .ab-band {
   position: absolute;
   top: 0;

@@ -3,6 +3,8 @@ import type {
   AppSettings,
   ExportEnv,
   Job,
+  LlmConfig,
+  LlmTestResult,
   PackStatus,
   SearchHit,
   SongSummary,
@@ -57,6 +59,21 @@ export const api = {
       headers: writeHeaders({ "content-type": "application/json" }),
       body: JSON.stringify(patch),
     }).then((r) => json<AppSettings>(r)),
+
+  /* 实验性:自定义 API 接入(外部 LLM) */
+  llmTest: (cfg: LlmConfig) => post<LlmTestResult>("/api/llm/test", cfg),
+
+  llmCards: (song: string, cfg: LlmConfig) =>
+    post<{ job_id: string }>("/api/llm/cards", { song, ...cfg }),
+
+  llmTranslate: (song: string, cfg: LlmConfig) =>
+    post<{ job_id: string }>("/api/llm/translate", { song, ...cfg }),
+
+  llmModels: (baseUrl: string, apiKey: string) =>
+    post<{ models: string[] }>("/api/llm/models", {
+      base_url: baseUrl,
+      api_key: apiKey,
+    }),
 
   testProxy: (proxyUrl?: string) =>
     post<{ ok: boolean; proxy: string | null; status?: number; error?: string }>(

@@ -36,7 +36,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app import guard, jobs, logs, telemetry
 from app.api import config as config_api
-from app.api import export_api, packs_api, settings_api, update_api
+from app.api import export_api, llm_api, packs_api, settings_api, update_api
 from app.api import songs as songs_api
 from app.api import stage as stage_api
 from app.datasets import prune_uploads
@@ -103,7 +103,7 @@ app = FastAPI(title="Uta Learn Next API", lifespan=lifespan)
 guard.install(app)
 for router in (config_api.router, songs_api.router, packs_api.router,
                export_api.router, settings_api.router, update_api.router,
-               stage_api.router):
+               stage_api.router, llm_api.router):
     app.include_router(router)
 
 # SPA last, so every /api route above wins over the static file fallback

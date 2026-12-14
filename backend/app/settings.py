@@ -101,6 +101,11 @@ DEFAULTS: dict[str, Any] = {
     # 导出
     "export_preset": "landscape",    # landscape | portrait | 4k
     "export_pages": 5,
+    # 实验性:自定义 API 接入(外部 LLM)。Key 只存在本机,诊断包会脱敏。
+    "llm_base_url": "",
+    "llm_api_key": "",
+    "llm_model": "",
+    "llm_effort": "medium",          # 用户自填,原样发给上游
     # 匿名统计
     "install_id": "",
     "telemetry_last_day": "",

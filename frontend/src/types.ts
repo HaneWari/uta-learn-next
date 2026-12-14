@@ -275,6 +275,12 @@ export interface AppSettings {
   proxy_url: string;
   export_preset: "landscape" | "portrait" | "4k";
   export_pages: number;
+  /** 实验性:自定义 API 接入(外部 LLM) */
+  llm_base_url: string;
+  llm_api_key: string;
+  llm_model: string;
+  /** 推理强度由用户自己填,原样发给上游 */
+  llm_effort: string;
   install_id: string;
   telemetry_last_day: string;
 }
@@ -288,6 +294,20 @@ export interface AboutInfo {
   paths: { app: string; data: string; exports: string };
   packs: { custom_lyrics: boolean; chromium: boolean };
   dev: boolean;
+}
+
+/** 实验性 → 自定义 API 接入:发给后端时带上的表单值 */
+export interface LlmConfig {
+  base_url: string;
+  api_key: string;
+  model: string;
+  effort: string;
+}
+
+export interface LlmTestResult {
+  ok: boolean;
+  model: string;
+  reply: string;
 }
 
 /** 设置 → 扩展包 的一行:装没装、占多大 */
