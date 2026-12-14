@@ -547,6 +547,7 @@ const toggleTrans = () => {
           <VocabCards
             segment={visibleSegments[syncState.displayIndex] ?? null}
             song={song}
+            songTitle={songData.meta.title}
             hidden={cardsHidden}
             onToggleHidden={toggleCards}
             transHidden={transHidden}

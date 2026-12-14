@@ -13,6 +13,7 @@ import type { CardData } from "../lib/cards";
 import { useSettings } from "../lib/settings";
 import { pushUndo } from "../lib/saveQueue";
 import { displayRomaji } from "../lib/romaji";
+import { api } from "../api";
 import { GrammarCard, VocabCard } from "./VocabCard";
 import { editToWord, grammarToEdit, wordToEdit } from "./cardEdit";
 import type { GrammarEdit, VocabEdit } from "./cardEdit";
@@ -52,12 +53,14 @@ export function VocabCards({
   transHidden = false,
   onToggleTrans,
   song,
+  songTitle,
   layers,
   onToggleLayer,
 }: {
   segment: Segment | null;
   /** needed by the undo stack so Ctrl+Z only reverts this song's edits */
   song?: string;
+  songTitle?: string;
   onPatch?: (patch: {
     vocab_override?: Segment["vocab_override"];
     grammar_extra?: Segment["grammar_extra"];
@@ -75,6 +78,10 @@ export function VocabCards({
   const budget = useCardBudget();
   const [settings] = useSettings();
   const [menu, setMenu] = useState<MenuState | null>(null);
+  const menuRef = useRef<HTMLDivElement | null>(null);
+  const [menuPos, setMenuPos] = useState<{ left: number; top: number } | null>(
+    null,
+  );
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [draft, setDraft] = useState<VocabEdit | GrammarEdit | null>(null);
   // freeze the row while a card is being edited so a field change that
@@ -196,6 +203,27 @@ export function VocabCards({
 
   const closeMenu = useCallback(() => setMenu(null), []);
 
+  // 菜单按点击位置展开,靠近窗口底边时向上翻,避免最后几项被裁掉。
+  useLayoutEffect(() => {
+    if (!menu) {
+      setMenuPos(null);
+      return;
+    }
+    const el = menuRef.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const left = Math.max(
+      8,
+      Math.min(menu.x, window.innerWidth - r.width - 8),
+    );
+    let top = menu.y;
+    if (top + r.height > window.innerHeight - 8) {
+      top = menu.y - r.height - 6;
+    }
+    top = Math.max(8, Math.min(top, window.innerHeight - r.height - 8));
+    setMenuPos({ left, top });
+  }, [menu]);
+
   // close the menu on the next click anywhere — window listeners are not
   // affected by the card's preventDefault, which is why it lives here
   useEffect(() => {
@@ -316,6 +344,11 @@ export function VocabCards({
     if (card.kind === "word") {
       const e = draft as VocabEdit;
       const w = editToWord(e);
+      // keep the LLM provenance marker: editing the wording must not make the
+      // row fall back to the dictionary cards that this pass replaced.
+      if ((card.w as WordTiming & { llm?: boolean }).llm) {
+        (w as WordTiming & { llm?: boolean }).llm = true;
+      }
       const next = {
         hide: [...ov.hide],
         replace: { ...ov.replace },
@@ -442,6 +475,32 @@ export function VocabCards({
     setMenu({ x: e.clientX, y: e.clientY, target: card });
   }
 
+  async function addToBook(card: CardData) {
+    if (card.kind !== "word") return;
+    const w = card.w;
+    const text = (w.text || w.lemma || "").trim();
+    if (!text || !song || !segment) return;
+    closeMenu();
+    try {
+      await api.addVocab({
+        song,
+        song_title: songTitle ?? "",
+        segment_id: segment.id,
+        text,
+        kana: w.lemma_kana ?? w.kana ?? "",
+        romaji: displayRomaji(w, settings),
+        pos: w.pos ?? "",
+        jlpt: w.jlpt ?? "",
+        zh: w.zh ?? "",
+        line: segment.text,
+        at: segment.start,
+      });
+      setHint(`已把「${text}」加入生词本`);
+    } catch (e) {
+      setHint(e instanceof Error ? e.message : String(e));
+    }
+  }
+
   return (
     <>
       <div
@@ -538,20 +597,26 @@ export function VocabCards({
 
       {menu && (
         <div
+          ref={menuRef}
           className="ctx-menu"
-          style={{ left: menu.x, top: menu.y }}
+          style={{
+            left: menuPos?.left ?? menu.x,
+            top: menuPos?.top ?? menu.y,
+            visibility: menuPos ? "visible" : "hidden",
+          }}
           role="menu"
           onMouseDown={(e) => e.stopPropagation()}
         >
           {menu.target ? (
             <>
-              <div className="ctx-hint">
-                删除「
-                {menu.target.kind === "word"
-                  ? wordToEdit(menu.target.w).text
-                  : menu.target.g.name}
-                」？
-              </div>
+              {menu.target.kind === "word" && (
+                <button
+                  className="ctx-item"
+                  onClick={() => void addToBook(menu.target!)}
+                >
+                  加入生词本
+                </button>
+              )}
               <button
                 className="ctx-item danger"
                 onClick={() => removeCard(menu.target!)}

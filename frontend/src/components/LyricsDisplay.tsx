@@ -6,6 +6,7 @@ import { displayRomaji } from "../lib/romaji";
 import { JP_FONT_STACK, ZH_FONT_STACK } from "../lib/fonts";
 import { useSettings } from "../lib/settings";
 import { effectiveWords } from "../lib/words";
+import { lookupWordCard } from "../lib/cards";
 import { shownRomaji, shownText, shownZh } from "../lib/lyricText";
 import { charState } from "../lib/charState";
 import type { WordHit } from "./WordPopover";
@@ -341,13 +342,15 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
                       pickTimerRef={pickTimerRef}
                       onPick={
                         onWordClick && cur
-                          ? (word, e) =>
+                          ? (word, e) => {
+                              const resolved = lookupWordCard(cur, word, i);
                               onWordClick({
-                                word,
+                                word: resolved,
                                 segment: cur,
                                 x: e.clientX,
                                 y: e.clientY,
-                              })
+                              });
+                            }
                           : undefined
                       }
                     />

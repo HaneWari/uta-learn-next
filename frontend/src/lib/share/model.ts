@@ -6,7 +6,7 @@
 
 import type { AppSettings, Segment, SongData } from "../../types";
 import { rubyGroups } from "../../furigana";
-import { pickWords } from "../cards";
+import { visibleWordCards } from "../cards";
 import { JP_FONT_ORDER, ZH_FONT_ORDER } from "../fonts";
 import { shownRomaji, shownText, shownZh } from "../lyricText";
 import { effectiveWords } from "../words";
@@ -358,9 +358,10 @@ function runsFor(seg: Segment, showRuby: boolean): ShareRun[] {
 function vocabOf(seg: Segment): ShareVocab[] {
   const out: ShareVocab[] = [];
   const seen = new Set<string>();
-  // 编辑过的行要按它自己的词表挑词,不能继续从旧的对齐结果里拿。
-  const words = effectiveWords(seg);
-  for (const word of pickWords({ ...seg, words }, 4, 0)) {
+  // 分享卡读的是舞台上真正显示的那一行卡:LLM 生成后整行以它为准,
+  // 不能再从旧分词里挑,否则会把 LLM 替换掉的词又画回来。
+  for (const card of visibleWordCards(seg, 4)) {
+    const word = card.w;
     const zh = (word.zh ?? "").trim();
     const text = (word.text ?? "").trim();
     if (!zh || !text || seen.has(text)) continue;

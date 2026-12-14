@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   computeCardBudget,
   computeCards,
+  lookupWordCard,
   pickWords,
   reorderPreview,
 } from "../lib/cards";
@@ -88,6 +89,38 @@ describe("pickWords", () => {
   it("returns nothing for a missing segment", () => {
     expect(pickWords(null, 4)).toEqual([]);
     expect(computeCards(null, 4)).toEqual([]);
+  });
+});
+
+describe("lookupWordCard", () => {
+  it("returns the whole LLM term when the tokenizer split it", () => {
+    const words = [
+      word("生き", { start: 0, end: 1 }),
+      word("る", { start: 1, end: 2 }),
+    ];
+    const seg = segment({
+      text: "生きる",
+      words,
+      vocab_override: {
+        hide: [0, 1],
+        extra: [
+          {
+            ...word("生きる", {
+              start: 0,
+              end: 2,
+              kana: "いきる",
+              zh: "活着",
+            }),
+            llm: true,
+          } as WordTiming,
+        ],
+        order: ["wx0"],
+      },
+    });
+    const hit = lookupWordCard(seg, words[1], 1);
+    expect(hit.text).toBe("生きる");
+    expect(hit.zh).toBe("活着");
+    expect([hit.start, hit.end]).toEqual([0, 2]);
   });
 });
 

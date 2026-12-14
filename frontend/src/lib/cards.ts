@@ -1,4 +1,5 @@
 import type { GrammarHit, Segment, WordTiming } from "../types";
+import { effectiveWords } from "./words";
 
 /**
  * Pure card logic: which words earn a card, how overrides reshape the row, and
@@ -70,6 +71,89 @@ export function normGrammar(ov?: Segment["grammar_extra"]) {
     replace: ov?.replace ?? {},
     extra: ov?.extra ?? [],
   };
+}
+
+/** Cards written by a custom-API pass. */
+export function llmWordCards(segment: Segment): VocabCardData[] {
+  return normOverride(segment.vocab_override).extra
+    .filter((w) => (w as WordTiming & { llm?: boolean }).llm)
+    .map((w, i) => ({
+      key: `wx${i}`,
+      kind: "word" as const,
+      id: EXTRA_BASE + i,
+      w,
+    }));
+}
+
+/** The word cards actually on screen, in row order. */
+export function visibleWordCards(
+  segment: Segment,
+  budget = 4,
+): VocabCardData[] {
+  // A generated pass is authoritative even if the line was edited afterwards
+  // and the old `hide` indexes no longer cover every token.
+  const llm = llmWordCards(segment);
+  if (llm.length) return llm.slice(0, budget);
+  const words = effectiveWords(segment);
+  return computeCards({ ...segment, words }, budget).filter(
+    (card): card is VocabCardData => card.kind === "word",
+  );
+}
+
+/**
+ * Resolve a click on a rendered token to the vocabulary entry that owns it.
+ *
+ * LLM cards are whole terms ("生きる") while the local tokenizer may split
+ * them ("生き" + "る"). Looking up only the clicked token would then show a
+ * fragment of the term. Match the card's text against the line and, when it
+ * covers the clicked token, return the whole card with the token span's times.
+ */
+export function lookupWordCard(
+  segment: Segment,
+  word: WordTiming,
+  wordIndex: number,
+): WordTiming {
+  const words = effectiveWords(segment);
+  const starts: number[] = [];
+  let joined = "";
+  for (const w of words) {
+    starts.push(joined.length);
+    joined += w.text ?? "";
+  }
+  const clickedStart = starts[wordIndex] ?? 0;
+  const clickedEnd = clickedStart + (word.text ?? "").length;
+
+  let best: { card: VocabCardData; at: number; overlap: number } | null = null;
+  for (const card of visibleWordCards(segment)) {
+    const text = card.w.text ?? "";
+    if (!text) continue;
+    let at = joined.indexOf(text);
+    while (at >= 0) {
+      const cardEnd = at + text.length;
+      const overlap =
+        Math.min(cardEnd, clickedEnd) - Math.max(at, clickedStart);
+      if (overlap > 0 && (!best || overlap > best.overlap ||
+          (overlap === best.overlap && text.length > best.card.w.text.length))) {
+        best = { card, at, overlap };
+      }
+      at = joined.indexOf(text, at + 1);
+    }
+  }
+  if (!best) return word;
+
+  const cardStart = best.at;
+  const cardEnd = best.at + (best.card.w.text ?? "").length;
+  let start = word.start;
+  let end = word.end;
+  for (let i = 0; i < words.length; i++) {
+    const tokenStart = starts[i];
+    const tokenEnd = tokenStart + (words[i].text ?? "").length;
+    if (tokenEnd > cardStart && tokenStart < cardEnd) {
+      if (i === 0 || tokenStart <= cardStart) start = words[i].start;
+      if (tokenEnd >= cardEnd) end = words[i].end;
+    }
+  }
+  return { ...best.card.w, start, end };
 }
 
 /** Merge generated picks + overrides into the final visible cards. */

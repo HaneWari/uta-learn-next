@@ -106,6 +106,37 @@ describe("buildShareDoc", () => {
     expect(doc.lines[0].vocab.length).toBeLessThanOrEqual(3);
   });
 
+  it("uses the LLM row instead of the replaced dictionary cards", () => {
+    const words = [
+      word("生き", "いき", "iki", 0, 0.5),
+      word("る", "る", "ru", 0.5, 1),
+    ];
+    const line = seg(0, "生きる", words, {
+      vocab_override: {
+        hide: [0, 1],
+        extra: [
+          {
+            text: "生きる",
+            kana: "いきる",
+            romaji: "ikiru",
+            zh: "活着",
+            jlpt: "N5",
+            content: true,
+            start: 0,
+            end: 1,
+            score: 0,
+          },
+        ],
+        order: ["wx0"],
+      },
+    });
+    const body = buildShareDoc(
+      { ...data(), segments: [line] },
+      { particle_reading: "pron", long_vowel: "ou" },
+    );
+    expect(body.lines[0].vocab.map((v) => v.text)).toEqual(["生きる"]);
+  });
+
   it("carries song metadata for the QR default", () => {
     expect(doc.title).toBe("東京の夜");
     expect(doc.artist).toBe("测试歌手");
