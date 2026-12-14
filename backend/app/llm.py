@@ -235,18 +235,33 @@ def lyric_lines(data: dict) -> list[Line]:
 
 CARD_SYSTEM = """你是日语歌词教学助手。用户会给你一首日文歌的歌词，每行一个 JSON 对象。
 请为每一行挑选最值得学习的词条，做成词条卡片。
-要求：
-1. 每行最多 4 个词条，按学习价值排序；优先选实词（名词、动词、形容词、副词），不要选助词、补助动词。
-2. 词条必须是该行歌词里真实出现的词。text 填歌中出现的形式，lemma 填词典原形（两者相同时填相同值）。
-3. kana 填平假名读音，romaji 填对应罗马音，pos 填词性（如 名词 / 动词 / 形容词 / 副词），zh 填简明中文释义，jlpt 填 N1–N5 或留空。
-4. 只输出 JSON，格式为：{"lines":[{"id":行号,"cards":[{"text":"","lemma":"","kana":"","romaji":"","pos":"","zh":"","jlpt":""}]}]}
-5. 每行都要出现在结果里；某行没有值得学的词就返回空数组。"""
+
+输出约束（必须严格遵守）：
+- 只输出一个完整的 JSON 对象。不要 Markdown 代码块，不要解释、前言、后记或注释。
+- 所有键和字符串都用英文双引号；不要尾随逗号；JSON 必须闭合。
+- 每行最多 4 个词条，按学习价值排序；优先实词（名词、动词、形容词、副词），不要选助词、补助动词。
+- 词条必须是该行歌词里连续出现的完整词或词组。不要把完整词拆成片断；如果同时选中一个词和它的子串，只保留完整词。
+- 宁可少选词条，也不要在输出到一半时截断 JSON。
+
+字段要求：
+- text：歌词中实际出现的形式；lemma：词典原形（相同时填相同值）。
+- kana：平假名读音；romaji：对应罗马音；pos：词性（如 名词 / 动词 / 形容词 / 副词）；
+  zh：简明中文释义；jlpt：N1–N5 或留空。
+
+只按这个结构输出：
+{"lines":[{"id":0,"cards":[{"text":"","lemma":"","kana":"","romaji":"","pos":"","zh":"","jlpt":""}]}]}
+每行都要出现在 lines 里；某行没有值得学的词就返回 "cards":[]。"""
 
 TRANSLATE_SYSTEM = """你是日语歌词翻译。用户会给你一首日文歌的歌词，每行一个 JSON 对象。
 请把每一行翻译成自然流畅的简体中文（歌词语气，不要逐词直译）。
-要求：
-1. 只输出 JSON，格式为：{"lines":[{"id":行号,"zh":"中文翻译"}]}
-2. 每行都要出现在结果里，并且只翻译对应的这一行。"""
+
+输出约束（必须严格遵守）：
+- 只输出一个完整的 JSON 对象。不要 Markdown 代码块，不要解释、前言、后记或注释。
+- 所有键和字符串都用英文双引号；不要尾随逗号；JSON 必须闭合。
+- 每行都要出现在结果里，并且只翻译对应的这一行；宁可翻译得短一些，也不要截断 JSON。
+
+只按这个结构输出：
+{"lines":[{"id":0,"zh":"中文翻译"}]}"""
 
 
 def _line_payload(lines: list[Line]) -> str:
@@ -254,23 +269,53 @@ def _line_payload(lines: list[Line]) -> str:
                       ensure_ascii=False)
 
 
+def _request_json(system: str, payload: str, *, max_tokens: int,
+                  cfg: dict[str, Any] | None = None) -> Any:
+    """请求并解析 JSON；格式错误时带着明确的修复要求重试一次。
+
+    推理强度调低后，部分模型会省掉 JSON 结构或把回复截断。一次重试比直接
+    把“没有可解析的 JSON”抛给用户更稳，也不会把上一段坏输出继续喂回去。
+    """
+    messages = [
+        {"role": "system", "content": system},
+        {"role": "user", "content": payload},
+    ]
+    first_error: LlmError | None = None
+    for attempt in range(2):
+        # 第一次按常规输出上限;只有真的解析失败才把上限翻倍重试。这样
+        # 不认识更大 max_tokens 的旧接口不会在第一次就拒绝请求。
+        limit = max_tokens if attempt == 0 else min(8192, max_tokens * 2)
+        text = chat(messages, max_tokens=limit, cfg=cfg)
+        try:
+            return parse_json(text)
+        except LlmError as e:
+            first_error = e
+            if attempt:
+                break
+            messages = messages + [{
+                "role": "user",
+                "content": (
+                    "你上一次回复无法解析为 JSON。请只重新输出完整的 JSON 对象，"
+                    "不要任何解释或代码块；如果内容较长，可以减少词条数量，"
+                    "但必须保证 JSON 完整闭合。"
+                ),
+            }]
+    raise LlmError(str(first_error) if first_error else "上游没有返回可解析的 JSON")
+
+
 def request_cards(lines: list[Line], cfg: dict[str, Any] | None = None) -> list[dict]:
     """让上游为每行挑选词条，返回 `[{id, cards:[...]}]`。"""
-    text = chat([
-        {"role": "system", "content": CARD_SYSTEM},
-        {"role": "user", "content": _line_payload(lines)},
-    ], cfg=cfg)
-    return _rows(parse_json(text), "cards")
+    parsed = _request_json(
+        CARD_SYSTEM, _line_payload(lines), max_tokens=4096, cfg=cfg)
+    return _rows(parsed, "cards")
 
 
 def request_translations(lines: list[Line],
                          cfg: dict[str, Any] | None = None) -> list[dict]:
     """让上游翻译每一行，返回 `[{id, zh}]`。"""
-    text = chat([
-        {"role": "system", "content": TRANSLATE_SYSTEM},
-        {"role": "user", "content": _line_payload(lines)},
-    ], cfg=cfg)
-    return _rows(parse_json(text), "zh")
+    parsed = _request_json(
+        TRANSLATE_SYSTEM, _line_payload(lines), max_tokens=4096, cfg=cfg)
+    return _rows(parsed, "zh")
 
 
 def _rows(parsed: Any, field: str) -> list[dict]:

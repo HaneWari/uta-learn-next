@@ -115,7 +115,7 @@ def _card(raw: dict) -> dict | None:
     }
 
 
-def _write_cards(path, rows: list[dict]) -> dict:
+def _write_cards(path, rows: list[dict], clear_all: bool = False) -> dict:
     by_id: dict[int, list[dict]] = {}
     for row in rows:
         raw = row.get("cards")
@@ -134,16 +134,37 @@ def _write_cards(path, rows: list[dict]) -> dict:
             cards.append(card)
             if len(cards) == MAX_CARDS:
                 break
-        if cards:
-            by_id[row["id"]] = cards
+        # 上游整行返回空数组也是一次有效答复:这一行原来的卡片同样要让位。
+        # 只保留完整词条,避免模型把「生きる」和它的「生き」同时交回来。
+        cards = [
+            c for c in cards
+            if not any(c is not other and c["text"] in other["text"]
+                       for other in cards)
+        ]
+        by_id[row["id"]] = cards
 
     written = {"lines": 0, "cards": 0}
 
     def mutate(data: dict) -> None:
+        if clear_all:
+            for seg in data.get("segments", []):
+                seg["vocab_override"] = {
+                    "hide": [i for i, w in enumerate(seg.get("words") or [])
+                             if isinstance(w, dict)],
+                    "replace": {},
+                    "extra": [],
+                    "order": [],
+                }
+                seg["grammar_extra"] = {
+                    "remove": [g.get("id") for g in (seg.get("grammar") or [])
+                               if isinstance(g, dict) and g.get("id")],
+                    "replace": {},
+                    "extra": [],
+                }
         for seg in data.get("segments", []):
-            cards = by_id.get(seg.get("id"))
-            if not cards:
+            if seg.get("id") not in by_id:
                 continue
+            cards = by_id[seg.get("id")]
             # 上游返回的内容就是这一行的全部词条:自动生成的卡片、手工添加的
             # 卡片、语法卡片和之前的拖拽顺序全部让位。否则屏幕上会同时出现
             # LLM 的卡片和它要替换掉的那批。
@@ -167,12 +188,18 @@ def _write_cards(path, rows: list[dict]) -> dict:
     return written
 
 
-def _write_translations(path, rows: list[dict]) -> dict:
+def _write_translations(path, rows: list[dict], clear_all: bool = False) -> dict:
     by_id = {row["id"]: _text(row.get("zh"), 500) for row in rows}
     by_id = {k: v for k, v in by_id.items() if v}
     written = {"lines": 0}
 
     def mutate(data: dict) -> None:
+        if clear_all:
+            for seg in data.get("segments", []):
+                seg.pop("translation_zh", None)
+                ov = seg.get("lyric_override")
+                if isinstance(ov, dict):
+                    ov.pop("translation_zh", None)
         for seg in data.get("segments", []):
             zh = by_id.get(seg.get("id"))
             if not zh:
@@ -196,15 +223,22 @@ def _generate(name: str, kind: str, progress, cfg: dict | None = None) -> dict:
         raise llm.LlmError("这首歌没有可发送的歌词")
     batch = CARD_BATCH if kind == "cards" else TRANSLATE_BATCH
     total = {"lines": 0, "cards": 0}
+    # 第一次成功答复后清空整首的旧词条/旧译文,之后各批只覆盖自己那几行。
+    # 这样中途取消也不会留下“新旧两套混在一起”的半成品。
+    clear_all = True
     for start in range(0, len(lines), batch):
         chunk = lines[start:start + batch]
         # progress() 同时是取消检查点:长歌要能中途停掉
         progress(start / len(lines),
                  f"处理第 {start + 1}–{start + len(chunk)} 行…")
         if kind == "cards":
-            written = _write_cards(path, llm.request_cards(chunk, cfg))
+            written = _write_cards(path, llm.request_cards(chunk, cfg),
+                                   clear_all=clear_all)
         else:
-            written = _write_translations(path, llm.request_translations(chunk, cfg))
+            written = _write_translations(
+                path, llm.request_translations(chunk, cfg),
+                clear_all=clear_all)
+        clear_all = False
         total["lines"] += written["lines"]
         total["cards"] += written.get("cards", 0)
     progress(1.0, "完成")

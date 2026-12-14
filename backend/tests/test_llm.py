@@ -78,6 +78,22 @@ class TestParseJson:
         with pytest.raises(llm.LlmError):
             llm.parse_json("完全不是 JSON")
 
+    def test_a_bad_reply_is_retried_once(self, monkeypatch):
+        replies = iter([
+            "这次忘了输出 JSON",
+            '{"lines":[{"id":0,"cards":[]}]}',
+        ])
+        calls: list[int] = []
+
+        def fake_chat(_messages, **_kw):
+            calls.append(1)
+            return next(replies)
+
+        monkeypatch.setattr(llm, "chat", fake_chat)
+        rows = llm.request_cards([llm.Line(id=0, text="夢")])
+        assert rows == [{"id": 0, "cards": []}]
+        assert len(calls) == 2
+
 
 class TestLyricLines:
     def test_skips_hidden_and_blank_lines_and_strips_marks(self):
@@ -183,13 +199,27 @@ class TestWriteCards:
         seg1 = repo.read(song)["segments"][1]
         assert "vocab_override" not in seg1
 
+    def test_a_full_pass_clears_lines_without_an_answer(self, song):
+        """LLM 结果优先:第一次成功答复后,整首旧的卡片记录都放弃。"""
+        llm_api._write_cards(
+            song, [{"id": 0, "cards": [card("夢")]}], clear_all=True)
+        seg1 = repo.read(song)["segments"][1]
+        assert seg1["vocab_override"]["extra"] == []
+        assert seg1["vocab_override"]["hide"] == []
+
+    def test_a_part_of_a_longer_card_is_dropped(self, song):
+        rows = [{"id": 0, "cards": [card("生きる"), card("生き")]}]
+        llm_api._write_cards(song, rows)
+        extra = repo.read(song)["segments"][0]["vocab_override"]["extra"]
+        assert [c["text"] for c in extra] == ["生きる"]
+
     def test_unknown_and_empty_rows_are_ignored(self, song):
         written = llm_api._write_cards(song, [
             {"id": 99, "cards": [card("夢")]},
             {"id": 0, "cards": []},
             {"id": 0, "cards": "nope"},
         ])
-        assert written == {"lines": 0, "cards": 0}
+        assert written == {"lines": 1, "cards": 0}
 
     def test_each_write_bumps_the_revision(self, song):
         llm_api._write_cards(song, [{"id": 0, "cards": [card("夢")]}])
@@ -216,6 +246,13 @@ class TestWriteTranslations:
     def test_lines_without_an_llm_answer_keep_their_translation(self, song):
         llm_api._write_translations(song, [{"id": 0, "zh": "新译"}])
         assert repo.read(song)["segments"][1].get("translation_zh") != "新译"
+
+    def test_a_full_pass_clears_old_translations(self, song):
+        repo.update(song, lambda d: d["segments"][1].__setitem__(
+            "translation_zh", "旧译"))
+        llm_api._write_translations(
+            song, [{"id": 0, "zh": "新译"}], clear_all=True)
+        assert repo.read(song)["segments"][1].get("translation_zh") is None
 
     def test_blank_translations_are_skipped(self, song):
         assert llm_api._write_translations(
