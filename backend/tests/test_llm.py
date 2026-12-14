@@ -154,14 +154,34 @@ class TestWriteCards:
         extra = repo.read(song)["segments"][0]["vocab_override"]["extra"]
         assert [c["text"] for c in extra] == ["雨"]
 
-    def test_hand_made_cards_survive(self, song):
+    def test_generated_and_hand_made_cards_are_replaced(self, song):
+        """上游返回的内容就是这一行的全部词条:原来的卡片全部让位。"""
         manual = {"text": "手作", "romaji": "", "zh": "手工", "content": True,
                   "start": 0, "end": 0, "score": 0}
         repo.update(song, lambda d: d["segments"][0].__setitem__(
-            "vocab_override", {"extra": [manual]}))
+            "vocab_override", {"extra": [manual], "order": ["w0", "wx0"]}))
         llm_api._write_cards(song, [{"id": 0, "cards": [card("夢")]}])
-        extra = repo.read(song)["segments"][0]["vocab_override"]["extra"]
-        assert [c["text"] for c in extra] == ["夢", "手作"]
+        ov = repo.read(song)["segments"][0]["vocab_override"]
+        assert [c["text"] for c in ov["extra"]] == ["夢"]
+        assert ov["order"] == ["wx0"]
+        # 每一张自动卡片都要藏掉,否则屏幕上会同时出现新旧两批
+        assert ov["hide"] == [0, 1]
+        assert ov["replace"] == {}
+
+    def test_grammar_cards_are_replaced(self, song):
+        repo.update(song, lambda d: d["segments"][0].__setitem__(
+            "grammar", [{"id": "g1", "name": "てしまう", "level": "N4",
+                         "z": "表示遗憾", "ex": "", "matched": "て"}]))
+        llm_api._write_cards(song, [{"id": 0, "cards": [card("夢")]}])
+        gov = repo.read(song)["segments"][0]["grammar_extra"]
+        assert gov["remove"] == ["g1"]
+        assert gov["extra"] == []
+
+    def test_lines_without_an_llm_answer_are_left_alone(self, song):
+        """上游没回的行不能被清空:只覆盖它真正返回了卡片的那几行。"""
+        llm_api._write_cards(song, [{"id": 0, "cards": [card("夢")]}])
+        seg1 = repo.read(song)["segments"][1]
+        assert "vocab_override" not in seg1
 
     def test_unknown_and_empty_rows_are_ignored(self, song):
         written = llm_api._write_cards(song, [
@@ -184,12 +204,18 @@ class TestWriteTranslations:
         assert written == {"lines": 1}
         assert repo.read(song)["segments"][0]["translation_zh"] == "做了个梦"
 
-    def test_an_edited_translation_is_updated_too(self, song):
+    def test_an_edited_translation_is_replaced(self, song):
+        """舞台上的译文覆盖层也要清掉,否则显示的仍是之前手改的那句。"""
         repo.update(song, lambda d: d["segments"][0].__setitem__(
             "lyric_override", {"translation_zh": "旧译"}))
         llm_api._write_translations(song, [{"id": 0, "zh": "新译"}])
         seg = repo.read(song)["segments"][0]
-        assert seg["lyric_override"]["translation_zh"] == "新译"
+        assert seg["translation_zh"] == "新译"
+        assert "translation_zh" not in (seg.get("lyric_override") or {})
+
+    def test_lines_without_an_llm_answer_keep_their_translation(self, song):
+        llm_api._write_translations(song, [{"id": 0, "zh": "新译"}])
+        assert repo.read(song)["segments"][1].get("translation_zh") != "新译"
 
     def test_blank_translations_are_skipped(self, song):
         assert llm_api._write_translations(

@@ -144,25 +144,22 @@ def _write_cards(path, rows: list[dict]) -> dict:
             cards = by_id.get(seg.get("id"))
             if not cards:
                 continue
-            ov = dict(seg.get("vocab_override") or {})
-            # 新生成的排在最前,一行放不下 4 张时它们不会被自动卡片挤掉;
-            # 手工添加的卡片保留在后面,不因为这次生成而丢失。
-            picked = {c["text"] for c in cards}
-            kept = []
-            for item in ov.get("extra") or []:
-                # 带 `llm` 标记的是上一次生成的,这次整批替换掉
-                if not isinstance(item, dict) or item.get("llm"):
-                    continue
-                text = _text(item.get("text"))
-                if text and text not in picked:
-                    picked.add(text)
-                    kept.append(item)
-            extra = cards + kept
-
-            order = [f"wx{i}" for i in range(len(extra))]
-            order += [k for k in (ov.get("order") or [])
-                      if not (isinstance(k, str) and k.startswith("wx"))]
-            seg["vocab_override"] = {**ov, "extra": extra, "order": order}
+            # 上游返回的内容就是这一行的全部词条:自动生成的卡片、手工添加的
+            # 卡片、语法卡片和之前的拖拽顺序全部让位。否则屏幕上会同时出现
+            # LLM 的卡片和它要替换掉的那批。
+            seg["vocab_override"] = {
+                "hide": [i for i, w in enumerate(seg.get("words") or [])
+                         if isinstance(w, dict)],
+                "replace": {},
+                "extra": cards,
+                "order": [f"wx{i}" for i in range(len(cards))],
+            }
+            seg["grammar_extra"] = {
+                "remove": [g.get("id") for g in (seg.get("grammar") or [])
+                           if isinstance(g, dict) and g.get("id")],
+                "replace": {},
+                "extra": [],
+            }
             written["lines"] += 1
             written["cards"] += len(cards)
 
@@ -181,10 +178,10 @@ def _write_translations(path, rows: list[dict]) -> dict:
             if not zh:
                 continue
             seg["translation_zh"] = zh
-            # 舞台上改过的译文优先级更高,不一起更新的话点了生成看不到变化
+            # 舞台上的译文覆盖层也要清掉,否则显示的仍是用户之前手改的那句
             ov = seg.get("lyric_override")
-            if isinstance(ov, dict) and ov.get("translation_zh") is not None:
-                ov["translation_zh"] = zh
+            if isinstance(ov, dict):
+                ov.pop("translation_zh", None)
             written["lines"] += 1
 
     repo.update(path, mutate, None, APP_VERSION)
