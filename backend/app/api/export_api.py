@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import sys
+import threading
 import time
 import zipfile
 from pathlib import Path
@@ -231,21 +232,33 @@ async def api_export(payload: ExportRequest, request: Request):
     jid = jobs.create("export", "export")
 
     def work(progress):
-        render_frames.render(
-            base_url=_base_url(request),
-            song=name,
-            audio=audio,
-            out=out,
-            duration=duration,
-            progress=progress,
-            preset_name=preset_name,
-            clip_start=clip_start,
-            extra_query=("&hidecards=1" if hide_cards else "")
-            + ("&hidetrans=1" if hide_trans else ""),
-            pages=int(settings.get("export_pages",
-                                   render_frames.DEFAULT_PAGES)
-                      or render_frames.DEFAULT_PAGES),
-        )
+        # the cancel flag only exists once the job is running; before that a
+        # never-set event is the same as "not cancelled"
+        job = getattr(work, "job", None)
+        stop = job.cancel if job is not None else threading.Event()
+        try:
+            render_frames.render(
+                base_url=_base_url(request),
+                song=name,
+                audio=audio,
+                out=out,
+                duration=duration,
+                progress=progress,
+                preset_name=preset_name,
+                clip_start=clip_start,
+                extra_query=("&hidecards=1" if hide_cards else "")
+                + ("&hidetrans=1" if hide_trans else ""),
+                pages=int(settings.get("export_pages",
+                                       render_frames.DEFAULT_PAGES)
+                          or render_frames.DEFAULT_PAGES),
+                # every page watches this and tears down its own ffmpeg/browser
+                # the moment the user cancels, instead of rendering its range
+                stop=stop,
+            )
+        except render_frames.Canceled as e:
+            # the pages already cleaned up after themselves; the job just has
+            # to end as cancelled rather than as a failure
+            raise jobs.JobCanceled(str(e)) from e
         return {"file": out.name, "url": f"/api/exports/{out.name}",
                 "size": out.stat().st_size, "duration": duration,
                 "dir": str(out.parent), "path": str(out), "fps": export.FPS,
@@ -256,6 +269,7 @@ async def api_export(payload: ExportRequest, request: Request):
                 "height": export.preset(preset_name)["height"]
                 * export.preset(preset_name)["scale"]}
 
+    work.wants_job = True
     jobs.run(jid, work)
     return {"job_id": jid, "file": out.name}
 

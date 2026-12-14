@@ -356,6 +356,12 @@ def _run_one(job: Job, fn) -> None:
         _check_cancel(job)
         update(job.id, frac, msg)
 
+    # A worker that owns child processes (the frame exporter) has to be able
+    # to reach the job it runs under, so it can watch the cancel flag from
+    # inside its own loops and tear its ffmpeg/browser down at once.
+    if getattr(fn, "wants_job", False):
+        fn.job = job
+
     try:
         update(job.id, 0.01, "开始…")
         _check_cancel(job)
