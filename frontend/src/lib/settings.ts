@@ -76,7 +76,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   proxy_mode: "auto",
   proxy_url: "",
   export_preset: "landscape",
-  export_pages: 5,
+  export_pages: 3,
   llm_base_url: "",
   llm_api_key: "",
   llm_model: "",

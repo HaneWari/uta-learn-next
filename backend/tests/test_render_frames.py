@@ -17,11 +17,12 @@ class TestPageCount:
         assert render_frames.page_count(9) == 9
         assert render_frames.page_count(11) == render_frames.MAX_PAGES
 
-    def test_zero_or_negative_falls_back_to_five(self):
-        assert render_frames.DEFAULT_PAGES == 5
-        assert render_frames.page_count(0) == 5
-        assert render_frames.page_count(-3) == 5
-        assert render_frames.page_count(None) == 5
+    def test_zero_or_negative_falls_back_to_three(self):
+        """默认 3 页:用户的机器差别很大,5 页在 4 核机器上会把 CPU 占满。"""
+        assert render_frames.DEFAULT_PAGES == 3
+        assert render_frames.page_count(0) == 3
+        assert render_frames.page_count(-3) == 3
+        assert render_frames.page_count(None) == 3
 
     def test_a_running_cpu_job_drops_it_to_one(self, monkeypatch):
         from app import jobs

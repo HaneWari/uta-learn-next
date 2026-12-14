@@ -100,7 +100,7 @@ DEFAULTS: dict[str, Any] = {
     "proxy_url": "",
     # 导出
     "export_preset": "landscape",    # landscape | portrait | 4k
-    "export_pages": 5,
+    "export_pages": 3,
     # 实验性:自定义 API 接入(外部 LLM)。Key 只存在本机,诊断包会脱敏。
     "llm_base_url": "",
     "llm_api_key": "",

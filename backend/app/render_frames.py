@@ -38,7 +38,7 @@ from urllib.parse import quote
 from app import binaries, export
 
 FPS = export.FPS
-DEFAULT_PAGES = 5
+DEFAULT_PAGES = 3
 MAX_PAGES = 10
 
 
