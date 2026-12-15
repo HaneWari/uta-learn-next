@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { CSSProperties, RefObject } from "react";
 import type { Segment, WordTiming } from "../types";
 import type { SyncState } from "../hooks/useSyncEngine";
@@ -16,6 +16,7 @@ import { useLineEditor } from "./LineEditor";
 import { RubySurface } from "./RubySurface";
 import { CueBox } from "./CueDots";
 import { cueWindowStart } from "../lib/cue";
+import { startFrameLoop } from "../lib/renderClock";
 
 interface LyricsDisplayProps {
   segments: Segment[];
@@ -195,7 +196,7 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
   });
 
   // drive the fill of the single active glyph, nothing else re-renders
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = activeRef.current;
     const audio = audioRef.current;
     const aw = syncState.activeWordIndex;
@@ -206,7 +207,6 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
     const ch = word?.chars?.[ak];
     if (!ch) return;
 
-    let raf = 0;
     // 逐行微调 shifts the whole line on the timeline (useSyncEngine adds it to
     // every kana), so the fill has to compare against the same shifted clock.
     // Without this the wipe finished in one frame — "高亮变成瞬发".
@@ -220,7 +220,7 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
           lineRef.current.querySelectorAll<HTMLElement>(".furi[data-rs]"),
         )
       : [];
-    const loop = () => {
+    const paint = () => {
       // no audio element (lyrics-only dataset): follow the synthetic clock
       const now = (audio ? audio.currentTime - offset : clockRef.current ?? 0) - shift;
       const p = Math.min(1, Math.max(0, (now - ch.start) / span));
@@ -235,10 +235,8 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
         const gp = Math.min(1, Math.max(0, (now - gs) / (ge - gs)));
         furi.style.setProperty("--rp", gp.toFixed(3));
       }
-      raf = requestAnimationFrame(loop);
     };
-    loop();
-    return () => cancelAnimationFrame(raf);
+    return startFrameLoop(paint);
   }, [cur, syncState.activeSegmentId, syncState.activeWordIndex, syncState.activeKanaIndex, audioRef, clockRef, offset]);
 
   if (!cur) return null;

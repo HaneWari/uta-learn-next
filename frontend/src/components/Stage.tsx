@@ -1,4 +1,11 @@
-import { useCallback, useRef, useEffect, useMemo, useState } from "react";
+import {
+  useCallback,
+  useRef,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useState,
+} from "react";
 import type { CSSProperties } from "react";
 import type { Segment, SongData, StageBackground } from "../types";
 import { useSyncEngine } from "../hooks/useSyncEngine";
@@ -18,6 +25,7 @@ import { LyricsDisplay } from "./LyricsDisplay";
 import { VocabCards } from "./VocabCards";
 import { KaraokeStage } from "./KaraokeStage";
 import { useSettings } from "../lib/settings";
+import { startFrameLoop } from "../lib/renderClock";
 
 const SEEK_STEP = 3;
 
@@ -76,6 +84,12 @@ export function Stage({ songData, song, render = false, hasAudio, background, on
      because its recorder profile has no access to the dataset's own state. */
   const view = songData.meta.view ?? {};
   const url = new URLSearchParams(window.location.search);
+  const bgProxy = render && url.get("bgproxy") === "1";
+  const urlDuration = Number(url.get("duration") || 0);
+  const renderTotal =
+    render && Number.isFinite(urlDuration) && urlDuration > 0
+      ? urlDuration
+      : 0;
   const urlFlag = (name: string) => {
     const q = url.get(name);
     return q === null ? undefined : q === "1";
@@ -163,25 +177,31 @@ const toggleTrans = () => {
     if (v.readyState < 1) {
       await new Promise<void>((resolve) => {
         let done = false;
+        let timer = 0;
         const finish = () => {
           if (done) return;
           done = true;
+          if (timer) window.clearTimeout(timer);
           v.removeEventListener("loadedmetadata", finish);
           resolve();
         };
         v.addEventListener("loadedmetadata", finish, { once: true });
-        window.setTimeout(finish, 1200);
+        timer = window.setTimeout(finish, 1200);
       });
     }
     if (!Number.isFinite(v.duration) || v.duration <= 0) return;
     const target = Math.max(0, t % v.duration);
-    if (Math.abs(v.currentTime - target) < 0.02) return;
+    // 60 fps output advances time by 1/60 s; the old 0.02 s slack skipped
+    // every other frame and made the background video visibly stutter.
+    if (Math.abs(v.currentTime - target) < 0.001) return;
     v.pause();
     await new Promise<void>((resolve) => {
       let done = false;
+      let timer = 0;
       const finish = () => {
         if (done) return;
         done = true;
+        if (timer) window.clearTimeout(timer);
         v.removeEventListener("seeked", finish);
         resolve();
       };
@@ -191,7 +211,9 @@ const toggleTrans = () => {
       } catch {
         finish();
       }
-      window.setTimeout(finish, 150);
+      // Under a parallel export the decoder can be busy; resolving at 150 ms
+      // captured the previous frame and looked like dropped frames.
+      timer = window.setTimeout(finish, 1000);
     });
   }, []);
   // the export page hands time over to the renderer frame by frame
@@ -200,9 +222,11 @@ const toggleTrans = () => {
     audioRef,
     render,
     seekBgVideo,
+    renderTotal || undefined,
   );
   const audioSrc = `/api/audio/${encodeURIComponent(song)}`;
-  const custom = background?.mode === "custom" && !!background.url;
+  const bgUrl = bgProxy ? "/api/ui/background/render-media" : background?.url;
+  const custom = background?.mode === "custom" && !!bgUrl;
   const customVideo = custom && background?.kind === "video";
   // The dataset's own flag wins; otherwise use the list endpoint's answer, and
   // only fall back to the timeline length for datasets built before the flag
@@ -246,7 +270,7 @@ const toggleTrans = () => {
       audio.removeEventListener("ratechange", rate);
       video.pause();
     };
-  }, [customVideo, render, background?.url]);
+  }, [customVideo, render, bgUrl]);
 
   const playback = usePlayback(audioRef, visibleSegments);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -283,13 +307,13 @@ const toggleTrans = () => {
   /* 和 useSyncEngine 算 `.outro` 的口径保持一致:duration_seconds 缺失时
      回退到末句的结束时间,否则两边对"离结尾 6 秒"的起点不一致。 */
   const totalSeconds =
+    renderTotal ||
     songData.meta.duration_seconds ||
     songData.segments[songData.segments.length - 1]?.end ||
     0;
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!render) return;
-    let raf = 0;
-    const loop = () => {
+    const paint = () => {
       const el = appRef.current;
       const since = totalSeconds > 0
         ? clockRef.current - (totalSeconds - OUTRO_LEAD)
@@ -329,10 +353,8 @@ const toggleTrans = () => {
           since > 0 ? (1 - Math.min(1, since / fade)).toFixed(3) : "1",
         );
       }
-      raf = requestAnimationFrame(loop);
     };
-    loop();
-    return () => cancelAnimationFrame(raf);
+    return startFrameLoop(paint);
   }, [
     render,
     totalSeconds,
@@ -467,7 +489,7 @@ const toggleTrans = () => {
           <video
             ref={bgVideoRef}
             className="bg-photo bg-video"
-            src={background.url ?? undefined}
+            src={bgUrl ?? undefined}
             muted
             loop
             playsInline
@@ -477,7 +499,7 @@ const toggleTrans = () => {
         ) : (
           <div
             className="bg-photo"
-            style={{ backgroundImage: `url("${background.url}")` }}
+            style={{ backgroundImage: `url("${bgUrl}")` }}
             aria-hidden
           />
         ))}
@@ -498,7 +520,7 @@ const toggleTrans = () => {
           hasAudio={withAudio}
           render={render}
           clockRef={clockRef}
-          totalDuration={songData.meta.duration_seconds}
+          totalDuration={totalSeconds}
           timeOffset={songData.meta.time_offset ?? 0}
           rate={playback.rate}
           onRate={playback.setRate}

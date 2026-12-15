@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import type { CSSProperties, RefObject } from "react";
 import type { Segment, WordTiming } from "../types";
 import type { SyncState } from "../hooks/useSyncEngine";
@@ -19,6 +20,7 @@ import type { WordHit } from "./WordPopover";
 import { LineEditBox } from "./LineEditBox";
 import { useLineEditor } from "./LineEditor";
 import { TranslationText } from "./TranslationText";
+import { IS_RENDER_PAGE, startFrameLoop } from "../lib/renderClock";
 
 /**
  * 卡拉OK样式,按经典点歌机的三区结构排版:
@@ -175,9 +177,8 @@ export function KaraokeStage({
    * 拖动进度条和逐帧导出都能落到同一帧的状态。每帧只写两个 CSS 变量,
    * 内容真正换句时才 setState,避免整棵字幕树每帧重绘。
    */
-  useEffect(() => {
-    let raf = 0;
-    const loop = () => {
+  useLayoutEffect(() => {
+    const paint = () => {
       const audio = audioRef.current;
       let t =
         audio && isFinite(audio.duration) && audio.duration > 0
@@ -218,13 +219,14 @@ export function KaraokeStage({
         const kb = b ? `${b.index}:${b.part}:${b.active}` : "none";
         if (ka !== displayRef.current.ka || kb !== displayRef.current.kb) {
           displayRef.current = { ka, kb, a, b };
-          setDisplay({ a, b });
+          // 导出页的 paint 由 __utaSeek 驱动;换句后的新字幕必须在截图前
+          // 同步提交,否则截到旧的句子。
+          if (IS_RENDER_PAGE) flushSync(() => setDisplay({ a, b }));
+          else setDisplay({ a, b });
         }
       }
-      raf = requestAnimationFrame(loop);
     };
-    loop();
-    return () => cancelAnimationFrame(raf);
+    return startFrameLoop(paint);
   }, [segments, splits, audioRef, clockRef, offset, editing]);
 
   if (!cur) return null;
@@ -541,7 +543,6 @@ function KaraokeLine({
   const afterRef = useRef<HTMLDivElement | null>(null);
   const scanRef = useRef<HTMLDivElement | null>(null);
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const rafRef = useRef(0);
   const hasClock = Boolean(syncState);
 
   // 预告句没有 .karaoke-layer,如果只在当前句测量 --k-scale,它起唱时描边
@@ -563,6 +564,8 @@ function KaraokeLine({
 
   useLayoutEffect(() => {
     if (!audioRef || !clockRef || !hasClock) return;
+    // 预告句的 after/scan 层被 CSS 隐藏,不需要每帧裁切锋面。
+    if (muted) return;
     const before = beforeRef.current;
     const after = afterRef.current;
     const scan = scanRef.current;
@@ -615,7 +618,7 @@ function KaraokeLine({
     void document.fonts?.ready.then(measure);
 
     const shift = segment.line_offset ?? 0;
-    const loop = () => {
+    const paint = () => {
       const audio = audioRef.current;
       const now =
         (audio && isFinite(audio.duration) && audio.duration > 0
@@ -624,10 +627,7 @@ function KaraokeLine({
       const pos = sweepAt(glyphs, now);
       const first = boxes[0];
       const last = boxes[boxes.length - 1];
-      if (!first || !last) {
-        rafRef.current = requestAnimationFrame(loop);
-        return;
-      }
+      if (!first || !last) return;
 
       let x = first.left;
       if (pos.gap) {
@@ -672,11 +672,10 @@ function KaraokeLine({
         );
         scan.style.setProperty("--sweep-r", `${(x + half).toFixed(2)}px`);
       }
-      rafRef.current = requestAnimationFrame(loop);
     };
-    loop();
+    const stop = startFrameLoop(paint);
     return () => {
-      cancelAnimationFrame(rafRef.current);
+      stop();
       ro.disconnect();
     };
   }, [
@@ -690,6 +689,7 @@ function KaraokeLine({
     palette.scanlineWidth,
     palette.strokeWidth,
     hasClock,
+    muted,
   ]);
 
   const pick = (word: WordTiming, e: React.MouseEvent) => {

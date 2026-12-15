@@ -1,6 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { RefObject } from "react";
 import { CUE_DOTS, cueDotProgress } from "../lib/cue";
+import { startFrameLoop } from "../lib/renderClock";
 
 /**
  * 起唱提示的 3 个实心圆点。
@@ -29,10 +30,9 @@ export function CueBox({
 }) {
   const dots = useRef<(HTMLSpanElement | null)[]>([]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!active || !audioRef || !clockRef) return;
-    let raf = 0;
-    const loop = () => {
+    const paint = () => {
       const audio = audioRef.current;
       const now =
         (audio ? audio.currentTime - offset : clockRef.current ?? 0) - lineOffset;
@@ -43,10 +43,8 @@ export function CueBox({
         el.style.setProperty("--p", p.toFixed(3));
         el.dataset.state = p >= 1 ? "sung" : p > 0 ? "active" : "upcoming";
       }
-      raf = requestAnimationFrame(loop);
     };
-    loop();
-    return () => cancelAnimationFrame(raf);
+    return startFrameLoop(paint);
   }, [active, windowStart, audioRef, clockRef, offset, lineOffset]);
 
   return (

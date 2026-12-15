@@ -253,6 +253,10 @@ async def api_export(payload: ExportRequest, request: Request):
     duration = (audio_duration(audio) if audio else 0.0) or timeline
     if duration <= 0:
         raise HTTPException(status_code=400, detail="这个数据集没有时间轴，无法导出")
+    # The rendered stage needs the real end of the audio, not the lyric
+    # timeline: `meta.duration_seconds` can be tens of seconds shorter (the
+    # outro then starts before the final line has finished).
+    full_duration = duration
 
     # a clip export: both ends must sit inside the audio, and the order matters
     try:
@@ -320,6 +324,17 @@ async def api_export(payload: ExportRequest, request: Request):
         job = getattr(work, "job", None)
         stop = job.cancel if job is not None else threading.Event()
         try:
+            from app.api import stage as stage_api
+
+            preset = export.preset(preset_name)
+            proxy = stage_api.ensure_export_bg(
+                preset["width"] * preset["scale"],
+                preset["height"] * preset["scale"],
+                progress=progress, stop=stop,
+            )
+            page_query = extra_query
+            if proxy is not None:
+                page_query += "&bgproxy=1"
             render_frames.render(
                 base_url=_base_url(request),
                 song=name,
@@ -329,7 +344,8 @@ async def api_export(payload: ExportRequest, request: Request):
                 progress=progress,
                 preset_name=preset_name,
                 clip_start=clip_start,
-                extra_query=extra_query,
+                extra_query=page_query,
+                total_duration=full_duration,
                 pages=int(settings.get("export_pages",
                                        render_frames.DEFAULT_PAGES)
                           or render_frames.DEFAULT_PAGES),

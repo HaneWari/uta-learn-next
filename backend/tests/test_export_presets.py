@@ -93,6 +93,39 @@ class TestClipValidation:
         r = client.post("/api/export", json={"song": "nope"})
         assert r.status_code == 404
 
+    def test_real_audio_duration_not_lyric_timeline_is_passed(
+        self, client, make_song, data_dir, monkeypatch
+    ):
+        """音频比歌词时间轴长时,导出页要按音频长度触发谢幕卡。"""
+        from app.api import export_api
+
+        make_song("song", duration_seconds=10.0)
+        audio = data_dir / "song" / "audio.mp3"
+        audio.write_bytes(b"x")
+        monkeypatch.setattr(export_api, "find_audio", lambda folder: audio)
+        monkeypatch.setattr(export_api, "audio_duration", lambda p: 20.0)
+        seen: dict = {}
+
+        def fake_render(**kwargs):
+            seen.update(kwargs)
+            out = kwargs["out"]
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(b"x")
+            return out
+
+        monkeypatch.setattr(export_api.render_frames, "render", fake_render)
+        monkeypatch.setattr(export_api.jobs, "create", lambda *a, **k: "j3")
+        monkeypatch.setattr(
+            export_api.jobs, "run", lambda _jid, fn: fn(lambda *_: None)
+        )
+        r = client.post(
+            "/api/export", json={"song": "song", "clip_start": 2.0,
+                                 "clip_end": 4.0},
+        )
+        assert r.status_code == 200
+        assert seen["total_duration"] == 20.0
+        assert seen["duration"] == 2.0
+
     def test_effective_layers_travel_in_the_recorder_url(
         self, client, make_song, monkeypatch
     ):

@@ -5,7 +5,7 @@ realtime, then ffmpeg re-encoded to x264. Two lossy passes, frame drops
 whenever the machine was busy, and a set of calibration hacks to re-time the
 result.
 
-This path asks the page to *be* at time `t`, screenshots it, and pipes the PNGs
+This path asks the page to *be* at time `t`, screenshots it, and pipes the frames
 straight into one x264 pass with the original audio. A frame can only depend on
 `t`, so two exports of the same song are byte-identical, and the render no
 longer competes with playback for the clock.
@@ -66,6 +66,33 @@ def _stopped(stop) -> bool:
     return stop is not None and stop.is_set()
 
 
+def _emulation(size: dict) -> dict:
+    """CDP device metrics for a preset.
+
+    Playwright's context `device_scale_factor` sets CSS `devicePixelRatio`, but
+    Playwright's own emulation override lives on its private CDP session. A raw
+    `Page.captureScreenshot` on our session therefore ignored the scale and
+    returned 1920x1080 for a 4K render, which ffmpeg then upscaled. Applying
+    the override explicitly on the session we capture from makes Chromium
+    rasterize the full 3840x2160 device-pixel surface.
+    """
+    return {
+        "width": size["width"],
+        "height": size["height"],
+        "deviceScaleFactor": size["scale"],
+        "mobile": False,
+    }
+
+
+def _screenshot_params() -> dict:
+    """Full-viewport screenshot at the emulated device-pixel size."""
+    return {
+        "format": "jpeg",
+        "quality": 95,
+        "captureBeyondViewport": False,
+    }
+
+
 class _Any:
     """Two stop signals as one: the caller's cancel and a sibling page's failure."""
 
@@ -96,8 +123,6 @@ def render_segment(base_url: str, song: str, preset_name: str,
     from playwright.sync_api import sync_playwright
 
     size = export.preset(preset_name)
-    width = size["width"] * size["scale"]
-    height = size["height"] * size["scale"]
     frames = max(1, int(round((end - start) * FPS)))
     out.parent.mkdir(parents=True, exist_ok=True)
     url = (f"{base_url}/?song={quote(song, safe='')}&render=1"
@@ -126,6 +151,8 @@ def render_segment(base_url: str, song: str, preset_name: str,
         code = 0
         try:
             page = ctx.new_page()
+            cdp = ctx.new_cdp_session(page)
+            cdp.send("Emulation.setDeviceMetricsOverride", _emulation(size))
             page.goto(url, wait_until="domcontentloaded", timeout=60_000)
             # 默认样式的根是 .stage,卡拉OK样式是 .karaoke-stage
             page.wait_for_selector(".stage, .karaoke-stage", timeout=30_000)
@@ -138,8 +165,7 @@ def render_segment(base_url: str, song: str, preset_name: str,
             if _stopped(stop):
                 raise Canceled("已取消")
 
-            cdp = ctx.new_cdp_session(page)
-            encoder = _start_encoder(out, width, height, threads)
+            encoder = _start_encoder(out, threads)
             for i in range(frames):
                 # the cancel checkpoint: a page that ignores it keeps its
                 # browser and ffmpeg alive until the whole range is done
@@ -151,10 +177,8 @@ def render_segment(base_url: str, song: str, preset_name: str,
                 # 注音、罗马音、扫字锋面和淡入淡出都跟上这一秒。只等 1ms
                 # 会截到换句前的画面,实测 60 帧里有 17 帧是旧的整屏内容。
                 page.evaluate("(t) => window.__utaSeek.seek(t)", t)
-                shot = cdp.send("Page.captureScreenshot", {
-                    "format": "jpeg", "quality": 95,
-                    "captureBeyondViewport": False,
-                })
+                shot = cdp.send("Page.captureScreenshot",
+                                _screenshot_params())
                 encoder.stdin.write(_b64(shot["data"]))
                 if progress and i % 10 == 0:
                     progress(i + 1, frames)
@@ -185,12 +209,15 @@ def _b64(data: str) -> bytes:
     return base64.b64decode(data)
 
 
-def _start_encoder(out: Path, width: int, height: int,
-                   threads: int = 0) -> subprocess.Popen:
+def _start_encoder(out: Path, threads: int = 0) -> subprocess.Popen:
     """One x264 pass, JPEG frames on stdin.
 
     Video only: each parallel page muxes its own silent clip, and the audio is
     added once at concat time so a split render still has a continuous track.
+
+    The screenshots already have the preset's exact pixel size, so there is no
+    scale filter here — one would silently hide a wrong-sized capture and turn
+    a fake-4K export into a plausible-looking 4K file.
 
     `threads` caps x264's pool. Left at 0 x264 grabs every core, which is right
     for a single page and wrong for a parallel render: N pages would then run
@@ -200,7 +227,6 @@ def _start_encoder(out: Path, width: int, height: int,
            "-f", "image2pipe", "-framerate", str(FPS), "-i", "-",
            "-an", "-r", str(FPS), "-c:v", "libx264", "-preset", "medium",
            "-crf", "18", "-pix_fmt", "yuv420p",
-           "-vf", f"scale={width}:{height}",
            "-movflags", "+faststart"]
     if threads > 0:
         cmd += ["-threads", str(threads)]
@@ -221,7 +247,8 @@ def render(base_url: str, song: str, audio: Path | None, out: Path,
            duration: float, progress=None, extra_query: str = "",
            preset_name: str = export.DEFAULT_PRESET,
            clip_start: float = 0.0,
-           pages: int | None = None, stop=None) -> Path:
+           pages: int | None = None, stop=None,
+           total_duration: float | None = None) -> Path:
     """Render the whole clip, split across pages, then mux the audio once.
 
     `stop` is a `threading.Event` the caller sets to cancel: it reaches every
@@ -231,6 +258,10 @@ def render(base_url: str, song: str, audio: Path | None, out: Path,
     n = page_count(pages)
     span = duration / n
     threads_per_page = encoder_threads(n)
+    if total_duration and total_duration > 0:
+        # 前端按音频全长决定谢幕卡起点;片段导出仍以整首歌的结尾为准,
+        # 不能拿片段长度代替,否则每段片段都会在结尾弹出谢幕卡。
+        extra_query += f"&duration={total_duration:.3f}"
     # A missing export folder must not fail the last step: the app offers
     # 导出记录/打开文件夹 even when nothing was ever written there.
     out.parent.mkdir(parents=True, exist_ok=True)

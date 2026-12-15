@@ -76,7 +76,7 @@ class TestEncoderThreads:
 
         if not binaries.find("ffmpeg"):
             pytest.skip("需要 ffmpeg 才能验证编码参数")
-        proc = render_frames._start_encoder(tmp_path / "a.mp4", 640, 360, 3)
+        proc = render_frames._start_encoder(tmp_path / "a.mp4", 3)
         proc.stdin.close()
         proc.wait()
         args = " ".join(proc.args) if isinstance(proc.args, list) else str(proc.args)
@@ -87,7 +87,7 @@ class TestEncoderThreads:
 
         if not binaries.find("ffmpeg"):
             pytest.skip("需要 ffmpeg 才能验证编码参数")
-        proc = render_frames._start_encoder(tmp_path / "b.mp4", 640, 360, 0)
+        proc = render_frames._start_encoder(tmp_path / "b.mp4", 0)
         proc.stdin.close()
         proc.wait()
         args = " ".join(proc.args) if isinstance(proc.args, list) else str(proc.args)
@@ -191,6 +191,32 @@ class TestCancellation:
 class TestFrameProgress:
     """进度曾经固定在 5%:只有整段渲染完才计数。"""
 
+    def test_total_duration_is_passed_to_the_page(self, monkeypatch, tmp_path):
+        """谢幕卡必须按真实音频长度算,不能再用歌词时间轴长度。"""
+        seen: dict = {}
+
+        def fake_segment(base_url, song, preset_name, start, end, out,
+                         progress=None, extra_query="", *, stop=None, threads=0):
+            seen["query"] = extra_query
+            out.write_bytes(b"x")
+
+        monkeypatch.setattr(render_frames, "page_count", lambda requested=None: 1)
+        monkeypatch.setattr(render_frames, "render_segment", fake_segment)
+        monkeypatch.setattr(
+            render_frames, "_concat",
+            lambda parts, audio, out, cs, d: out.write_bytes(b"x"),
+        )
+        monkeypatch.setattr(export, "_has_video", lambda p: True)
+        monkeypatch.setattr(render_frames.tempfile, "mkdtemp",
+                            lambda prefix="": str(tmp_path))
+        render_frames.render(
+            base_url="http://127.0.0.1:8000", song="song", audio=None,
+            out=tmp_path / "out.mp4", duration=3.0,
+            extra_query="&hidecards=1", total_duration=20.0,
+        )
+        assert "&hidecards=1" in seen["query"]
+        assert "&duration=20.000" in seen["query"]
+
     def test_progress_moves_while_pages_are_still_rendering(
             self, monkeypatch, tmp_path):
         seen: list[float] = []
@@ -242,7 +268,7 @@ class TestEncoder:
 
         if not binaries.find("ffmpeg"):
             pytest.skip("需要 ffmpeg 才能验证编码参数")
-        proc = render_frames._start_encoder(tmp_path / "a.mp4", 640, 360)
+        proc = render_frames._start_encoder(tmp_path / "a.mp4")
         proc.stdin.close()
         proc.wait()
         args = " ".join(proc.args) if isinstance(proc.args, list) else str(proc.args)
@@ -264,6 +290,45 @@ class TestPresetSizing:
         size = export.preset(name)
         assert (size["width"] * size["scale"],
                 size["height"] * size["scale"]) == expected
+
+
+class Test4KRasterization:
+    """4K must be captured natively, not upscaled from 1080p by ffmpeg."""
+
+    def test_4k_emulation_requests_device_pixels(self):
+        metrics = render_frames._emulation(export.preset("4k"))
+        assert metrics == {
+            "width": 1920,
+            "height": 1080,
+            "deviceScaleFactor": 2,
+            "mobile": False,
+        }
+        assert (metrics["width"] * metrics["deviceScaleFactor"],
+                metrics["height"] * metrics["deviceScaleFactor"]) == (
+                    3840, 2160,
+                )
+
+    def test_1080p_emulation_stays_unscaled(self):
+        metrics = render_frames._emulation(export.preset("landscape"))
+        assert metrics["deviceScaleFactor"] == 1
+        assert (metrics["width"], metrics["height"]) == (1920, 1080)
+
+    def test_screenshot_has_no_clip_to_override_device_pixels(self):
+        params = render_frames._screenshot_params()
+        assert params["captureBeyondViewport"] is False
+        assert "clip" not in params
+
+    def test_encoder_has_no_scale_filter_to_hide_a_wrong_capture(self, tmp_path):
+        from app import binaries
+
+        if not binaries.find("ffmpeg"):
+            pytest.skip("需要 ffmpeg 才能验证编码参数")
+        proc = render_frames._start_encoder(tmp_path / "c.mp4")
+        proc.stdin.close()
+        proc.wait()
+        args = " ".join(proc.args) if isinstance(proc.args, list) else str(proc.args)
+        assert "-vf" not in args
+        assert "scale=" not in args
 
 
 class TestOutputFolder:

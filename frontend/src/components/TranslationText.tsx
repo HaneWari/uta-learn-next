@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import type { RefObject } from "react";
+import { startFrameLoop } from "../lib/renderClock";
 
 /**
  * 翻译的按句走字。
@@ -33,7 +34,7 @@ export function TranslationText({
   const ref = useRef<HTMLSpanElement>(null);
   const on = enabled && active;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
     if (!on) {
@@ -41,8 +42,7 @@ export function TranslationText({
       el.style.setProperty("--tp-left", "0.18em");
       return;
     }
-    let raf = 0;
-    const loop = () => {
+    const paint = () => {
       const audio = audioRef.current;
       const now =
         (audio && isFinite(audio.duration) && audio.duration > 0
@@ -52,10 +52,8 @@ export function TranslationText({
       const p = Math.min(1, Math.max(0, (now - start) / span));
       el.style.setProperty("--tp-right", `${((1 - p) * 100).toFixed(2)}%`);
       el.style.setProperty("--tp-left", p > 0 ? "-0.18em" : "0.18em");
-      raf = requestAnimationFrame(loop);
     };
-    loop();
-    return () => cancelAnimationFrame(raf);
+    return startFrameLoop(paint);
   }, [on, start, end, offset, lineOffset, audioRef, clockRef]);
 
   if (!text) return null;

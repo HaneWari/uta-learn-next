@@ -776,7 +776,11 @@ def main() -> int:
 
     copy_tree(ROOT / "backend", base / "backend",
               ignore=("utalearn_backend.egg-info", ".pytest_cache", ".ruff_cache"))
-    copy_tree(ROOT / "frontend" / "dist", base / "frontend" / "dist")
+    # Rebuilding in place must not leave old hashed JS bundles in the zip.
+    dist = base / "frontend" / "dist"
+    if dist.exists():
+        shutil.rmtree(dist)
+    copy_tree(ROOT / "frontend" / "dist", dist)
     # CHANGELOG stays in the repo: a user running the app has no use for a
     # version-by-version history, and the release notes already say what
     # changed for this download.

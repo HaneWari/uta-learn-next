@@ -172,6 +172,12 @@ cd frontend && npx eslint src && npx tsc --noEmit && npm test && npm run build
   `__utaReady`; `app/render_frames.py` screenshots each 60 fps frame through CDP and
   pipes it into one x264 pass. The old recorder survives only behind
   `settings.export_compat`. Never reintroduce a wall-clock/realtime path as the default.
+  Each CDP session needs its own `Emulation.setDeviceMetricsOverride` with the preset's
+  `deviceScaleFactor` or 4K capture silently returns 1080p; ffmpeg deliberately has no
+  scale filter. Export-mode components must paint through
+  `lib/renderClock.startFrameLoop()`; don't restore `--disable-gpu` (it forces software
+  blur of background video), and custom background videos use the cached short-GOP
+  `ensure_export_bg` proxy while interactive playback keeps the original file.
 - **Cards: one rule** — `app/vocab_rules.content_flag` decides whether a token earns a
   card, for both build pipelines. Don't call `dicts.is_content` directly in a pipeline.
 - **View state** — `store/viewStore.ts` (zustand) holds the session's layer overrides;

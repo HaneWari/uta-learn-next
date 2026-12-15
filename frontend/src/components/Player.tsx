@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SPEEDS } from "../hooks/usePlayback";
 import type { RefObject } from "react";
+import { startFrameLoop } from "../lib/renderClock";
 
 interface PlayerProps {
   audioRef: RefObject<HTMLAudioElement | null>;
@@ -214,9 +215,8 @@ export function Player({
     if (a) a.playbackRate = rate;
   }, [audioRef, rate]);
 
-  useEffect(() => {
-    let raf = 0;
-    const tick = () => {
+  useLayoutEffect(() => {
+    const paint = () => {
       if (render) {
         // 导出页不挂音频:读导出器逐帧给的虚拟时钟,否则进度条永远停在 0
         const d = totalDuration ?? 0;
@@ -239,10 +239,8 @@ export function Player({
           }
         }
       }
-      raf = requestAnimationFrame(tick);
     };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return startFrameLoop(paint);
   }, [audioRef, render, totalDuration, clockRef, timeOffset]);
 
   const changeRate = (r: number) => {

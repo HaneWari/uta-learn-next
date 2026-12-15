@@ -172,7 +172,10 @@ def _has_bundled_chromium() -> bool:
 # that probes green here is guaranteed to come up in the real render too.
 _LAUNCH_ARGS = [
     "--no-sandbox",
-    "--disable-gpu",
+    # Keep the GPU compositor: the old "--disable-gpu" forced software blur of
+    # the full-screen background video on every exported frame, which was the
+    # main reason default-style video exports saturated the CPU. Chromium
+    # falls back to SwiftShader on machines without a usable GPU.
     "--autoplay-policy=no-user-gesture-required",
     "--disable-background-timer-throttling",
     "--disable-backgrounding-occluded-windows",

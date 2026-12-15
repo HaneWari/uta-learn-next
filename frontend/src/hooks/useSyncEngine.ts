@@ -1,7 +1,9 @@
 import { useState, useEffect, useRef, useMemo } from "react";
+import { flushSync } from "react-dom";
 import type { SongData } from "../types";
 import { effectiveWords } from "../lib/words";
 import { loadSettings } from "../lib/settings";
+import { paintRenderFrame } from "../lib/renderClock";
 
 interface FlatKana {
   segmentId: number;
@@ -65,6 +67,9 @@ export function useSyncEngine(
    * 时,导出器会等它 resolve 后再截图,避免截到上一帧的画面。
    */
   onSeek?: (t: number) => void | Promise<void>,
+  /** export mode passes the real audio/export duration; the lyric timeline
+   *  stored in `meta.duration_seconds` often differs by tens of seconds */
+  totalDurationOverride?: number,
 ) {
   const [syncState, setSyncState] = useState<SyncState>(INITIAL);
   const rafRef = useRef<number>(0);
@@ -118,7 +123,13 @@ export function useSyncEngine(
   useEffect(() => {
     if (!flatKana.length || !songData) return;
     const segments = songData.segments;
-    const totalDur = songData.meta.duration_seconds || segments[segments.length - 1]?.end || 0;
+    const totalDur =
+      (totalDurationOverride && totalDurationOverride > 0
+        ? totalDurationOverride
+        : 0) ||
+      songData.meta.duration_seconds ||
+      segments[segments.length - 1]?.end ||
+      0;
     // The user's per-song correction: the lyric timeline runs `offset` seconds
     // behind the audio (negative = ahead). Only meaningful against a real
     // playhead, so the synthetic clock ignores it.
@@ -148,14 +159,23 @@ export function useSyncEngine(
           const time = clamped - offset;
           clockRef.current = time;
           lastTimeRef.current = time;
-          sync(time, totalDur);
-          const media = Promise.resolve(onSeek?.(clamped));
-          const painted = new Promise<void>((done) => {
-            requestAnimationFrame(() =>
-              requestAnimationFrame(() => requestAnimationFrame(() => done())),
-            );
+          // Commit the new line/word synchronously so every component's paint
+          // callback sees the new state before the frame is captured.
+          flushSync(() => {
+            sync(time, totalDur);
           });
-          return media.then(() => painted);
+          paintRenderFrame();
+          // Wait for the background video, then give the compositor two
+          // frames to present both the new DOM state and the seeked video.
+          const media = Promise.resolve(onSeek?.(clamped));
+          return media.then(
+            () =>
+              new Promise<void>((done) => {
+                requestAnimationFrame(() =>
+                  requestAnimationFrame(() => done()),
+                );
+              }),
+          );
         },
         duration: () => totalDur,
       };
@@ -293,7 +313,14 @@ export function useSyncEngine(
 
     rafRef.current = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafRef.current);
-  }, [flatKana, audioRef, songData, virtualClock, onSeek]);
+  }, [
+    flatKana,
+    audioRef,
+    songData,
+    virtualClock,
+    onSeek,
+    totalDurationOverride,
+  ]);
 
   return { syncState, clockRef };
 }

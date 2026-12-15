@@ -51,7 +51,7 @@ def main() -> int:
     check = "--check" in sys.argv
     schema = dump_openapi()
     staging = ROOT / "frontend" / ".openapi.json"
-    staging.write_text(schema, encoding="utf-8")
+    staging.write_text(schema, encoding="utf-8", newline="\n")
     tmp_out = OUT.with_suffix(".ts.tmp")
     try:
         # Windows resolves `npx` through a .cmd shim, which subprocess cannot
@@ -61,7 +61,7 @@ def main() -> int:
              "-o", str(tmp_out)],
             cwd=ROOT / "frontend", check=True, shell=sys.platform == "win32",
         )
-        body = tmp_out.read_text(encoding="utf-8")
+        body = tmp_out.read_text(encoding="utf-8").replace("\r\n", "\n")
         generated = HEADER + body
         if check:
             current = OUT.read_text(encoding="utf-8") if OUT.exists() else ""
@@ -73,7 +73,7 @@ def main() -> int:
                 return 1
             print("api-types.ts 已是最新")
             return 0
-        OUT.write_text(generated, encoding="utf-8")
+        OUT.write_text(generated, encoding="utf-8", newline="\n")
         print(f"已写入 {OUT.relative_to(ROOT)}")
         return 0
     finally:
