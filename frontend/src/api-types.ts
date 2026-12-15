@@ -1232,6 +1232,10 @@ export interface components {
              * @default false
              */
             hide_cards: boolean;
+            /** Hide Layers */
+            hide_layers?: {
+                [key: string]: boolean;
+            } | null;
         } & {
             [key: string]: unknown;
         };

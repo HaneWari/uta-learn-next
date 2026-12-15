@@ -18,6 +18,7 @@ import { ExportDialog } from "./components/ExportDialog";
 import { ExportList } from "./components/ExportList";
 import type { ExportChoice } from "./components/ExportDialog";
 import { Stage } from "./components/Stage";
+import { useViewStore } from "./store/viewStore";
 import type { SongSummary, StageBackground } from "./types";
 import "./App.css";
 
@@ -131,6 +132,30 @@ export default function App() {
     window.history.replaceState(null, "", url.toString());
   }, []);
 
+  /* 导出页是全新的浏览器上下文，读不到当前会话的 viewStore。这里按舞台
+     此刻的真实可见性算出隐藏状态，随导出请求传给后端写进 URL flag。 */
+  const effectiveLayers = useCallback(() => {
+    if (!song || !songData) return undefined;
+    const view = songData.meta.view ?? {};
+    const store = useViewStore.getState();
+    const hidden = (
+      key: "cards" | "translation" | "furigana" | "romaji" | "next_line",
+      fromDataset: boolean,
+    ) => store.hidden(song, key, fromDataset);
+    const karaoke = settings.play_style === "karaoke";
+    return {
+      cards: hidden("cards", view.cards === false),
+      translation:
+        hidden("translation", view.translation === false) ||
+        !!songData.meta.trans_hidden,
+      furigana: hidden("furigana", view.furigana === false),
+      romaji: karaoke
+        ? hidden("romaji", view.karaoke_romaji !== true)
+        : hidden("romaji", view.romaji === false),
+      next_line: hidden("next_line", view.next_line === false),
+    };
+  }, [song, songData, settings.play_style]);
+
   /** Shared by the button and the env modal: start a background export. */
   const startExportJob = useCallback(
     async (choice: ExportChoice) => {
@@ -138,14 +163,15 @@ export default function App() {
       setExporting(true);
       setExportPct(0);
       try {
-        // the recorder's fresh browser profile can't read our local view state,
-        // so only the legacy hide-cards hint is sent; the server prefers
-        // `meta.view` anyway
-        const hideCards = localStorage.getItem(`hideCards:${song}`) === "1";
+        const hideLayers = effectiveLayers();
+        const hideCards =
+          hideLayers?.cards ??
+          localStorage.getItem(`hideCards:${song}`) === "1";
         const { job_id } = await api.startExport(song, hideCards, {
           preset: choice.preset,
           clipStart: choice.clipStart > 0 ? choice.clipStart : undefined,
           clipEnd: choice.clipEnd,
+          hideLayers,
         });
         setExportJobId(job_id);
         // the job runs server-side: closing this dialog does not stop it, and
@@ -176,7 +202,7 @@ export default function App() {
         setExportOpen(false);
       }
     },
-    [song],
+    [song, effectiveLayers],
   );
 
   const runExport = useCallback(async () => {

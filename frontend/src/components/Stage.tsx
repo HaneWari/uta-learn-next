@@ -100,8 +100,12 @@ export function Stage({ songData, song, render = false, hasAudio, background, on
     return storeHidden(song, key, fromDataset);
   };
   const cardsHidden = layerHidden("cards", "hidecards");
+  const transFromUrl = urlFlag("hidetrans");
   const transHidden =
-    layerHidden("translation", "hidetrans") || !!songData.meta.trans_hidden;
+    transFromUrl !== undefined
+      ? transFromUrl
+      : layerHidden("translation", "hidetrans") ||
+        !!songData.meta.trans_hidden;
   /* 卡拉OK样式默认隐藏罗马音，但用户在右键菜单里打开后要能跨刷新和导出
      保留下来。它和默认样式的 `romaji` 分开存一个显式开关。 */
   const karaokeRomajiHidden = (): boolean => {
@@ -292,19 +296,22 @@ const toggleTrans = () => {
       // 停掉,按墙上时钟播放的动画会截到 opacity 0 的那一帧。这里把「这一
       // 句已经唱了多久」写进变量,样式表再换算成透明度。
       const seg = visibleSegments[syncState.displayIndex];
-      // 第一句在开唱前就作为“当前句”挂在舞台上(长前奏也一样),不能等到
-      // 它的 start 才淡入;后面的句子则是 displayIndex 换到它时开始。
-      const entered = syncState.displayIndex === 0 ? 0 : (seg?.start ?? 0);
-      const line = seg ? Math.max(0, clockRef.current - entered) : 0;
-      // 下一句在换句瞬间重新挂载并淡入；这一瞬间 useSyncEngine 把
-      // displayIndex 推到当前句，也就是上一句结束（若下一句更早开始则取
-      // 下一句开头）。按虚拟时间算，导出逐帧也能得到同一个淡入过程。
+      // 应用内播放时 .cur-block 在 displayIndex 变化的那一刻重新挂载并
+      // 播放 riseIn 动画：第一句从 0 开始；后面的句子是在上一句结束
+      // （包括逐行偏移）时切过来，而不是等下一句的 start。导出必须用同一
+      // 个起点，否则句间有间隙时主歌词淡入会比应用内延迟。
       const displayIndex = syncState.displayIndex;
       const prevSeg =
         displayIndex > 0 ? visibleSegments[displayIndex - 1] : null;
-      const nextEntered =
-        displayIndex === 0 ? 0 : (prevSeg?.end ?? 0);
-      const nextIn = Math.max(0, clockRef.current - nextEntered);
+      const entered =
+        displayIndex === 0
+          ? 0
+          : prevSeg
+            ? prevSeg.end + (prevSeg.line_offset ?? 0)
+            : (seg?.start ?? 0);
+      const line = seg ? Math.max(0, clockRef.current - entered) : 0;
+      // 下一句在换句瞬间重新挂载并淡入，和应用内 .next-body 的切换同步。
+      const nextIn = Math.max(0, clockRef.current - entered);
       // 默认样式的舞台退场是 1.4 秒,卡拉OK样式是 0.3 秒
       const fade = karaoke ? 0.3 : 1.4;
       if (el) {
@@ -581,9 +588,22 @@ const toggleTrans = () => {
               render
                 ? undefined
                 : (key) => {
-                    const next = layerHidden(key, LAYER_URL[key]);
-                    toggleLayer(song, key as LayerKey, next);
-                    onPatchView?.({ [key]: !next });
+                    const currentHidden = layerHidden(key, LAYER_URL[key]);
+                    const nextHidden = toggleLayer(
+                      song,
+                      key as LayerKey,
+                      currentHidden,
+                    );
+                    if (key === "romaji") {
+                      // 两种样式共用同一套会话开关；显式选择也同步写入两边，
+                      // 避免切换样式后界面显示罗马音、导出却仍按旧状态隐藏。
+                      onPatchView?.({
+                        romaji: !nextHidden,
+                        karaoke_romaji: !nextHidden,
+                      });
+                    } else {
+                      onPatchView?.({ [key]: !nextHidden });
+                    }
                   }
             }
             onPatch={
@@ -658,7 +678,7 @@ const toggleTrans = () => {
             onClick={() => {
               const hidden = karaokeRomajiHidden();
               const next = toggleLayer(song, "romaji", hidden);
-              onPatchView?.({ karaoke_romaji: !next });
+              onPatchView?.({ romaji: !next, karaoke_romaji: !next });
               setKaraokeMenu(null);
             }}
           >

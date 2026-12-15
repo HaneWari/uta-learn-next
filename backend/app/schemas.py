@@ -55,6 +55,7 @@ class ExportRequest(Lenient):
     clip_start: float | None = None
     clip_end: float | None = None
     hide_cards: bool = False
+    hide_layers: dict[str, bool] | None = None
 
 
 class RevealRequest(Lenient):

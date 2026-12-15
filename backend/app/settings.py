@@ -60,7 +60,7 @@ DEFAULTS: dict[str, Any] = {
     "karaoke_translation_size": 38,
     "karaoke_translation_highlight": True,
     "karaoke_translation_stroke_width": 8,
-    "karaoke_top_lyric_y": 80,
+    "karaoke_top_lyric_y": 70,
     "karaoke_top_lyric_x": 60,
     "karaoke_bottom_lyric_y": 30,
     "karaoke_bottom_lyric_x": 60,

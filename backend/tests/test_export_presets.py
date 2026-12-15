@@ -93,6 +93,75 @@ class TestClipValidation:
         r = client.post("/api/export", json={"song": "nope"})
         assert r.status_code == 404
 
+    def test_effective_layers_travel_in_the_recorder_url(
+        self, client, make_song, monkeypatch
+    ):
+        from app.api import export_api
+
+        make_song("song")
+        seen: dict = {}
+
+        def fake_render(**kwargs):
+            seen.update(kwargs)
+            out = kwargs["out"]
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(b"x")
+            return out
+
+        monkeypatch.setattr(export_api.render_frames, "render", fake_render)
+        monkeypatch.setattr(export_api.jobs, "create", lambda *a, **k: "j1")
+        monkeypatch.setattr(
+            export_api.jobs, "run", lambda _jid, fn: fn(lambda *_: None)
+        )
+        r = client.post(
+            "/api/export",
+            json={
+                "song": "song",
+                "hide_layers": {
+                    "cards": False,
+                    "translation": False,
+                    "furigana": True,
+                    "romaji": False,
+                    "next_line": False,
+                },
+            },
+        )
+        assert r.status_code == 200
+        query = seen["extra_query"]
+        assert "&hidecards=0" in query
+        assert "&hidetrans=0" in query
+        assert "&hidefurigana=1" in query
+        assert "&hideromaji=0" in query
+        assert "&hidenext=0" in query
+
+    def test_karaoke_romaji_meta_is_honoured_without_session_state(
+        self, client, make_song, monkeypatch
+    ):
+        from app.api import export_api
+
+        make_song("song", view={"karaoke_romaji": True})
+        seen: dict = {}
+
+        def fake_render(**kwargs):
+            seen.update(kwargs)
+            out = kwargs["out"]
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_bytes(b"x")
+            return out
+
+        monkeypatch.setattr(export_api.render_frames, "render", fake_render)
+        monkeypatch.setattr(export_api.settings, "load", lambda: {
+            "play_style": "karaoke",
+            "export_pages": 3,
+        })
+        monkeypatch.setattr(export_api.jobs, "create", lambda *a, **k: "j2")
+        monkeypatch.setattr(
+            export_api.jobs, "run", lambda _jid, fn: fn(lambda *_: None)
+        )
+        r = client.post("/api/export", json={"song": "song"})
+        assert r.status_code == 200
+        assert "&hideromaji=0" in seen["extra_query"]
+
 
 class TestShareCardSave:
     """桌面外壳不处理 <a download>，分享卡必须由后端落到 exports/。"""

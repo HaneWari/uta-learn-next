@@ -280,8 +280,37 @@ async def api_export(payload: ExportRequest, request: Request):
     # dataset's `meta.view` is the source of truth now; the body's
     # `hide_cards` is only a fallback for callers predating that.
     view = meta.get("view") or {}
-    hide_cards = view.get("cards") is False or bool(payload.hide_cards)
-    hide_trans = view.get("translation") is False or meta_flag(name, "trans_hidden")
+    karaoke = settings.load().get("play_style") == "karaoke"
+    layers = {
+        "cards": view.get("cards") is False or bool(payload.hide_cards),
+        "translation": (
+            view.get("translation") is False
+            or meta_flag(name, "trans_hidden")
+        ),
+        "furigana": view.get("furigana") is False,
+        "romaji": (
+            view.get("karaoke_romaji") is not True
+            if karaoke
+            else view.get("romaji") is False
+        ),
+        "next_line": view.get("next_line") is False,
+    }
+    # 前端把舞台此刻的实际开关状态传过来（含本次会话尚未写入 meta 的切换），
+    # 没有传时再退回 meta.view / 旧 hide_cards 字段。
+    if payload.hide_layers is not None:
+        for key in layers:
+            if key in payload.hide_layers:
+                layers[key] = bool(payload.hide_layers[key])
+    extra_query = "".join(
+        f"&{flag}={'1' if layers[key] else '0'}"
+        for key, flag in (
+            ("cards", "hidecards"),
+            ("translation", "hidetrans"),
+            ("furigana", "hidefurigana"),
+            ("romaji", "hideromaji"),
+            ("next_line", "hidenext"),
+        )
+    )
 
     jid = jobs.create("export", "export")
 
@@ -300,8 +329,7 @@ async def api_export(payload: ExportRequest, request: Request):
                 progress=progress,
                 preset_name=preset_name,
                 clip_start=clip_start,
-                extra_query=("&hidecards=1" if hide_cards else "")
-                + ("&hidetrans=1" if hide_trans else ""),
+                extra_query=extra_query,
                 pages=int(settings.get("export_pages",
                                        render_frames.DEFAULT_PAGES)
                           or render_frames.DEFAULT_PAGES),

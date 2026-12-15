@@ -332,11 +332,17 @@ export const api = {
   startExport: (
     song: string,
     hideCards = false,
-    opts: { preset?: string; clipStart?: number; clipEnd?: number } = {},
+    opts: {
+      preset?: string;
+      clipStart?: number;
+      clipEnd?: number;
+      hideLayers?: Record<string, boolean>;
+    } = {},
   ) =>
     post<{ job_id: string; file: string }>("/api/export", {
       song,
       hide_cards: hideCards,
+      hide_layers: opts.hideLayers,
       preset: opts.preset,
       clip_start: opts.clipStart,
       clip_end: opts.clipEnd,
