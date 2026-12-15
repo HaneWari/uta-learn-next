@@ -92,3 +92,80 @@ class TestClipValidation:
     def test_an_unknown_song_is_404(self, client, data_dir):
         r = client.post("/api/export", json={"song": "nope"})
         assert r.status_code == 404
+
+
+class TestShareCardSave:
+    """桌面外壳不处理 <a download>，分享卡必须由后端落到 exports/。"""
+
+    PNG = b"\x89PNG\r\n\x1a\n" + b"\x00" * 4 + b"IHDR" + b"\x00" * 40
+
+    def test_saves_png_into_exports_and_returns_its_path(
+        self, client, tmp_path, monkeypatch
+    ):
+        from app.api import export_api
+
+        monkeypatch.setattr(export_api, "EXPORT_DIR", tmp_path)
+        r = client.post(
+            "/api/share-cards/save",
+            params={"name": "花鳥風月-20261215.png"},
+            content=self.PNG,
+            headers={"content-type": "image/png"},
+        )
+        assert r.status_code == 200
+        body = r.json()
+        path = tmp_path / body["name"]
+        assert body["name"] == "花鳥風月-20261215.png"
+        assert body["path"] == str(path)
+        assert body["dir"] == str(tmp_path)
+        assert path.read_bytes() == self.PNG
+
+    def test_paths_and_illegal_characters_are_stripped(
+        self, client, tmp_path, monkeypatch
+    ):
+        from app.api import export_api
+
+        monkeypatch.setattr(export_api, "EXPORT_DIR", tmp_path)
+        r = client.post(
+            "/api/share-cards/save",
+            params={"name": "../evil:name?.png"},
+            content=self.PNG,
+            headers={"content-type": "image/png"},
+        )
+        assert r.status_code == 200
+        assert r.json()["name"] == "evilname.png"
+        assert (tmp_path / "evilname.png").is_file()
+
+    def test_duplicate_names_do_not_overwrite(
+        self, client, tmp_path, monkeypatch
+    ):
+        from app.api import export_api
+
+        monkeypatch.setattr(export_api, "EXPORT_DIR", tmp_path)
+        first = client.post(
+            "/api/share-cards/save",
+            params={"name": "card.png"},
+            content=self.PNG,
+            headers={"content-type": "image/png"},
+        ).json()
+        second = client.post(
+            "/api/share-cards/save",
+            params={"name": "card.png"},
+            content=self.PNG,
+            headers={"content-type": "image/png"},
+        ).json()
+        assert first["name"] == "card.png"
+        assert second["name"] == "card-2.png"
+
+    def test_non_png_payloads_are_refused(
+        self, client, tmp_path, monkeypatch
+    ):
+        from app.api import export_api
+
+        monkeypatch.setattr(export_api, "EXPORT_DIR", tmp_path)
+        r = client.post(
+            "/api/share-cards/save",
+            params={"name": "card.png"},
+            content=b"not an image",
+            headers={"content-type": "image/png"},
+        )
+        assert r.status_code == 400

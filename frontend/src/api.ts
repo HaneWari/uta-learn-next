@@ -306,6 +306,20 @@ export const api = {
   revealExport: (file?: string) =>
     post<{ opened: string }>("/api/exports/reveal", { file: file ?? null }),
 
+  saveShareCard: (blob: Blob, name: string) =>
+    fetch(
+      `${BASE}/api/share-cards/save?name=${encodeURIComponent(name)}`,
+      {
+        method: "POST",
+        headers: writeHeaders({
+          "content-type": blob.type || "image/png",
+        }),
+        body: blob,
+      },
+    ).then((r) =>
+      json<{ name: string; path: string; dir: string; size: number }>(r),
+    ),
+
   deleteExport: (file: string) =>
     fetch(`${BASE}/api/exports/${encodeURIComponent(file)}`, {
       method: "DELETE",

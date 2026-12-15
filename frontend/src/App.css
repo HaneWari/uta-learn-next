@@ -329,7 +329,15 @@ body {
 }
 
 .romaji {
-  margin-top: 14px;
+  /* 走字高亮是 background-clip:text，只画在盒子里；行高 1.06 会把 g / y
+     的尾巴裁掉。和 .ch 一样用 padding 扩出绘制区，再用负 margin 抵消，
+     排版位置和占用高度保持不变。 */
+  display: inline-block;
+  margin-top: calc(14px - 0.12em);
+  padding: 0.12em 0.08em 0.24em;
+  margin-left: -0.08em;
+  margin-right: -0.08em;
+  margin-bottom: -0.24em;
   font-size: var(--romaji-size, 18px);
   letter-spacing: 0.12em;
   color: rgba(84, 66, 50, 0.98);
@@ -1506,6 +1514,12 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
   filter: blur(
     calc((1 - clamp(0, calc(var(--line-in, 0.44) / 0.44), 1)) * 5px)
   );
+}
+
+/* 下一句每次随 displayIndex 变化重新挂载，播放时由 .next-body 的 fadeIn
+   动画淡入；导出时动画被停掉，改由 Stage 按虚拟时间写 --next-in。 */
+.app.render-mode .next-body {
+  opacity: clamp(0, calc(var(--next-in, 0.45) / 0.45), 1);
 }
 
 .app.render-mode .vcard {
@@ -3020,7 +3034,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
     gap: 6px 12px;
   }
   .romaji {
-    margin-top: 8px;
+    margin-top: calc(8px - 0.12em);
   }
 }
 
@@ -3048,7 +3062,7 @@ html[data-theme="dark"] .shell:has(.app.karaoke-style[data-bg="custom"]) .tabbar
     min-height: calc(var(--furi-size, 20px) * 1.25);
   }
   .romaji {
-    margin-top: 8px;
+    margin-top: calc(8px - 0.12em);
   }
 }
 

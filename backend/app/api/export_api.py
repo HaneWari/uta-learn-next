@@ -150,7 +150,8 @@ def api_export_reveal(payload: RevealRequest | None = None):
     import sys
 
     EXPORT_DIR.mkdir(parents=True, exist_ok=True)
-    name = (payload.file if payload else None)
+    # 只接受文件名，绝不把请求里的路径直接交给 explorer / open。
+    name = Path(payload.file).name if payload and payload.file else None
     if sys.platform == "win32":
         if name:
             binaries.popen(["explorer", "/select,", str(EXPORT_DIR / name)])
@@ -162,6 +163,59 @@ def api_export_reveal(payload: RevealRequest | None = None):
     else:
         binaries.popen(["xdg-open", str(EXPORT_DIR)])
     return {"opened": str(EXPORT_DIR)}
+
+
+_PNG_SIG = b"\x89PNG\r\n\x1a\n"
+_MAX_SHARE_CARD = 64 * 1024 * 1024
+_WINDOWS_RESERVED = re.compile(
+    r"^(con|prn|aux|nul|com[1-9]|lpt[1-9])$", re.IGNORECASE
+)
+
+
+def _share_card_stem(raw: str) -> str:
+    """Turn a user-facing card title into a safe file stem.
+
+    The desktop shell (WebView2) ignores `<a download>`, so cards are written
+    server-side next to exported videos. Keep Chinese titles intact, strip
+    separators and characters Windows refuses, and never let the request pick
+    a directory.
+    """
+    base = (raw or "").replace("\\", "/").rsplit("/", 1)[-1]
+    if base.lower().endswith(".png"):
+        base = base[:-4]
+    base = re.sub(r'[<>:"/\\|?*\x00-\x1f]', "", base)
+    base = re.sub(r"\s+", " ", base).strip(" .")[:80]
+    if not base or _WINDOWS_RESERVED.match(base):
+        base = "歌词卡片"
+    return base
+
+
+def _unique_share_path(stem: str) -> Path:
+    EXPORT_DIR.mkdir(parents=True, exist_ok=True)
+    path = EXPORT_DIR / f"{stem}.png"
+    n = 2
+    while path.exists():
+        path = EXPORT_DIR / f"{stem}-{n}.png"
+        n += 1
+    return path
+
+
+@router.post("/api/share-cards/save")
+async def api_share_card_save(request: Request, name: str = ""):
+    """Save a share-card PNG into the exports folder and return its location."""
+    body = await request.body()
+    if len(body) > _MAX_SHARE_CARD:
+        raise HTTPException(status_code=413, detail="分享卡图片过大")
+    if len(body) < 33 or not body.startswith(_PNG_SIG) or body[12:16] != b"IHDR":
+        raise HTTPException(status_code=400, detail="无效的 PNG 图片")
+    path = _unique_share_path(_share_card_stem(name))
+    path.write_bytes(body)
+    return {
+        "name": path.name,
+        "path": str(path),
+        "dir": str(path.parent),
+        "size": len(body),
+    }
 
 
 def _base_url(request: Request) -> str:

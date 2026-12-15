@@ -76,6 +76,21 @@ class TestPatchSegment:
         r = client.patch("/api/songs/song", json={"id": 42, "hidden": True})
         assert r.status_code == 404
 
+    def test_karaoke_romaji_keeps_an_explicit_true(self, client, make_song):
+        path = make_song("song")
+        r = client.patch("/api/songs/song", json={
+            "view": {"karaoke_romaji": True},
+        })
+        assert r.status_code == 200
+        assert r.json()["view"]["karaoke_romaji"] is True
+        saved = json.loads(path.read_text(encoding="utf-8"))
+        assert saved["meta"]["view"]["karaoke_romaji"] is True
+        off = client.patch("/api/songs/song", json={
+            "view": {"karaoke_romaji": False},
+        })
+        assert off.status_code == 200
+        assert "karaoke_romaji" not in off.json()["view"]
+
     def test_read_only_fields_are_refused(self, client, make_song):
         make_song("song")
         r = client.patch("/api/songs/song", json={"id": 0, "text": "書き換え"})

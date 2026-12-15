@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useCallback } from "react";
+import { createPortal } from "react-dom";
 import type { GrammarHit, Segment, WordTiming } from "../types";
 import {
   computeCardBudget,
@@ -595,91 +596,93 @@ export function VocabCards({
 
       {hint && <div className="card-hint">{hint}</div>}
 
-      {menu && (
-        <div
-          ref={menuRef}
-          className="ctx-menu"
-          style={{
-            left: menuPos?.left ?? menu.x,
-            top: menuPos?.top ?? menu.y,
-            visibility: menuPos ? "visible" : "hidden",
-          }}
-          role="menu"
-          onMouseDown={(e) => e.stopPropagation()}
-        >
-          {menu.target ? (
-            <>
-              {menu.target.kind === "word" && (
+      {menu &&
+        createPortal(
+          <div
+            ref={menuRef}
+            className="ctx-menu"
+            style={{
+              left: menuPos?.left ?? menu.x,
+              top: menuPos?.top ?? menu.y,
+              visibility: menuPos ? "visible" : "hidden",
+            }}
+            role="menu"
+            onMouseDown={(e) => e.stopPropagation()}
+          >
+            {menu.target ? (
+              <>
+                {menu.target.kind === "word" && (
+                  <button
+                    className="ctx-item"
+                    onClick={() => void addToBook(menu.target!)}
+                  >
+                    加入生词本
+                  </button>
+                )}
                 <button
-                  className="ctx-item"
-                  onClick={() => void addToBook(menu.target!)}
+                  className="ctx-item danger"
+                  onClick={() => removeCard(menu.target!)}
                 >
-                  加入生词本
+                  删除这张卡片
                 </button>
-              )}
-              <button
-                className="ctx-item danger"
-                onClick={() => removeCard(menu.target!)}
-              >
-                删除这张卡片
-              </button>
-            </>
-          ) : (
-            <>
-              {!hidden && (
-                <button className="ctx-item" onClick={addCard}>
-                  新建词条卡片
-                </button>
-              )}
-              <button
-                className="ctx-item"
-                onClick={() => {
-                  closeMenu();
-                  onToggleHidden?.();
-                }}
-              >
-                {hidden ? "显示词条卡片" : "隐藏词条卡片"}
-              </button>
-              {onToggleTrans && (
+              </>
+            ) : (
+              <>
+                {!hidden && (
+                  <button className="ctx-item" onClick={addCard}>
+                    新建词条卡片
+                  </button>
+                )}
                 <button
                   className="ctx-item"
                   onClick={() => {
                     closeMenu();
-                    onToggleTrans();
+                    onToggleHidden?.();
                   }}
                 >
-                  {transHidden ? "显示中文翻译" : "隐藏中文翻译"}
+                  {hidden ? "显示词条卡片" : "隐藏词条卡片"}
                 </button>
-              )}
-              {/* the plan puts every display switch in one place, so the same
-                  menu covers 注音 / 罗马音 / 下一句 */}
-              {layers &&
-                onToggleLayer &&
-                (
-                  [
-                    ["furigana", "注音"],
-                    ["romaji", "罗马音"],
-                    ["next_line", "下一句"],
-                  ] as const
-                ).map(([key, label]) => (
+                {onToggleTrans && (
                   <button
-                    key={key}
                     className="ctx-item"
                     onClick={() => {
                       closeMenu();
-                      onToggleLayer(key);
+                      onToggleTrans();
                     }}
                   >
-                    {layers[key] ? `隐藏${label}` : `显示${label}`}
+                    {transHidden ? "显示中文翻译" : "隐藏中文翻译"}
                   </button>
-                ))}
-            </>
-          )}
-          <button className="ctx-item dim" onClick={closeMenu}>
-            取消
-          </button>
-        </div>
-      )}
+                )}
+                {/* the plan puts every display switch in one place, so the same
+                    menu covers 注音 / 罗马音 / 下一句 */}
+                {layers &&
+                  onToggleLayer &&
+                  (
+                    [
+                      ["furigana", "注音"],
+                      ["romaji", "罗马音"],
+                      ["next_line", "下一句"],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      className="ctx-item"
+                      onClick={() => {
+                        closeMenu();
+                        onToggleLayer(key);
+                      }}
+                    >
+                      {layers[key] ? `隐藏${label}` : `显示${label}`}
+                    </button>
+                  ))}
+              </>
+            )}
+            <button className="ctx-item dim" onClick={closeMenu}>
+              取消
+            </button>
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

@@ -102,6 +102,16 @@ export function Stage({ songData, song, render = false, hasAudio, background, on
   const cardsHidden = layerHidden("cards", "hidecards");
   const transHidden =
     layerHidden("translation", "hidetrans") || !!songData.meta.trans_hidden;
+  /* 卡拉OK样式默认隐藏罗马音，但用户在右键菜单里打开后要能跨刷新和导出
+     保留下来。它和默认样式的 `romaji` 分开存一个显式开关。 */
+  const karaokeRomajiHidden = (): boolean => {
+    const fromUrl = urlFlag("hideromaji");
+    if (fromUrl !== undefined) return fromUrl;
+    const fromDataset =
+      (songData.meta.view as Record<string, boolean> | undefined)
+        ?.karaoke_romaji !== true;
+    return storeHidden(song, "romaji", fromDataset);
+  };
 
   // the refs keep the handlers stable while still reading the current
   // visibility — otherwise the keyboard listener is rebuilt every render.
@@ -286,11 +296,21 @@ const toggleTrans = () => {
       // 它的 start 才淡入;后面的句子则是 displayIndex 换到它时开始。
       const entered = syncState.displayIndex === 0 ? 0 : (seg?.start ?? 0);
       const line = seg ? Math.max(0, clockRef.current - entered) : 0;
+      // 下一句在换句瞬间重新挂载并淡入；这一瞬间 useSyncEngine 把
+      // displayIndex 推到当前句，也就是上一句结束（若下一句更早开始则取
+      // 下一句开头）。按虚拟时间算，导出逐帧也能得到同一个淡入过程。
+      const displayIndex = syncState.displayIndex;
+      const prevSeg =
+        displayIndex > 0 ? visibleSegments[displayIndex - 1] : null;
+      const nextEntered =
+        displayIndex === 0 ? 0 : (prevSeg?.end ?? 0);
+      const nextIn = Math.max(0, clockRef.current - nextEntered);
       // 默认样式的舞台退场是 1.4 秒,卡拉OK样式是 0.3 秒
       const fade = karaoke ? 0.3 : 1.4;
       if (el) {
         el.style.setProperty("--line-in", line.toFixed(3));
         el.style.setProperty("--row-in", line.toFixed(3));
+        el.style.setProperty("--next-in", nextIn.toFixed(3));
         el.style.setProperty(
           "--curtain-op",
           since > 0 ? easeOut(since / CURTAIN_FADE).toFixed(3) : "0",
@@ -491,7 +511,7 @@ const toggleTrans = () => {
             offset={songData.meta.time_offset ?? 0}
             color={settings.karaoke_color}
             showFurigana={!layerHidden("furigana", "hidefurigana")}
-            showRomaji={!layerHidden("romaji", "hideromaji", karaoke)}
+            showRomaji={!karaokeRomajiHidden()}
             showTranslation={!transHidden}
             song={song}
             onPatch={render ? undefined : onPatchSegment}
@@ -636,13 +656,13 @@ const toggleTrans = () => {
           <button
             className="ctx-item"
             onClick={() => {
-              const hidden = layerHidden("romaji", "hideromaji", true);
+              const hidden = karaokeRomajiHidden();
               const next = toggleLayer(song, "romaji", hidden);
-              onPatchView?.({ romaji: !next });
+              onPatchView?.({ karaoke_romaji: !next });
               setKaraokeMenu(null);
             }}
           >
-            {layerHidden("romaji", "hideromaji", true)
+            {karaokeRomajiHidden()
               ? "显示罗马音"
               : "隐藏罗马音"}
           </button>

@@ -73,7 +73,12 @@ LINE_OFFSET_MAX = 2.0
 # Song-wide view state. v1 kept these in two places (localStorage for the card
 # row, meta for the gloss), so copying a dataset to another machine — or opening
 # it in the pywebview window — lost one of them. `view` is the single copy now.
-_VIEW_KEYS = {"cards", "translation", "furigana", "romaji", "next_line"}
+# 卡拉OK样式默认隐藏罗马音，所以它的“打开”必须显式存成 True；其余图层
+# 默认可见，只记录“关闭”的 False。`karaoke_romaji` 与默认样式的 `romaji`
+# 分开保存，切换样式时互不覆盖。
+_VIEW_KEYS = {
+    "cards", "translation", "furigana", "romaji", "next_line", "karaoke_romaji",
+}
 _META_KEYS = {"time_offset", "trans_hidden", "view"}
 TIME_OFFSET_MAX = 2.0
 
@@ -223,8 +228,13 @@ def _patch_meta(name: str, patch: dict, request: Request) -> dict:
                 for key, value in raw.items():
                     if key not in _VIEW_KEYS:
                         continue
+                    if key == "karaoke_romaji":
+                        if value:
+                            view[key] = True
+                        else:
+                            view.pop(key, None)
                     # a visible layer is the default, so only store the "off"
-                    if value:
+                    elif value:
                         view.pop(key, None)
                     else:
                         view[key] = False

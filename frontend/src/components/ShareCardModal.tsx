@@ -7,6 +7,7 @@ import {
 } from "react";
 import type { DragEvent, MouseEvent as ReactMouseEvent } from "react";
 import { createPortal } from "react-dom";
+import { api } from "../api";
 import type { SongData } from "../types";
 import {
   JP_FONT_LABEL,
@@ -236,6 +237,7 @@ export function ShareCardModal({
   const [coverBusy, setCoverBusy] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [note, setNote] = useState<string | null>(null);
+  const [savedCard, setSavedCard] = useState<{ name: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [exportSize, setExportSize] = useState(1080);
   const [result, setResult] = useState<ShareRenderResult | null>(null);
@@ -478,20 +480,16 @@ export function ShareCardModal({
     [data, doc, state],
   );
 
-  const download = useCallback(async () => {
+  const saveCard = useCallback(async () => {
     setBusy(true);
     setNote(null);
+    setSavedCard(null);
     try {
       const blob = await exportBlob(exportSize);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${safeName(doc.title)}-${todayText().replace(/\./g, "")}.png`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 2000);
-      setNote(`已导出 ${Math.round(blob.size / 1024)} KB`);
+      const filename = `${safeName(doc.title)}-${todayText().replace(/\./g, "")}.png`;
+      const saved = await api.saveShareCard(blob, filename);
+      setSavedCard({ name: saved.name });
+      setNote(`已保存到 exports：${saved.name}（${Math.round(saved.size / 1024)} KB）`);
     } catch (e) {
       setNote(readError(e));
     } finally {
@@ -707,9 +705,9 @@ export function ShareCardModal({
                 type="button"
                 className="sc-primary"
                 disabled={busy}
-                onClick={() => void download()}
+                onClick={() => void saveCard()}
               >
-                {busy ? "处理中…" : "下载 PNG"}
+                {busy ? "处理中…" : "保存 PNG"}
               </button>
               <button
                 type="button"
@@ -727,6 +725,17 @@ export function ShareCardModal({
                   onClick={() => void share()}
                 >
                   分享
+                </button>
+              )}
+              {savedCard && (
+                <button
+                  type="button"
+                  className="sc-secondary"
+                  onClick={() => {
+                    void api.revealExport(savedCard.name).catch(() => undefined);
+                  }}
+                >
+                  打开文件夹
                 </button>
               )}
             </div>
