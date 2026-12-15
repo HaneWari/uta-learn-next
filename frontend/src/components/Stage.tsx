@@ -499,6 +499,7 @@ const toggleTrans = () => {
           render={render}
           clockRef={clockRef}
           totalDuration={songData.meta.duration_seconds}
+          timeOffset={songData.meta.time_offset ?? 0}
           rate={playback.rate}
           onRate={playback.setRate}
           looping={!!playback.loopSegment}

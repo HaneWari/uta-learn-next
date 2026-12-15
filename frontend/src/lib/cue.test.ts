@@ -27,6 +27,15 @@ describe("cueWindowStart", () => {
     expect(cueWindowStart([seg(6.2, 20)], 0, true)).toBeNull();
   });
 
+  it("keeps the first-line cue in raw coordinates when the line is nudged", () => {
+    const segments = [seg(10, 20, { line_offset: 1.5 })];
+    expect(cueWindowStart(segments, 0, true)).toBe(10 - CUE_SECONDS);
+    // 前奏被负偏移压到 6.3 秒以下时不再显示起唱提示
+    expect(
+      cueWindowStart([seg(6.2, 20, { line_offset: -0.5 })], 0, true),
+    ).toBeNull();
+  });
+
   it("measures the gap with the per-line offset applied", () => {
     // 上一句显示上延后 2 秒 => 实际只空了 4 秒
     const segments = [seg(0, 10, { line_offset: 2 }), seg(16, 20)];

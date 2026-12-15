@@ -11,6 +11,8 @@ interface PlayerProps {
   clockRef?: RefObject<number>;
   /** 导出页里进度条的分母:音频时长(虚拟时钟走的是歌词时间轴) */
   totalDuration?: number;
+  /** 导出页把虚拟歌词时钟换算回音频时间,进度条仍显示实际播放位置 */
+  timeOffset?: number;
   /** current speed, owned by the stage so `[` / `]` can change it too */
   rate?: number;
   onRate?: (value: number) => void;
@@ -39,6 +41,7 @@ export function Player({
   render = false,
   clockRef,
   totalDuration,
+  timeOffset = 0,
   rate: controlledRate,
   onRate,
   looping = false,
@@ -217,7 +220,7 @@ export function Player({
       if (render) {
         // 导出页不挂音频:读导出器逐帧给的虚拟时钟,否则进度条永远停在 0
         const d = totalDuration ?? 0;
-        const t = clockRef?.current ?? 0;
+        const t = (clockRef?.current ?? 0) + timeOffset;
         const pct = d ? Math.min(100, Math.max(0, (t / d) * 100)) : 0;
         if (barRef.current) barRef.current.style.width = `${pct}%`;
         if (knobRef.current) knobRef.current.style.left = `${pct}%`;
@@ -240,7 +243,7 @@ export function Player({
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [audioRef, render, totalDuration, clockRef]);
+  }, [audioRef, render, totalDuration, clockRef, timeOffset]);
 
   const changeRate = (r: number) => {
     setLocalRate(r);

@@ -129,8 +129,13 @@ export function useSyncEngine(
     // `seek(t)`. That is what makes a frame depend only on `t` and not on how
     // busy the machine was while it rendered (§5.4.2).
     if (virtualClock) {
-      clockRef.current = 0;
-      sync(0, totalDur);
+      // `t` is the audio playhead position the exporter asks for; the lyric
+      // timeline is shifted by the song-wide offset exactly like
+      // `audio.currentTime - offset` during interactive playback. Keep the
+      // ref on that lyric clock so every downstream wipe/fade/cue sees it.
+      clockRef.current = -offset;
+      lastTimeRef.current = -offset;
+      sync(-offset, totalDur);
       const api = {
         /*
          * 导出器逐帧调用 seek 后立刻截图,而换句这类状态切换要走一遍
@@ -140,9 +145,10 @@ export function useSyncEngine(
          */
         seek: (t: number) => {
           const clamped = Math.max(0, Math.min(totalDur, t));
-          clockRef.current = clamped;
-          lastTimeRef.current = clamped;
-          sync(clamped, totalDur);
+          const time = clamped - offset;
+          clockRef.current = time;
+          lastTimeRef.current = time;
+          sync(time, totalDur);
           const media = Promise.resolve(onSeek?.(clamped));
           const painted = new Promise<void>((done) => {
             requestAnimationFrame(() =>

@@ -29,7 +29,9 @@ export function cueWindowStart(
     if (!allowIntro) return null;
     const start = seg.start + (seg.line_offset ?? 0);
     // 前奏刚好 6.3 秒时,字幕在起唱前 6.3 秒淡入,圆点从 6 秒处开始走。
-    return start >= INTRO_CUE_SECONDS ? start - CUE_SECONDS : null;
+    // 消费方会从当前时间减去 line_offset,所以这里返回不含逐行偏移的
+    // 原始时间坐标,否则首句微调会让圆点起点被叠加两次。
+    return start >= INTRO_CUE_SECONDS ? seg.start - CUE_SECONDS : null;
   }
   const gap =
     seg.start +
