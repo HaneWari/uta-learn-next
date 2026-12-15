@@ -5,7 +5,9 @@ import json
 import os
 import subprocess
 import sys
+import threading
 import time
+import uuid
 from pathlib import Path
 
 from fastapi import APIRouter, HTTPException, UploadFile
@@ -32,10 +34,79 @@ EXPORT_BG_NAME = "background.render.mp4"
 EXPORT_BG_META = "background.render.json"
 
 
+def _unlink_quiet(path: Path) -> bool:
+    """Delete a file without letting a Windows sharing violation fail a request.
+
+    A background video/modal preview can still hold the old media open through
+    an active HTTP range response when the user picks a replacement. Windows
+    then raises WinError 32 for unlink; callers either keep the stale file for
+    a delayed retry or leave it for the next sweep.
+    """
+    try:
+        path.unlink(missing_ok=True)
+        return True
+    except OSError:
+        return False
+
+
 def _clear_export_bg() -> None:
     """Drop the cached seek-friendly background proxy and its key."""
     for name in (EXPORT_BG_NAME, EXPORT_BG_META, "background.render.tmp.mp4"):
-        (UI_DIR / name).unlink(missing_ok=True)
+        _unlink_quiet(UI_DIR / name)
+
+
+def _bg_media_files() -> list[Path]:
+    """Every background media file, including legacy fixed-name uploads."""
+    if not UI_DIR.is_dir():
+        return []
+    out: list[Path] = []
+    for path in UI_DIR.iterdir():
+        if not path.is_file():
+            continue
+        suffix = path.suffix.lower()
+        if suffix not in BG_MEDIA:
+            continue
+        if path.name == f"background{suffix}" or path.name.startswith("background-"):
+            out.append(path)
+    return out
+
+
+def _remove_later(paths: list[Path]) -> None:
+    """Retry deleting files that are still being streamed by the old page."""
+    def worker() -> None:
+        pending = list(paths)
+        for _ in range(20):
+            pending = [path for path in pending if not _unlink_quiet(path)]
+            if not pending:
+                return
+            time.sleep(0.25)
+
+    threading.Thread(target=worker, daemon=True, name="bg-cleanup").start()
+
+
+def _sweep_old_bg(keep: str | None = None) -> None:
+    stale = [path for path in _bg_media_files() if path.name != keep]
+    if not stale:
+        return
+    pending = [path for path in stale if not _unlink_quiet(path)]
+    if pending:
+        _remove_later(pending)
+
+
+def _write_bg_meta(data: dict) -> None:
+    tmp = UI_DIR / "background.json.tmp"
+    tmp.write_text(json.dumps(data), encoding="utf-8")
+    try:
+        for attempt in range(10):
+            try:
+                os.replace(tmp, BG_META)
+                return
+            except OSError:
+                if attempt == 9:
+                    raise
+                time.sleep(0.05)
+    finally:
+        _unlink_quiet(tmp)
 
 
 def _custom_bg_path() -> Path | None:
@@ -194,34 +265,40 @@ async def api_bg_upload(file: UploadFile):
     limit = BG_VIDEO_MAX if video else BG_IMAGE_MAX
     too_big = "视频超过 200MB" if video else "图片超过 12MB"
     UI_DIR.mkdir(parents=True, exist_ok=True)
-    dest = UI_DIR / f"background{ext}"
+    tmp = UI_DIR / f"background.upload-{uuid.uuid4().hex}.tmp"
     size = 0
-    with dest.open("wb") as fh:
-        while chunk := await file.read(1 << 20):
-            size += len(chunk)
-            if size > limit:
-                fh.close()
-                dest.unlink(missing_ok=True)
-                raise HTTPException(status_code=413, detail=too_big)
-            fh.write(chunk)
-    # a stale image of another extension would otherwise linger and could be
-    # served by a later metadata read
-    for other in BG_MEDIA:
-        p = UI_DIR / f"background{other}"
-        if p != dest and p.exists():
-            p.unlink(missing_ok=True)
-    BG_META.write_text(json.dumps({"mode": "custom", "file": dest.name}),
-                       encoding="utf-8")
+    try:
+        with tmp.open("wb") as fh:
+            while chunk := await file.read(1 << 20):
+                size += len(chunk)
+                if size > limit:
+                    raise HTTPException(status_code=413, detail=too_big)
+                fh.write(chunk)
+        # A new upload gets its own name: overwriting or deleting the old file
+        # in place fails on Windows while the old page is still streaming it.
+        dest = UI_DIR / f"background-{uuid.uuid4().hex[:16]}{ext}"
+        os.replace(tmp, dest)
+    except BaseException:
+        _unlink_quiet(tmp)
+        raise
+    try:
+        _write_bg_meta({"mode": "custom", "file": dest.name})
+    except BaseException:
+        _unlink_quiet(dest)
+        raise
     _clear_export_bg()
+    _sweep_old_bg(keep=dest.name)
     return _bg_state()
 
 
 @router.delete("/api/ui/background")
 def api_bg_reset():
-    for ext in BG_MEDIA:
-        (UI_DIR / f"background{ext}").unlink(missing_ok=True)
-    BG_META.unlink(missing_ok=True)
+    try:
+        BG_META.unlink(missing_ok=True)
+    except OSError:
+        _write_bg_meta({"mode": "default"})
     _clear_export_bg()
+    _sweep_old_bg()
     return {"mode": "default", "url": None}
 
 

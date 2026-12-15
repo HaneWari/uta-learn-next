@@ -139,6 +139,10 @@ cd frontend && npx eslint src && npx tsc --noEmit && npm test && npm run build
   filter chain produced zero frames (happened when the progress-bar calibration read the
   card row's orange accent in portrait). `_has_video()` guards both muxes; keep that
   check when touching the calibration path.
+- **Background files are unique per upload** — Windows refuses to unlink a video while
+  the old page or modal preview is still streaming it (`WinError 32`). Upload to a fresh
+  `background-<id>.<ext>`, atomically replace `background.json`, and clean stale files
+  best-effort/delayed instead of overwriting or deleting the active file in place.
 - **The update swap copies, never renames** — Windows refuses to rename a directory
   that is any process's working directory (`WinError 32`), and the app used to start
   with CWD = `backend/`, so every real "一键更新" failed to apply. `updater.apply_pending`

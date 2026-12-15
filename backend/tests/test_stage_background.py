@@ -55,8 +55,9 @@ def test_image_upload_reports_kind_and_replaces_previous_video(client):
     assert body["kind"] == "image"
     # 切换类型后旧文件不能残留
     meta = json.loads((stage.UI_DIR / "background.json").read_text("utf-8"))
-    assert meta["file"] == "background.png"
-    assert not (stage.UI_DIR / "background.mp4").exists()
+    assert meta["file"].startswith("background-")
+    assert meta["file"].endswith(".png")
+    assert not list(stage.UI_DIR.glob("background*.mp4"))
 
 
 def test_oversized_video_is_rejected(client, monkeypatch):
@@ -67,7 +68,58 @@ def test_oversized_video_is_rejected(client, monkeypatch):
     )
     assert r.status_code == 413
     assert "200MB" in r.json()["detail"]
-    assert not (stage.UI_DIR / "background.webm").exists()
+    assert not list(stage.UI_DIR.glob("background*"))
+
+
+def test_replacing_locked_video_does_not_500_and_cleans_later(client, monkeypatch):
+    """旧视频仍被播放流占用时,换背景必须成功,旧文件等流关闭后再删。"""
+    client.post(
+        "/api/ui/background",
+        files={"file": ("bg.mp4", b"old-video", "video/mp4")},
+    )
+    old = stage.UI_DIR / json.loads(
+        (stage.UI_DIR / "background.json").read_text("utf-8")
+    )["file"]
+    pending: list[Path] = []
+    monkeypatch.setattr(
+        stage, "_unlink_quiet",
+        lambda path: False if Path(path) == old else True,
+    )
+    monkeypatch.setattr(stage, "_remove_later", lambda paths: pending.extend(paths))
+
+    r = client.post(
+        "/api/ui/background",
+        files={"file": ("new.png", b"new-image", "image/png")},
+    )
+    assert r.status_code == 200
+    assert r.json()["kind"] == "image"
+    assert old in pending
+    assert old.exists()
+    meta = json.loads((stage.UI_DIR / "background.json").read_text("utf-8"))
+    assert meta["file"] != old.name
+    assert client.get("/api/ui/background/media").content == b"new-image"
+
+
+def test_reset_while_video_locked_returns_to_default(client, monkeypatch):
+    client.post(
+        "/api/ui/background",
+        files={"file": ("bg.mp4", b"video", "video/mp4")},
+    )
+    old = stage.UI_DIR / json.loads(
+        (stage.UI_DIR / "background.json").read_text("utf-8")
+    )["file"]
+    pending: list[Path] = []
+    monkeypatch.setattr(
+        stage, "_unlink_quiet",
+        lambda path: False if Path(path) == old else True,
+    )
+    monkeypatch.setattr(stage, "_remove_later", lambda paths: pending.extend(paths))
+
+    r = client.delete("/api/ui/background")
+    assert r.status_code == 200
+    assert r.json() == {"mode": "default", "url": None}
+    assert old in pending
+    assert client.get("/api/ui/background").json()["mode"] == "default"
 
 
 def test_reset_returns_to_default(client):
