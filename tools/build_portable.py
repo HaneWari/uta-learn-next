@@ -427,7 +427,9 @@ def make_zip(base: Path, out: Path, extra: dict[str, Path] | None = None,
     `localdata/` is skipped as a whole — a build folder that was started once
     carries this machine's settings, logs and imported songs — except for the
     files named in `keep_localdata` (relative to `base`), which is how the
-    preinstalled songs reach a fresh install.
+    preinstalled songs reach a fresh install. Extension packs under `models/`
+    and `browsers/` are version-free add-ons and must never leak into the core
+    zip just because the build folder was used for testing.
     """
     out.parent.mkdir(parents=True, exist_ok=True)
     if out.exists():
@@ -445,6 +447,8 @@ def make_zip(base: Path, out: Path, extra: dict[str, Path] | None = None,
             # user's fresh install: the cache is dead weight and the logs are
             # this build machine's history.
             if "__pycache__" in rel.parts or rel.suffix == ".pyc":
+                continue
+            if rel.parts[0] in ("models", "browsers"):
                 continue
             if rel.parts[0] in ("localdata", "exports", "_update", "app.prev"):
                 if rel.parts[0] != "localdata" or rel.as_posix() not in keep:
