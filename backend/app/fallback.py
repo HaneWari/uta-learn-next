@@ -258,7 +258,20 @@ def _local_model_dirs() -> list[Path]:
     root = _model_root()
     if not root.is_dir():
         return []
-    return [p for p in sorted(root.iterdir()) if p.is_dir()]
+    # `models/` also carries the ja-zh translation model (and users may keep
+    # backups). Only CTranslate2 Whisper folders have a tokenizer/vocabulary;
+    # trying every directory made realign load the translation model first
+    # and fail slowly before falling back to whisper-small.
+    dirs = [
+        p for p in root.iterdir()
+        if p.is_dir()
+        and (p / "model.bin").is_file()
+        and ((p / "tokenizer.json").is_file()
+             or (p / "vocabulary.json").is_file()
+             or (p / "vocabulary.txt").is_file())
+    ]
+    dirs.sort(key=lambda p: (p.name != "whisper-small", p.name))
+    return dirs
 
 
 def _label(name) -> str:

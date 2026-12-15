@@ -41,6 +41,8 @@ interface LyricsDisplayProps {
   onRealign?: (segmentId: number) => void;
   /** false when the custom-lyrics pack is missing; the button greys out */
   canRealign?: boolean;
+  /** a realign job is running for this song */
+  realigning?: boolean;
   /** 点击歌词行空白处跳到这一行开头播放 (§5.2.2) */
   onSeekLine?: (segment: Segment) => void;
 }
@@ -160,7 +162,7 @@ function NextLine({
   );
 }
 
-export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset = 0, onPatch, transHidden = false, onWordClick, song, layers, onNudgeLine, onRealign, canRealign = false, onSeekLine }: LyricsDisplayProps) {
+export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset = 0, onPatch, transHidden = false, onWordClick, song, layers, onNudgeLine, onRealign, canRealign = false, realigning = false, onSeekLine }: LyricsDisplayProps) {
   const [settings] = useSettings();
   // the three presentation layers are per-song switches in `meta.view`;
   // the shell passes them down so a change is visible without a reload
@@ -180,7 +182,7 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
   // a dblclick always starts with a click; the pending lookup is cancelled
   // here so entering the editor never flashes a word card
   const pickTimerRef = useRef<number | null>(null);
-  const { editing, draft, setDraft, startEdit } = useLineEditor({
+  const { editing, draft, setDraft, startEdit, commitEdit } = useLineEditor({
     cur,
     song,
     onPatch,
@@ -297,8 +299,12 @@ export function LyricsDisplay({ segments, syncState, audioRef, clockRef, offset 
             draft={draft}
             setDraft={setDraft}
             onNudgeLine={onNudgeLine}
-            onRealign={onRealign}
+            onRealign={(id) => {
+              commitEdit();
+              onRealign?.(id);
+            }}
             canRealign={canRealign}
+            realigning={realigning}
           />
         ) : (
           <>

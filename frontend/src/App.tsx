@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api, waitForJob } from "./api";
 import { useSongData } from "./hooks/useSongData";
 import { useTheme } from "./lib/theme";
 import { useSettings } from "./lib/settings";
-import { onSaveFailure } from "./lib/saveQueue";
+import { flush, onSaveFailure } from "./lib/saveQueue";
 import type { SaveFailure } from "./lib/saveQueue";
 import { BackgroundModal } from "./components/BackgroundModal";
 import { ConfigPage } from "./components/ConfigPage";
@@ -57,6 +57,8 @@ export default function App() {
   const [exportListOpen, setExportListOpen] = useState(false);
   /* 单行重新对齐 needs the whisper pack; the button says so when it is absent */
   const [whisperReady, setWhisperReady] = useState(false);
+  const [realigning, setRealigning] = useState(false);
+  const realignBusyRef = useRef(false);
   const {
     songData,
     error,
@@ -239,6 +241,55 @@ export default function App() {
     if (exportJobId) void api.cancelJob(exportJobId).catch(() => undefined);
     setExportOpen(false);
   }, [exportJobId]);
+
+  /**
+   * Re-align one line and follow its job like every other long task.
+   *
+   * The POST only creates the job; without polling it the toast used to stay
+   * on “正在重新对齐这一行…” forever even after the worker failed or finished.
+   * Flush pending lyric edits first so a reading fix saved just before the
+   * click reaches the worker instead of aligning the old text.
+   */
+  const realignLine = useCallback(
+    async (segmentId: number) => {
+      if (!song || realignBusyRef.current) return;
+      realignBusyRef.current = true;
+      setRealigning(true);
+      setExportNote("正在准备重新对齐…");
+      try {
+        await flush(`${song}:patch`);
+        const { job_id } = await api.realignLine(song, segmentId);
+        const job = await waitForJob(
+          job_id,
+          (j) => {
+            const pct = Math.round(j.progress * 100);
+            const msg = j.message || "正在重新对齐这一行…";
+            setExportNote(
+              j.status === "running" && pct > 0 && pct < 100
+                ? `${msg}（${pct}%）`
+                : msg,
+            );
+          },
+          700,
+        );
+        if (job.status === "done") {
+          await flush(`${song}:patch`);
+          await reloadSong();
+          setExportNote("本行已重新对齐");
+        } else if (job.status === "error") {
+          setExportNote(job.error ?? "重新对齐失败");
+        } else {
+          setExportNote(job.message || "重新对齐已取消");
+        }
+      } catch (e: unknown) {
+        setExportNote(e instanceof Error ? e.message : String(e));
+      } finally {
+        realignBusyRef.current = false;
+        setRealigning(false);
+      }
+    },
+    [song, reloadSong],
+  );
 
   const handleDeleted = useCallback(
     (name: string) => {
@@ -581,16 +632,9 @@ export default function App() {
               );
               void patchSegment(segmentId, { line_offset: next });
             }}
-            onRealignLine={(segmentId) => {
-              if (!song) return;
-              void api
-                .realignLine(song, segmentId)
-                .then(() => setExportNote("正在重新对齐这一行…"))
-                .catch((e: unknown) =>
-                  setExportNote(e instanceof Error ? e.message : String(e)),
-                );
-            }}
+            onRealignLine={(segmentId) => void realignLine(segmentId)}
             canRealign={whisperReady}
+            realigning={realigning}
           />
           </ErrorBoundary>
         )}

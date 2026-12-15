@@ -62,9 +62,11 @@ interface Props {
   onRealignLine?: (segmentId: number) => void;
   /** whether the whisper pack is installed (greys the realign button) */
   canRealign?: boolean;
+  /** a realign job is running for this song */
+  realigning?: boolean;
 }
 
-export function Stage({ songData, song, render = false, hasAudio, background, onPatchSegment, onPatchTrans, onPatchView, onUndo, onNudgeLine, onRealignLine, canRealign }: Props) {
+export function Stage({ songData, song, render = false, hasAudio, background, onPatchSegment, onPatchTrans, onPatchView, onUndo, onNudgeLine, onRealignLine, canRealign, realigning }: Props) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const bgVideoRef = useRef<HTMLVideoElement | null>(null);
   /* Song-wide view state. It lives in `meta.view` on the server rather than in
@@ -525,6 +527,7 @@ const toggleTrans = () => {
             onNudgeLine={render ? undefined : onNudgeLine}
             onRealignLine={render ? undefined : onRealignLine}
             canRealign={canRealign ?? false}
+            realigning={realigning ?? false}
             onWordClick={render ? undefined : setWordHit}
             onContextMenu={
               render
@@ -556,6 +559,7 @@ const toggleTrans = () => {
           onNudgeLine={render ? undefined : onNudgeLine}
           onRealign={render ? undefined : onRealignLine}
           canRealign={canRealign ?? false}
+          realigning={realigning ?? false}
           onSeekLine={
             render
               ? undefined

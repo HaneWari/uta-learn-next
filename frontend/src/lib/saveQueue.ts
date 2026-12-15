@@ -24,6 +24,14 @@ export function enqueue<T>(key: string, task: () => Promise<T>): Promise<T> {
   return next;
 }
 
+/** Resolve once every queued task for `key` has settled. */
+export function flush(key: string): Promise<void> {
+  return (chains.get(key) ?? Promise.resolve()).then(
+    () => undefined,
+    () => undefined,
+  );
+}
+
 export interface SaveFailure {
   message: string;
   retry: () => void;

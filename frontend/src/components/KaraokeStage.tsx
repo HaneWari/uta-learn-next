@@ -58,6 +58,7 @@ export function KaraokeStage({
   onNudgeLine,
   onRealignLine,
   canRealign = false,
+  realigning = false,
   onContextMenu,
 }: {
   segments: Segment[];
@@ -79,6 +80,7 @@ export function KaraokeStage({
   onNudgeLine?: (segmentId: number, delta: number) => void;
   onRealignLine?: (segmentId: number) => void;
   canRealign?: boolean;
+  realigning?: boolean;
   /** 右键菜单由外层统一提供(注音 / 罗马音 / 翻译) */
   onContextMenu?: (e: React.MouseEvent) => void;
 }) {
@@ -90,7 +92,7 @@ export function KaraokeStage({
   const activeIndex = syncState.displayIndex;
   const cur = segments[activeIndex] ?? null;
   const palette = useMemo(() => karaokePalette(settings), [settings]);
-  const { editing, draft, setDraft, startEdit } = useLineEditor({
+  const { editing, draft, setDraft, startEdit, commitEdit } = useLineEditor({
     cur,
     song,
     onPatch,
@@ -454,8 +456,12 @@ export function KaraokeStage({
               draft={draft}
               setDraft={setDraft}
               onNudgeLine={onNudgeLine}
-              onRealign={onRealignLine}
+              onRealign={(id) => {
+                commitEdit();
+                onRealignLine?.(id);
+              }}
               canRealign={canRealign}
+              realigning={realigning}
             />
           ) : (
             slotView(slotA, slotAActive, slotAWords, cueStartFor(slotA, slotAWords))

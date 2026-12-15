@@ -22,6 +22,33 @@ WINDOW = 5.0
 MIN_WINDOW = 1.0
 
 
+def apply_chars(words: list[dict], chars: list[dict]) -> None:
+    """Write realigned glyph times back onto a segment's words in place.
+
+    `chars` covers the plain lyric line including spaces, while `words` is
+    only the analysed tokens. Walk the line by text offset instead of summing
+    word lengths, so a dropped space cannot shift every following word.
+    """
+    if not words or not chars:
+        return
+    line_text = "".join(str(c.get("ch") or "") for c in chars)
+    cursor = 0
+    for word in words:
+        text = word.get("text") or ""
+        if not text:
+            continue
+        at = line_text.find(text, cursor)
+        if at < 0:
+            continue
+        piece = chars[at:at + len(text)]
+        if not piece:
+            continue
+        word["chars"] = piece
+        word["start"] = piece[0]["start"]
+        word["end"] = piece[-1]["end"]
+        cursor = at + len(text)
+
+
 def realign_line(audio: str | Path, text: str, start: float, end: float,
                  progress=None) -> dict:
     """Return `{"start", "end", "chars": [...]}` for one line.
@@ -64,16 +91,17 @@ def realign_line(audio: str | Path, text: str, start: float, end: float,
             raise RuntimeError(
                 "这一句在前后 5 秒里找不到对应的歌声,请先确认歌词文本是否正确")
         timed = fallback._line_times(kana, rows, hi, clip_tail=False)
-        (prep, (t0, _a, t1, _cov)) = prepared[0], timed[0]
+        (prep, (kana_times, t0, t1, _cov)) = prepared[0], timed[0]
         line_text, tokens, kls = prep
-        times = fallback._assign_times(line_text, tokens, kls, t0, t1)
+        times = fallback._assign_times(line_text, tokens, kls, kana_times, t1)
         chars = [
-            {"ch": line_text[i], "start": round(times[i][0], 3),
-             "end": round(times[i][1], 3)}
+            {"ch": line_text[i], "start": round(float(times[i][0]), 3),
+             "end": round(float(times[i][1]), 3)}
             for i in range(len(line_text)) if times[i]
         ]
         p(0.98, "完成")
-        return {"start": round(t0, 3), "end": round(t1, 3), "chars": chars}
+        return {"start": round(float(t0), 3), "end": round(float(t1), 3),
+                "chars": chars}
     finally:
         try:
             clip.unlink(missing_ok=True)

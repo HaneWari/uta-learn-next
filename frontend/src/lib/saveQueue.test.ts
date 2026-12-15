@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clearFailure, enqueue, onSaveFailure, reportFailure } from "./saveQueue";
+import { clearFailure, enqueue, flush, onSaveFailure, reportFailure } from "./saveQueue";
 
 describe("enqueue", () => {
   it("runs tasks for the same song one after another", async () => {
@@ -34,6 +34,16 @@ describe("enqueue", () => {
     }).catch(() => undefined);
     await enqueue("c", async () => order.push("after"));
     expect(order).toEqual(["after"]);
+  });
+
+  it("flush waits for the previous saves of one song", async () => {
+    const seen: string[] = [];
+    void enqueue("d", async () => {
+      await new Promise((r) => setTimeout(r, 20));
+      seen.push("saved");
+    });
+    await flush("d");
+    expect(seen).toEqual(["saved"]);
   });
 });
 

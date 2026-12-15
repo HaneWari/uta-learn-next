@@ -8,6 +8,7 @@ export function LineEditBox({
   onNudgeLine,
   onRealign,
   canRealign = false,
+  realigning = false,
 }: {
   cur: Segment;
   draft: { text: string; zh: string };
@@ -15,6 +16,7 @@ export function LineEditBox({
   onNudgeLine?: (segmentId: number, delta: number) => void;
   onRealign?: (segmentId: number) => void;
   canRealign?: boolean;
+  realigning?: boolean;
 }) {
   return (
     <div className="lyr-edit">
@@ -62,14 +64,16 @@ export function LineEditBox({
           type="button"
           className="lyr-realign"
           onClick={() => onRealign?.(cur.id)}
-          disabled={!canRealign}
+          disabled={!canRealign || realigning}
           title={
-            canRealign
-              ? "只对这条前后 5 秒重新识别并对齐"
-              : "需要自定义歌词扩展包(whisper)"
+            !canRealign
+              ? "需要自定义歌词扩展包(whisper)"
+              : realigning
+                ? "正在重新识别并对齐这一行…"
+                : "只对这条前后 5 秒重新识别并对齐"
           }
         >
-          重新对齐本行
+          {realigning ? "对齐中…" : "重新对齐本行"}
         </button>
       </div>
     </div>

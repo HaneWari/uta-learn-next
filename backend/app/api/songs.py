@@ -331,22 +331,24 @@ def api_realign_line(name: str, segment_id: int):
                                       progress)
 
         def mutate(current: dict) -> None:
-            target = next(
-                (s for s in current.get("segments", []) if s.get("id") == segment_id),
+            segments = current.get("segments", [])
+            index = next(
+                (i for i, s in enumerate(segments) if s.get("id") == segment_id),
                 None)
-            if target is None:
+            if index is None:
                 raise HTTPException(status_code=404, detail="segment not found")
+            target = segments[index]
             words = target.get("lyric_override", {}).get("words") or target.get("words") or []
-            chars = result["chars"]
-            # hand the new glyph times back to the words in order: every word
-            # owns the run of characters it renders
-            cursor = 0
-            for word in words:
-                length = len(word.get("text") or "")
-                word["chars"] = chars[cursor:cursor + length]
-                cursor += length
-                if cursor >= len(chars):
-                    break
+            realign.apply_chars(words, result["chars"])
+            start = float(result["start"])
+            end = float(result["end"])
+            if index > 0 and segments[index - 1].get("end") is not None:
+                start = max(start, float(segments[index - 1]["end"]))
+            if index + 1 < len(segments) and segments[index + 1].get("start") is not None:
+                end = min(end, float(segments[index + 1]["start"]))
+            if end > start:
+                target["start"] = round(start, 3)
+                target["end"] = round(end, 3)
             target["aligned_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
         _save_song(path, mutate, None)
