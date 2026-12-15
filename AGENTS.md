@@ -9,7 +9,7 @@ learning app (FastAPI backend + React/Vite frontend, packaged as a no-install po
 
 - **Backend** — `backend/`, Python >= 3.12, FastAPI + uvicorn. `main.py` only assembles
   middleware and routers; the routes live in `app/api/` (config, songs, export, packs,
-  settings, update, stage). Optional extras: `speech` (whisper + fugashi),
+  settings, update, stage, llm). Optional extras: `speech` (whisper + fugashi),
   `export` (playwright), `gpu` (torch), `desktop` (pywebview), `dev` (ruff/pytest).
 - **Desktop** — `desktop.py` at the repo root runs the server in-process, picks a free
   port, waits for the API and opens a pywebview window (system browser if WebView2 is
@@ -24,20 +24,28 @@ learning app (FastAPI backend + React/Vite frontend, packaged as a no-install po
   (segments, word timings, vocab overrides, `meta.view`). Schema v2: every file carries
   `schema_version` and `revision`; all writes go through `app/repo.py`.
   `localdata/` and `exports/` are gitignored.
-- **Build** — `tools/build_portable.py` emits the portable zip and `update.json` (the
-  update manifest the app reads — never a human download; the name is fixed because
-  the updater fetches `releases/latest/download/update.json`). A patch is only built
-  when `--patch-from <version>` says an older build can install it: the release that
-  first ships the updater has nothing to patch *from*, so it must not carry a patch
-  asset. Whenever one is built it is named `auto-update-patch.zip` — no version
-  prefix, same URL shape for every release. The build prunes
-  pip/setuptools/onnxruntime, ships
-  **only** `ffmpeg.exe` (duration comes from `binaries.probe_duration`, no ffprobe),
-  and zips `localdata/` only for the songs under `tools/preinstall/` — a build
-  folder that was started once carries this machine's settings and imports, so
-  everything else under `localdata/` is skipped (`make_zip(keep_localdata=…)`).
-  re-quantises the whisper pack to int8 (~461 → 237 MB) and drops Playwright's
-  `chrome-headless-shell` from the Chromium pack (~333 → 209 MB).
+- **Build** — `tools/build_portable.py` emits the portable core zip and `update.json`
+  (the update manifest the app reads — never a human download; the name is fixed
+  because the updater fetches `releases/latest/download/update.json`). A patch is
+  only built when `--patch-from <version>` says an older build can install it: the
+  release that first ships the updater has nothing to patch *from*, so it must not
+  carry a patch asset. Whenever one is built it is named `auto-update-patch.zip` —
+  no version prefix, same URL shape for every release. The build prunes
+  pip/setuptools/wheel/onnxruntime, ships **only** `ffmpeg.exe` (duration comes
+  from `binaries.probe_duration`, no ffprobe), and zips `localdata/` only for the
+  songs under `tools/preinstall/` — a build folder that was started once carries
+  this machine's settings and imports, so everything else under `localdata/` is
+  skipped (`make_zip(keep_localdata=…)`).
+  Extension packs are version-independent (`models/` and `browsers/` at archive
+  root). The app downloads them from `releases/latest/download/<asset>`, so every
+  release must include both `UtaLearnNext-custom-lyrics.zip` and
+  `UtaLearnNext-chromium.zip` (reuse the existing files unless a model/browser
+  changed), plus `update.json`, the core zip, and `auto-update-patch.zip` when
+  applicable. Rebuild the Chromium pack only when needed (`--no-chromium` skips
+  it for app-only builds). When packs are built, `--custom-pack` re-quantises
+  whisper to int8 (~237 MB) and the Chromium pack omits Playwright's
+  `chrome-headless-shell` (~209 MB). On this workstation, release build folders
+  live under `D:\uta-build\release-v<version>` and never inside the repo.
 
 ## How to run
 
@@ -52,16 +60,17 @@ cd frontend && npm run dev
 python desktop.py --port 8000
 
 # Quality gates — the same set CI runs
-cd backend && python -m ruff check . && python -m pytest
-cd frontend && npx eslint src && npx tsc --noEmit && npm test && npm run build
+cd backend && ruff check . && ruff check ../desktop.py ../tools && python -m pytest && python ../tools/gen_api_types.py --check
+cd frontend && npx eslint src && npx tsc --noEmit && npx vitest run && npm run build
 ```
 
 `dev.cmd` / `dev.sh` are the one-shot launchers for source checkouts.
 
 ## Conventions
 
-- **Language** — the UI, README, code comments and commit messages are in Chinese
-  (Simplified). Keep it that way; don't translate user-facing strings.
+- **Language** — the UI, README, user-facing strings and code comments are in
+  Chinese (Simplified). Keep it that way; don't translate user-facing strings.
+  Commit subjects follow Conventional Commits in English (see Git).
 - **Comments** — explain *why*, not *what*. Short paragraph-style comments above a
   block are the house style; no inline trailing comments unless truly needed, and
   never license headers.
@@ -117,9 +126,9 @@ cd frontend && npx eslint src && npx tsc --noEmit && npm test && npm run build
 
 ## Things that bite
 
-- **ffmpeg on PATH** — dev backend 500s on `/api/songs` without `ffprobe`; the
-  portable build puts it in `bin/`. Set `PATH=D:\uta-build\ffmpeg-slim;...` when
-  debugging locally.
+- **ffmpeg on PATH** — dev audio probing/transcoding needs `ffmpeg` (ffprobe is
+  optional); the portable build bundles `bin/ffmpeg.exe`. Set
+  `PATH=D:\uta-build\ffmpeg-slim;...` when debugging locally.
 - **Vocab row layout** — cards are `flex: 0 0 calc((100% - 3*gap)/4)` on purpose
   (fixed 4-up width). Don't add `flex:1`/`wrap` — it regressed to two rows before.
 - **Right-click zone** — `.vocab` has `overflow-y:auto`, so a `::before` bleed for a
@@ -136,9 +145,8 @@ cd frontend && npx eslint src && npx tsc --noEmit && npm test && npm run build
   Never hardcode 8000: the launcher picks the first free port in 8000–8010, and a
   hardcoded default made every export on :8011 record a dead page.
 - **Export output must have video** — ffmpeg happily writes an audio-only MP4 when the
-  filter chain produced zero frames (happened when the progress-bar calibration read the
-  card row's orange accent in portrait). `_has_video()` guards both muxes; keep that
-  check when touching the calibration path.
+  filter chain produced zero frames. `export._has_video()` guards the final output
+  after `_concat()`; keep that check when touching the renderer.
 - **Background files are unique per upload** — Windows refuses to unlink a video while
   the old page or modal preview is still streaming it (`WinError 32`). Upload to a fresh
   `background-<id>.<ext>`, atomically replace `background.json`, and clean stale files
@@ -153,15 +161,18 @@ cd frontend && npx eslint src && npx tsc --noEmit && npm test && npm run build
   routers and `app.version`. Applying it from the lifespan (as it used to) replaced
   the files after the process had already loaded the old modules, so users had to
   restart twice to see the new version.
-- **`no_recorder` is not a failure** — the frame renderer needs no Playwright video
-  component, so `env_check` returns `ok` with `compat_ready: false` on such a machine.
-  Only `no_playwright` / `no_browser` / `no_ffmpeg` block an export.
-- **whisper is an extension pack** — `fallback._transcribe_chunked` loads a bundled
-  `models/whisper-small/` straight off disk. The model is *never* pulled from
-  HuggingFace — a missing pack is a hard, actionable error, and the config page can
-  one-click-install it (`POST /api/models/install`, `GET /api/models/status`).
-  Build the pack with `tools/build_portable.py --custom-pack`; it is
-  version-independent (`UtaLearnNext-custom-lyrics.zip`, whisper + ja-zh translation).
+- **Export environment check** — `export.env_check()` requires Playwright, a
+  launchable Chromium browser, and ffmpeg; only `no_playwright` / `no_browser` /
+  `no_ffmpeg` block an export. Playwright's own video component is unused.
+- **Extension packs come from the latest release** — `fallback._transcribe_chunked`
+  loads a bundled `models/whisper-small/` straight off disk; it is never pulled
+  from HuggingFace. A missing pack is a hard, actionable error. One-click install
+  endpoints are `POST /api/models/install` (custom lyrics),
+  `POST /api/export/install-chromium` (Chromium), with status at
+  `GET /api/models/status` and `GET /api/packs/status`. Build the custom pack with
+  `tools/build_portable.py --custom-pack`; both packs are version-independent
+  (`UtaLearnNext-custom-lyrics.zip` = whisper int8 + ja-zh translation under
+  `models/`, `UtaLearnNext-chromium.zip` = browser under `browsers/`).
 - **fallback alignment is chunked + kana-global** — `build_from_audio` runs
   `_transcribe_chunked` (30 s windows, keeps only each window's trusted middle), then
   `_kana_match` does a single Needleman–Wunsch over all lyric kana vs all transcript
@@ -173,30 +184,38 @@ cd frontend && npx eslint src && npx tsc --noEmit && npm test && npm run build
   `cpu` / `export` run one at a time, `net` two. Long loops must call `progress()`:
   that is where cancellation is checked.
 - **Export is frame-by-frame** — `render=1` installs `window.__utaSeek.seek(t)` and
-  `__utaReady`; `app/render_frames.py` screenshots each 60 fps frame through CDP and
-  pipes it into one x264 pass. The old recorder survives only behind
-  `settings.export_compat`. Never reintroduce a wall-clock/realtime path as the default.
-  Each CDP session needs its own `Emulation.setDeviceMetricsOverride` with the preset's
-  `deviceScaleFactor` or 4K capture silently returns 1080p; ffmpeg deliberately has no
-  scale filter. Export-mode components must paint through
-  `lib/renderClock.startFrameLoop()`; don't restore `--disable-gpu` (it forces software
-  blur of background video), and custom background videos use the cached short-GOP
-  `ensure_export_bg` proxy while interactive playback keeps the original file.
+  `__utaReady`; `app/render_frames.py` screenshots each 60 fps frame through CDP,
+  encodes per-page x264 parts, then concats and muxes audio with ffmpeg. Never
+  reintroduce a wall-clock/realtime recorder. `export_pages` defaults to 3 (UI
+  range 1–10). Each CDP session needs its own `Emulation.setDeviceMetricsOverride`
+  with the preset's `deviceScaleFactor`, or 4K capture silently returns 1080p;
+  ffmpeg deliberately has no scale filter. Export-mode components must paint through
+  `lib/renderClock.startFrameLoop()`; don't restore `--disable-gpu` (it forces
+  software blur of background video), and custom background videos use the cached
+  short-GOP `ensure_export_bg` proxy while interactive playback keeps the original
+  file. Cancelling an export must tear down worker ffmpeg/browser processes and
+  clean temporary frame directories.
 - **Cards: one rule** — `app/vocab_rules.content_flag` decides whether a token earns a
   card, for both build pipelines. Don't call `dicts.is_content` directly in a pipeline.
+- **LLM overrides win** — `api/llm_api.py` replaces a line's cards by hiding all
+  original word cards and storing the generated cards in `vocab_override.extra`
+  (marked `llm: true`), and clears `grammar_extra`; translations replace
+  `translation_zh` and clear `lyric_override.translation_zh`. Manual card edits
+  drop the `llm` marker. Don't merge LLM output with local cards.
 - **View state** — `store/viewStore.ts` (zustand) holds the session's layer overrides;
-  `meta.view` is the persisted truth. Both must agree, and the export reads the URL
+  `meta.view` is the persisted truth. Visible layers default on and only store
+  `false`; `karaoke_romaji` is special: absent means hidden by default, explicit
+  `true` means shown. Store and dataset must agree, and the export reads the URL
   flags derived from them.
 - **Generated types** — `frontend/src/api-types.ts` comes from
   `python tools/gen_api_types.py`; CI runs it with `--check`.
-- **`.git` is read-only in the sandbox** — commits and pushes require escalation.
 
 ## Git
 
 - **Branch model** — `dev` is the working branch; `main` only receives merges that
   are ready to ship. Develop, test and commit on `dev`; merge into `main` when a
-  version is verified. `main` currently sits at the v1.3.0 release (`95c3e73`) and
-  intentionally does *not* contain the v2 work.
+  version is verified (or the user asks). Keep both branches pushed after a
+  verified release.
 - **Remotes** — only `origin` -> `HaneWari/uta-learn-next`. The upstream project
   (`rafaelanobre/utalearn`) is no longer tracked; don't re-add it.
 - **Commits** — Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, etc.),
@@ -204,19 +223,21 @@ cd frontend && npx eslint src && npx tsc --noEmit && npm test && npm run build
   the *why* when it isn't obvious.
 - **Pushing** — push `dev` for work in progress. Push `main` only as part of a
   deliberate release merge. Push only when the task calls for it or the user asks.
-- **Don't rewrite** published history — except the one deliberate reset that moved
-  `main` back to the v1.3.0 release.
+- **Don't rewrite** published history.
 
 ## Testing
 
 - `npx tsc --noEmit` must pass before touching anything else in the frontend.
-- `ruff check backend/` for backend style (line length 100, py312).
-- `python -m pytest` in `backend/` — 300 tests, fully offline (lyric sources are faked).
-  `npm test` in `frontend/` — vitest, 84 cases.
+- Backend style: `ruff check .` in `backend/` (line length 100, py312), plus
+  `ruff check ../desktop.py ../tools` as CI does.
+- `python -m pytest` in `backend/` — offline test suite (lyric-source HTTP is mocked).
+  `npm test` in `frontend/` — Vitest suite; `npm run build` runs the production build.
+- `python tools/gen_api_types.py --check` — generated API types must match routes.
 - `tools/check_export_sync.py` is the regression harness for audio-video timing — run
-  it when touching `export.py`.
-- `python tools/smoke_portable.py <folder>` boots a built portable and checks
-  `/api/version`, `/api/songs` and the SPA; `--ci` builds without zip/chromium for it.
+  it when touching `export.py` / the frame renderer.
+- `python tools/build_portable.py --ci` builds a folder without zip or Chromium, then
+  `python tools/smoke_portable.py` boots it and checks `/api/version`, `/api/songs`
+  and the SPA.
 - Playwright E2E lives in ad-hoc scripts, not a suite; write one to `*.py` when
   verifying a UI change end-to-end and delete it after.
 
@@ -226,4 +247,5 @@ cd frontend && npx eslint src && npx tsc --noEmit && npm test && npm run build
 - `backend/app/data/` dictionaries unless regenerating them on purpose.
 - `backend/app/version.py` is the single source of the version number; the API and the
   build script both read it. Don't hardcode a version anywhere else.
-- Release tags and published assets on GitHub.
+- Release tags and published assets on GitHub, unless the user explicitly asks to
+  publish or update a release.
