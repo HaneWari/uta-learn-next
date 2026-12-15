@@ -73,29 +73,30 @@ export function normGrammar(ov?: Segment["grammar_extra"]) {
   };
 }
 
-/** Cards written by a custom-API pass. */
-export function llmWordCards(segment: Segment): VocabCardData[] {
-  return normOverride(segment.vocab_override).extra
-    .filter((w) => (w as WordTiming & { llm?: boolean }).llm)
-    .map((w, i) => ({
-      key: `wx${i}`,
-      kind: "word" as const,
-      id: EXTRA_BASE + i,
-      w,
-    }));
+/**
+ * 卡片标题与它的读音:有词典原形时标题用原形,读音也只能取原形的读音
+ * (`lemma_kana`),不能拿歌中形的读音(`kana`)顶替。缺失时宁可留空。
+ */
+export function cardHead(w: WordTiming): {
+  head: string;
+  kana?: string;
+  isLemma: boolean;
+} {
+  const isLemma = !!w.lemma && w.lemma !== w.text;
+  const head = isLemma ? w.lemma! : w.text;
+  const raw = isLemma ? w.lemma_kana : w.kana;
+  return { head, kana: raw && raw !== head ? raw : undefined, isLemma };
 }
 
 /** The word cards actually on screen, in row order. */
 export function visibleWordCards(
   segment: Segment,
   budget = 4,
+  jlptMax = 0,
 ): VocabCardData[] {
-  // A generated pass is authoritative even if the line was edited afterwards
-  // and the old `hide` indexes no longer cover every token.
-  const llm = llmWordCards(segment);
-  if (llm.length) return llm.slice(0, budget);
-  const words = effectiveWords(segment);
-  return computeCards({ ...segment, words }, budget).filter(
+  // 和舞台上的 VocabCards 走同一条 computeCards 路径:LLM 生成、手工新增/
+  // 修改/删除/排序都要在分享卡和查词里与页面保持一致。
+  return computeCards(segment, budget, jlptMax).filter(
     (card): card is VocabCardData => card.kind === "word",
   );
 }
@@ -176,8 +177,11 @@ export function computeCards(
   // all-hidden override as "generated cards off" instead of letting a stale
   // index slip through and show a card the LLM replaced.
   const allHidden =
-    segment.words.length > 0 &&
-    segment.words.every((_, i) => ov.hide.includes(i));
+    (segment.words.length > 0 &&
+      segment.words.every((_, i) => ov.hide.includes(i))) ||
+    // LLM 生成整行即权威:即使之后改过歌词、旧 hide 下标覆盖不全,
+    // 也不能让原始自动卡片混回来。
+    ov.extra.some((w) => (w as WordTiming & { llm?: boolean }).llm);
   const genCards: VocabCardData[] = allHidden
     ? []
     : shown.map((w) => {

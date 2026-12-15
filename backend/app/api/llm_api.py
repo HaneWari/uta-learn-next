@@ -85,6 +85,27 @@ def _grammatical(text: str) -> bool:
     return bool(tokens) and all(t["pos1"] in _GRAMMATICAL_POS for t in tokens)
 
 
+def _lemma_reading(lemma: str) -> str | None:
+    """本地分词/词典给出的词典原形读音。
+
+    上游漏填 lemma_kana 时用它兜底;实在查不到就留空,绝不能拿歌中形的
+    读音(いだいていこう)冒充原形(抱く)的读音。
+    """
+    try:
+        tokens = dicts.analyze(lemma)
+    except Exception:  # noqa: BLE001 - 没装分词器时退回词典
+        tokens = []
+    if len(tokens) == 1 and tokens[0].get("surface") == lemma:
+        kana = tokens[0].get("kana")
+        if kana:
+            return kana
+    try:
+        entry = dicts.lookup({"lemma": lemma, "kana": "", "surface": lemma})
+    except Exception:  # noqa: BLE001
+        entry = None
+    return (entry or {}).get("k") or None
+
+
 def _card(raw: dict) -> dict | None:
     """把上游给的一张卡片整理成数据集里的词条形状。"""
     text = _text(raw.get("text"))
@@ -93,13 +114,21 @@ def _card(raw: dict) -> dict | None:
     lemma = _text(raw.get("lemma")) or text
     kana = _text(raw.get("kana")) or None
     lemma_kana = _text(raw.get("lemma_kana")) or None
+    if lemma != text:
+        # 上游经常把歌中形的读音抄进 lemma_kana(抱く → いだいていこう)。
+        # 只在它确实给出了不同的原形读音时采信,否则用本地原形读音补上。
+        if not lemma_kana or lemma_kana == kana:
+            lemma_kana = _lemma_reading(lemma)
+        if lemma_kana == kana:
+            lemma_kana = None
+    else:
+        lemma_kana = None
     romaji = _text(raw.get("romaji"))
     return {
         "text": text,
         "lemma": lemma,
         "kana": kana,
-        # 歌中形式与词典原形不同时,卡片标题用原形,读音也跟着走原形
-        "lemma_kana": (lemma_kana or kana) if lemma != text else None,
+        "lemma_kana": lemma_kana,
         # 上游没给罗马音时按假名算,和全应用其它地方的罗马音保持同一套规则
         "romaji": romaji or (to_romaji(kana) if kana else ""),
         "pos": _text(raw.get("pos")) or None,

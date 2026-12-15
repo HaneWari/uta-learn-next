@@ -92,17 +92,32 @@ def _split_units(units: list[tuple[str, float, float]]) -> list[dict]:
     return out
 
 
-def _prefer_kana_lemma(tokens: list[dict]) -> None:
+def _prefer_kana_lemma(tokens: list[dict],
+                       marks: list[dict] | None = None) -> None:
     """Drop a rare kanji lemma when the dictionary knows the word as kana.
 
     UniDic returns 急度 for きっと; the bundled dictionary lists that word under
     its reading, which means it is normally written in kana. Showing 急度 would
     teach a spelling nobody uses.
+
+    A token carrying a user reading mark is left alone: its annotated reading
+    is a fragment of a longer word (【抱】(da) い), not the word's own reading,
+    so looking that fragment up in the dictionary would wrongly rewrite the
+    lemma (抱く → 抱い).
     """
     from .dicts import _dict  # local import: keeps module import cheap
 
     d = _dict()
-    for t in tokens:
+    covered: set[int] = set()
+    for mark in marks or []:
+        a = mark["at"]
+        b = a + len(mark["base"])
+        for i, t in enumerate(tokens):
+            if t["start"] < b and a < t["end"]:
+                covered.add(i)
+    for i, t in enumerate(tokens):
+        if i in covered:
+            continue
         reading = t.get("kana") or ""
         entry = d.get(reading) if reading else None
         # a dictionary key that equals its own reading means the word is
@@ -216,8 +231,8 @@ def build(parsed: ParsedLyrics, meta: dict, offset: float = 0.0,
         tokens = analyze(plain_text)
         if not tokens:
             continue
+        _prefer_kana_lemma(tokens, marks)
         apply_reading_marks(plain_text, tokens, marks)
-        _prefer_kana_lemma(tokens)
         if parsed.kind != "char":
             chars = _times_by_mora(text, remap(line["start"]),
                                    remap(line["end"]), tokens)
@@ -333,8 +348,8 @@ def retime_words(text: str, start: float, end: float,
     tokens = analyze(plain)
     if not tokens:
         return []
+    _prefer_kana_lemma(tokens, marks)
     apply_reading_marks(plain, tokens, marks)
-    _prefer_kana_lemma(tokens)
     chars = _times_by_mora(plain, float(start), float(end), tokens)
     enrich(tokens)
     spans = grammar_spans(find_grammar(plain, tokens))

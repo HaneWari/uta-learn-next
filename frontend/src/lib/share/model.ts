@@ -6,7 +6,7 @@
 
 import type { AppSettings, Segment, SongData } from "../../types";
 import { rubyGroups } from "../../furigana";
-import { visibleWordCards } from "../cards";
+import { cardHead, visibleWordCards } from "../cards";
 import { JP_FONT_ORDER, ZH_FONT_ORDER } from "../fonts";
 import { shownRomaji, shownText, shownZh } from "../lyricText";
 import { effectiveWords } from "../words";
@@ -355,20 +355,22 @@ function runsFor(seg: Segment, showRuby: boolean): ShareRun[] {
   return merged.length ? merged : [{ text }];
 }
 
-function vocabOf(seg: Segment): ShareVocab[] {
+function vocabOf(seg: Segment, jlptMax = 0): ShareVocab[] {
   const out: ShareVocab[] = [];
   const seen = new Set<string>();
   // 分享卡读的是舞台上真正显示的那一行卡:LLM 生成后整行以它为准,
   // 不能再从旧分词里挑,否则会把 LLM 替换掉的词又画回来。
-  for (const card of visibleWordCards(seg, 4)) {
+  for (const card of visibleWordCards(seg, 4, jlptMax)) {
     const word = card.w;
+    // 与舞台卡片一致:有原形时显示原形和原形读音,而不是歌中形
+    const { head, kana } = cardHead(word);
     const zh = (word.zh ?? "").trim();
-    const text = (word.text ?? "").trim();
+    const text = head.trim();
     if (!zh || !text || seen.has(text)) continue;
     seen.add(text);
     out.push({
       text,
-      kana: word.kana?.trim() || undefined,
+      kana: kana?.trim() || undefined,
       zh,
       jlpt: word.jlpt?.trim() || undefined,
     });
@@ -380,7 +382,8 @@ function vocabOf(seg: Segment): ShareVocab[] {
 /** 卡片需要的全部内容,每次数据集变化时解析一次。 */
 export function buildShareDoc(
   data: SongData,
-  settings: Pick<AppSettings, "particle_reading" | "long_vowel">,
+  settings: Pick<AppSettings, "particle_reading" | "long_vowel"> &
+    Partial<Pick<AppSettings, "jlpt_max">>,
 ): ShareDoc {
   const lines: ShareLine[] = [];
   data.segments.forEach((seg) => {
@@ -394,7 +397,7 @@ export function buildShareDoc(
       runs: runsFor(seg, true),
       translation: shownZh(seg)?.trim() || undefined,
       romaji: shownRomaji(seg, settings).trim() || undefined,
-      vocab: vocabOf(seg),
+      vocab: vocabOf(seg, settings.jlpt_max ?? 0),
     });
   });
   return {

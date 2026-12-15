@@ -489,19 +489,25 @@ def apply_reading_marks(text: str, tokens: list[dict],
             continue
         if len(hit) == 1:
             token = hit[0]
-            start = max(a, token["start"])
-            end = min(b, token["end"])
+            start = max(a, token["start"]) - token["start"]
+            end = min(b, token["end"]) - token["start"]
             surface = token["surface"]
             old = token.get("kana") or ""
-            covered = end - start
-            # 只标了词里的一部分(【投】(na) げ...):按字替换那一段读音,保留
-            # 其余部分;做不到逐字对齐时(读音和字数不一致)才退回整词覆盖。
-            if (start > token["start"] or end < token["end"]) \
-                    and len(old) == len(surface) and len(kana) == covered:
-                new_kana = old[:start - token["start"]] + kana \
-                    + old[end - token["start"]:]
-            else:
-                new_kana = kana
+            whole = start <= 0 and end >= len(surface)
+            new_kana = kana
+            # 只标了词里的一部分(【抱】(da) い 或 【投】(na) げ...):按假名
+            # 锚点把标注区间映射到旧读音上,只替换那一段,保留送假名等其余
+            # 读音;对不上锚点时保留旧读音,绝不能把整词读音冲掉。
+            if not whole and old:
+                spans = _reading_spans(surface, old)
+                if spans is not None and 0 <= start < end <= len(spans):
+                    ra = spans[start][0]
+                    rb = spans[end - 1][1]
+                    new_kana = old[:ra] + kana + old[rb:]
+                elif len(old) == len(surface) and len(kana) == end - start:
+                    new_kana = old[:start] + kana + old[end:]
+                else:
+                    new_kana = old
             token["kana"] = new_kana
             token["romaji"] = to_romaji(new_kana)
             continue
@@ -517,3 +523,59 @@ def apply_reading_marks(text: str, tokens: list[dict],
             pos += n
             t["kana"] = "".join(part)
             t["romaji"] = to_romaji(t["kana"])
+
+
+_KANJI_CHAR = re.compile(r"[\u3400-\u4dbf\u4e00-\u9fff々〆ヵヶ]")
+
+
+def _reading_spans(surface: str, reading: str) -> list[tuple[int, int]] | None:
+    """把词形里每个字映射到读音里的字符区间。
+
+    词形里的假名(送假名、片假名)是锚点:按顺序在读音里找到它们,两个锚点
+    之间的读音归前一段汉字。例如 抱い / いだい → 抱:[0,2) い:[2,3),
+    只标「抱」时只替换 [0,2),不会把「い」的读音一起冲掉。
+    """
+    if not surface or not reading:
+        return None
+    runs: list[tuple[bool, int, int]] = []
+    i = 0
+    while i < len(surface):
+        kanji = bool(_KANJI_CHAR.match(surface[i]))
+        j = i + 1
+        while j < len(surface) and bool(_KANJI_CHAR.match(surface[j])) == kanji:
+            j += 1
+        runs.append((kanji, i, j))
+        i = j
+
+    norm = kata_to_hira(reading)
+    anchors: dict[int, tuple[int, int]] = {}
+    cursor = 0
+    for ri, (kanji, a, b) in enumerate(runs):
+        if kanji:
+            continue
+        text = kata_to_hira(surface[a:b])
+        at = norm.rfind(text) if ri == len(runs) - 1 else norm.find(text, cursor)
+        if at < cursor or at + len(text) > len(norm):
+            return None
+        anchors[ri] = (at, at + len(text))
+        cursor = at + len(text)
+
+    spans: list[tuple[int, int]] = [(0, 0)] * len(surface)
+    prev = 0
+    for ri, (kanji, a, b) in enumerate(runs):
+        if not kanji:
+            at, end = anchors[ri]
+            for k in range(b - a):
+                spans[a + k] = (at + k, at + k + 1)
+            prev = end
+            continue
+        nxt = anchors.get(ri + 1)
+        end = nxt[0] if nxt else len(reading)
+        if end < prev:
+            return None
+        n = b - a
+        width = end - prev
+        for k in range(n):
+            spans[a + k] = (prev + width * k // n, prev + width * (k + 1) // n)
+        prev = end
+    return spans

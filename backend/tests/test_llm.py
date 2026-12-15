@@ -146,6 +146,31 @@ class TestWriteCards:
         assert ov["extra"][0]["content"] is True
         assert ov["order"][0] == "wx0"
 
+    def test_inflected_card_does_not_copy_the_surface_reading_onto_the_lemma(self, song):
+        rows = [{"id": 0, "cards": [card(
+            "抱いていこう", lemma="抱く", kana="いだいていこう",
+            lemma_kana="いだいていこう",
+        )]}]
+        llm_api._write_cards(song, rows)
+        got = repo.read(song)["segments"][0]["vocab_override"]["extra"][0]
+        assert got["kana"] == "いだいていこう"
+        assert got["lemma_kana"] and got["lemma_kana"] != got["kana"]
+
+    def test_explicit_lemma_reading_from_upstream_is_kept(self, song):
+        rows = [{"id": 0, "cards": [card(
+            "抱いていこう", lemma="抱く", kana="いだいていこう",
+            lemma_kana="だく",
+        )]}]
+        llm_api._write_cards(song, rows)
+        got = repo.read(song)["segments"][0]["vocab_override"]["extra"][0]
+        assert got["lemma_kana"] == "だく"
+
+    def test_uninflected_card_has_no_separate_lemma_reading(self, song):
+        rows = [{"id": 0, "cards": [card("夢", lemma="夢", kana="ゆめ")]}]
+        llm_api._write_cards(song, rows)
+        got = repo.read(song)["segments"][0]["vocab_override"]["extra"][0]
+        assert got["lemma_kana"] is None
+
     def test_at_most_four_cards_per_line(self, song):
         cards = [card(f"词{i}") for i in range(9)]
         llm_api._write_cards(song, [{"id": 0, "cards": cards}])

@@ -487,7 +487,7 @@ export function VocabCards({
         song_title: songTitle ?? "",
         segment_id: segment.id,
         text,
-        kana: w.lemma_kana ?? w.kana ?? "",
+        kana: w.kana ?? "",
         romaji: displayRomaji(w, settings),
         pos: w.pos ?? "",
         jlpt: w.jlpt ?? "",

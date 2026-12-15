@@ -543,8 +543,8 @@ def _prepare(raw: str):
     tokens = analyze(text)
     if not tokens:
         return None
+    _prefer_kana_lemma(tokens, marks)
     apply_reading_marks(text, tokens, marks)
-    _prefer_kana_lemma(tokens)
     return text, tokens, [len(_tok_kana(t)) for t in tokens]
 
 

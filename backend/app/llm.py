@@ -244,12 +244,16 @@ CARD_SYSTEM = """你是日语歌词教学助手。用户会给你一首日文歌
 - 宁可少选词条，也不要在输出到一半时截断 JSON。
 
 字段要求：
-- text：歌词中实际出现的形式；lemma：词典原形（相同时填相同值）。
-- kana：平假名读音；romaji：对应罗马音；pos：词性（如 名词 / 动词 / 形容词 / 副词）；
+- text：歌词中实际出现的形式（歌中形）；kana：歌中形的平假名读音；romaji：歌中形的罗马音。
+- lemma：词典原形（与 text 相同时填相同值）；lemma_kana：词典原形的平假名读音。
+  当 lemma 与 text 不同时，必须分别写出两者的读音，不能把歌中形的读音抄到
+  lemma_kana 上。例如：text=抱いていこう、kana=いだいていこう、
+  lemma=抱く、lemma_kana=いだく。相同时 lemma_kana 可与 kana 相同。
+- pos：词性（如 名词 / 动词 / 形容词 / 副词）；
   zh：简明中文释义；jlpt：N1–N5 或留空。
 
 只按这个结构输出：
-{"lines":[{"id":0,"cards":[{"text":"","lemma":"","kana":"","romaji":"","pos":"","zh":"","jlpt":""}]}]}
+{"lines":[{"id":0,"cards":[{"text":"","lemma":"","kana":"","lemma_kana":"","romaji":"","pos":"","zh":"","jlpt":""}]}]}
 每行都要出现在 lines 里；某行没有值得学的词就返回 "cards":[]。"""
 
 TRANSLATE_SYSTEM = """你是日语歌词翻译。用户会给你一首日文歌的歌词，每行一个 JSON 对象。

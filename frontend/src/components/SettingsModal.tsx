@@ -548,6 +548,12 @@ export function SettingsModal({
   /* 实验性 → 自定义 API 接入 */
   const [llmModels, setLlmModels] = useState<string[]>([]);
   const [llmProbing, setLlmProbing] = useState(false);
+  const [llmModelsLoaded, setLlmModelsLoaded] = useState(false);
+  const [llmModelOpen, setLlmModelOpen] = useState(false);
+  const [llmModelEditing, setLlmModelEditing] = useState(false);
+  const [llmModelDraft, setLlmModelDraft] = useState("");
+  const llmModelBox = useRef<HTMLDivElement | null>(null);
+  const llmModelTimer = useRef<number | null>(null);
   const [llmNote, setLlmNote] = useState<string | null>(null);
   const [llmBusy, setLlmBusy] = useState<"test" | "cards" | "translate" | null>(
     null,
@@ -722,18 +728,20 @@ export function SettingsModal({
     effort: settings.llm_effort,
   });
 
-  /** 地址或密钥一变就重新探测模型列表;列表为空时用户仍可手填模型 ID。 */
-  const probeLlmModels = useCallback(async () => {
+  /** 只在用户点开模型选择框时探测一次,不在每次打开设置页时请求上游。 */
+  const fetchLlmModels = useCallback(async () => {
     const base = settings.llm_base_url.trim();
     const key = settings.llm_api_key.trim();
     if (!base || !key) {
       setLlmModels([]);
+      setLlmModelsLoaded(true);
       return;
     }
     setLlmProbing(true);
     try {
       const r = await api.llmModels(base, key);
       setLlmModels(r.models);
+      setLlmModelsLoaded(true);
       // 模型 ID 还空着就直接选第一个,省掉一次手填
       if (r.models.length && !settings.llm_model.trim()) {
         update({ llm_model: r.models[0] });
@@ -741,23 +749,68 @@ export function SettingsModal({
     } catch {
       // 探测失败不弹错:很多自建端点根本没有 /models,手填模型 ID 照样能用
       setLlmModels([]);
+      setLlmModelsLoaded(true);
     } finally {
       setLlmProbing(false);
     }
   }, [settings.llm_base_url, settings.llm_api_key, settings.llm_model, update]);
 
-  // 填好地址和密钥后自动探测;停止输入 600ms 再发,避免每敲一个字符就请求一次
+  // 地址或密钥变了,旧的模型列表就作废;下次点开时再重新获取。
   useEffect(() => {
-    if (group !== "experimental") return;
-    if (!settings.llm_base_url.trim() || !settings.llm_api_key.trim()) {
-      setLlmModels([]);
-      return;
+    setLlmModels([]);
+    setLlmModelsLoaded(false);
+    setLlmModelOpen(false);
+  }, [settings.llm_base_url, settings.llm_api_key]);
+
+  useEffect(() => {
+    if (!llmModelOpen) return;
+    const onDown = (e: MouseEvent) => {
+      if (!llmModelBox.current?.contains(e.target as Node)) {
+        setLlmModelOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, [llmModelOpen]);
+
+  useEffect(() => () => {
+    if (llmModelTimer.current !== null) {
+      window.clearTimeout(llmModelTimer.current);
     }
-    const t = setTimeout(() => void probeLlmModels(), 600);
-    return () => clearTimeout(t);
-    // 探测只依赖地址与密钥:模型 ID 变了不需要再问一次
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [group, settings.llm_base_url, settings.llm_api_key]);
+  }, []);
+
+  /** 单击:延迟到双击判定之后再展开,双击时取消。 */
+  function clickLlmModel() {
+    if (llmModelEditing || llmModelTimer.current !== null) return;
+    llmModelTimer.current = window.setTimeout(() => {
+      llmModelTimer.current = null;
+      if (llmModelOpen) {
+        setLlmModelOpen(false);
+        return;
+      }
+      if (llmModelsLoaded) {
+        setLlmModelOpen(true);
+        return;
+      }
+      void fetchLlmModels().then(() => setLlmModelOpen(true));
+    }, 220);
+  }
+
+  function editLlmModel() {
+    if (llmModelTimer.current !== null) {
+      window.clearTimeout(llmModelTimer.current);
+      llmModelTimer.current = null;
+    }
+    setLlmModelOpen(false);
+    setLlmModelDraft(settings.llm_model);
+    setLlmModelEditing(true);
+  }
+
+  function commitLlmModel() {
+    const value = llmModelDraft.trim();
+    if (value !== settings.llm_model) update({ llm_model: value });
+    setLlmModelEditing(false);
+  }
 
   async function testLlm() {
     setLlmBusy("test");
@@ -1734,28 +1787,81 @@ export function SettingsModal({
                       模型 ID
                       {llmProbing && <span className="sethint">正在获取模型列表…</span>}
                     </span>
-                    <select
-                      className="setselect"
-                      aria-label="模型 ID"
-                      value={settings.llm_model}
-                      onChange={(e) => update({ llm_model: e.target.value })}
-                    >
-                      {/* 上游没给出列表时仍保留已保存的值,否则选择器会显示空白 */}
-                      {!llmModels.includes(settings.llm_model) &&
-                        settings.llm_model && (
-                          <option value={settings.llm_model}>
-                            {settings.llm_model}
-                          </option>
-                        )}
-                      {llmModels.length === 0 && !settings.llm_model && (
-                        <option value="">填写 Base URL 和 API Key 后获取</option>
+                    <div className="model-picker" ref={llmModelBox}>
+                      {llmModelEditing ? (
+                        <input
+                          className="setinput model-input"
+                          aria-label="模型 ID"
+                          spellCheck={false}
+                          autoFocus
+                          value={llmModelDraft}
+                          onChange={(e) => setLlmModelDraft(e.target.value)}
+                          onBlur={commitLlmModel}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter") commitLlmModel();
+                            if (e.key === "Escape") setLlmModelEditing(false);
+                          }}
+                        />
+                      ) : (
+                        <button
+                          type="button"
+                          className="setinput model-trigger"
+                          aria-label="模型 ID"
+                          title="单击获取模型列表，双击手动输入"
+                          onClick={clickLlmModel}
+                          onDoubleClick={editLlmModel}
+                        >
+                          <span
+                            className={
+                              settings.llm_model
+                                ? "model-value"
+                                : "model-value model-placeholder"
+                            }
+                          >
+                            {settings.llm_model || "点击获取，双击手动输入"}
+                          </span>
+                          <span className="model-caret" aria-hidden="true" />
+                        </button>
                       )}
-                      {llmModels.map((m) => (
-                        <option key={m} value={m}>
-                          {m}
-                        </option>
-                      ))}
-                    </select>
+                      {llmModelOpen && (
+                        <div className="model-menu" role="menu" aria-label="模型列表">
+                          {llmProbing && (
+                            <div className="model-empty">正在获取模型列表…</div>
+                          )}
+                          {!llmProbing && llmModels.length === 0 && (
+                            <div className="model-empty">
+                              {settings.llm_base_url.trim() &&
+                              settings.llm_api_key.trim()
+                                ? "没有获取到模型列表，双击可手动输入"
+                                : "请先填写 Base URL 和 API Key"}
+                            </div>
+                          )}
+                          {!llmProbing &&
+                            llmModels.map((m) => (
+                              <button
+                                type="button"
+                                key={m}
+                                role="menuitemradio"
+                                aria-checked={m === settings.llm_model}
+                                onClick={() => {
+                                  update({ llm_model: m });
+                                  setLlmModelOpen(false);
+                                }}
+                              >
+                                {m}
+                              </button>
+                            ))}
+                          <button
+                            type="button"
+                            className="model-refresh"
+                            role="menuitem"
+                            onClick={() => void fetchLlmModels()}
+                          >
+                            重新获取模型列表
+                          </button>
+                        </div>
+                      )}
+                    </div>
                   </div>
                   <div className="setrow">
                     <span className="setlabel">推理强度</span>

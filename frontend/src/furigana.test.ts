@@ -36,13 +36,39 @@ describe("rubyGroups", () => {
     expect(groups[0].chars).toHaveLength(2);
   });
 
-  it("merges split kanji runs into one span rather than guessing a split", () => {
+  it("splits a compound reading at its okurigana anchors", () => {
     const groups = rubyGroups({ text: "話し合い", kana: "はなしあい" });
     expect(groups.map((g) => g.chars.map((c) => c.ch).join(""))).toEqual([
-      "話し合", "い",
+      "話", "し", "合", "い",
     ]);
-    expect(groups[0].reading).toBe("はなしあ");
-    expect(groups[1].reading).toBeUndefined();
+    expect(groups.map((g) => g.reading)).toEqual([
+      "はな", undefined, "あ", undefined,
+    ]);
+  });
+
+  it("keeps each kanji of a mixed verb on its own mora", () => {
+    const groups = rubyGroups({ text: "投げ捨て", kana: "なげすて" });
+    expect(groups.map((g) => g.chars.map((c) => c.ch).join(""))).toEqual([
+      "投", "げ", "捨", "て",
+    ]);
+    expect(groups.map((g) => g.reading)).toEqual([
+      "な", undefined, "す", undefined,
+    ]);
+  });
+
+  it("matches a katakana anchor against a hiragana reading", () => {
+    const groups = rubyGroups({ text: "空きカン", kana: "あきかん" });
+    expect(groups.map((g) => g.chars.map((c) => c.ch).join(""))).toEqual([
+      "空", "きカン",
+    ]);
+    expect(groups.map((g) => g.reading)).toEqual([
+      "あ", undefined,
+    ]);
+  });
+
+  it("gives a manually annotated reading the whole span before the anchor", () => {
+    const groups = rubyGroups({ text: "空きカン", kana: "そらきかん" });
+    expect(groups[0].reading).toBe("そら");
   });
 
   it("falls back to plain per-character groups when no reading is known", () => {

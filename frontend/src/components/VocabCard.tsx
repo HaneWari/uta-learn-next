@@ -1,4 +1,5 @@
 import type { GrammarHit, WordTiming } from "../types";
+import { cardHead } from "./cardEdit";
 import type { GrammarEdit, VocabEdit } from "./cardEdit";
 
 /**
@@ -60,11 +61,7 @@ export function VocabCard({
 }) {
   // Headline the dictionary form when the line uses an inflected one, so the
   // card matches what a learner would look up (逃げる, not 逃げ).
-  const isLemma = !!w.lemma && w.lemma !== w.text;
-  const head = isLemma ? w.lemma! : w.text;
-  const raw = isLemma ? w.lemma_kana ?? w.kana : w.kana;
-  // a word already written in kana must not repeat its reading beside itself
-  const kana = raw && raw !== head ? raw : undefined;
+  const { head, kana, isLemma } = cardHead(w);
 
   if (editing) {
     const edit = draft;

@@ -1,4 +1,7 @@
 import type { GrammarHit, WordTiming } from "../types";
+import { cardHead } from "../lib/cards";
+
+export { cardHead };
 
 /* Editable card model. Kept apart from the components so the component
    file exports only components — react-refresh needs that to hot-reload.
@@ -24,12 +27,10 @@ export interface GrammarEdit {
 }
 
 export function wordToEdit(w: WordTiming): VocabEdit {
-  const isLemma = !!w.lemma && w.lemma !== w.text;
-  const head = isLemma ? w.lemma! : w.text;
-  const raw = isLemma ? w.lemma_kana ?? w.kana : w.kana;
+  const { head, kana, isLemma } = cardHead(w);
   return {
     text: head,
-    kana: raw && raw !== head ? raw : "",
+    kana: kana ?? "",
     romaji: w.romaji ?? "",
     pos: w.pos ?? "",
     zh: w.zh ?? "",

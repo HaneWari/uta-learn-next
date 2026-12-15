@@ -115,6 +115,32 @@ class TestReadingMarks:
         word = next(t for t in tokens if t["surface"] == "空きカン")
         assert word["kana"] == "あきかん"
 
+    def test_a_partial_mark_on_a_word_with_okurigana_keeps_the_rest(self):
+        """抱い / いだい 标 [抱](da) 只能把「抱」改成 だ,剩下 い 的读音不能丢。"""
+        plain, marks = parse_reading_marks("さえ[抱](da)いていこう")
+        tokens = analyze(plain)
+        apply_reading_marks(plain, tokens, marks)
+        word = next(t for t in tokens if t["surface"] == "抱い")
+        assert word["kana"] == "だい"
+        assert word["romaji"] == "dai"
+
+    def test_a_partial_mark_on_a_longer_okurigana_keeps_the_suffix(self):
+        plain, marks = parse_reading_marks("[抱](da)きしめて")
+        tokens = analyze(plain)
+        apply_reading_marks(plain, tokens, marks)
+        word = next(t for t in tokens if t["surface"].startswith("抱"))
+        assert word["kana"] == "だきしめ"
+
+    def test_retime_keeps_the_dictionary_lemma_for_a_partially_marked_word(self):
+        from app.builder import retime_words
+
+        plain, marks = parse_reading_marks("その不安さえ[抱](da)いていこう")
+        words = retime_words(plain, 0.0, 3.0, marks)
+        word = next(w for w in words if w["text"] == "抱い")
+        assert word["kana"] == "だい"
+        assert word["lemma"] == "抱く"
+        assert word["lemma_kana"] == "だく"
+
 
 class TestEnrich:
     def test_particle_keeps_both_readings(self):

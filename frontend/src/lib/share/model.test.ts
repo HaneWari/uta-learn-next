@@ -137,6 +137,48 @@ describe("buildShareDoc", () => {
     expect(body.lines[0].vocab.map((v) => v.text)).toEqual(["生きる"]);
   });
 
+  it("shows the dictionary form and its own reading on a vocab tile", () => {
+    const line = seg(0, "抱いていこう", [
+      word("抱いていこう", "いだいていこう", "idaiteikou", 0, 1, {
+        lemma: "抱く",
+        lemma_kana: "だく",
+        zh: "拥抱",
+      }),
+    ]);
+    const body = buildShareDoc(
+      { ...data(), segments: [line] },
+      { particle_reading: "pron", long_vowel: "ou" },
+    );
+    expect(body.lines[0].vocab.map((v) => [v.text, v.kana])).toEqual([
+      ["抱く", "だく"],
+    ]);
+  });
+
+  it("reflects manual cards and ordering added on an LLM row", () => {
+    const words = [
+      word("生き", "いき", "iki", 0, 0.5),
+      word("る", "る", "ru", 0.5, 1),
+    ];
+    const line = seg(0, "生きる", words, {
+      vocab_override: {
+        hide: [0, 1],
+        extra: [
+          {
+            ...word("生きる", "いきる", "ikiru", 0, 1, { zh: "活着" }),
+            llm: true,
+          } as WordTiming,
+          word("手動", "しゅどう", "shudou", 0, 1, { zh: "手动" }),
+        ],
+        order: ["wx1", "wx0"],
+      },
+    });
+    const body = buildShareDoc(
+      { ...data(), segments: [line] },
+      { particle_reading: "pron", long_vowel: "ou" },
+    );
+    expect(body.lines[0].vocab.map((v) => v.text)).toEqual(["手動", "生きる"]);
+  });
+
   it("carries song metadata for the QR default", () => {
     expect(doc.title).toBe("東京の夜");
     expect(doc.artist).toBe("测试歌手");

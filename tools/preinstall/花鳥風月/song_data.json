@@ -14,8 +14,8 @@
     "source_kind": "estimated",
     "has_audio": true,
     "audio_file": "audio.mp3",
-    "revision": 1,
-    "app_version": "2.0.0",
+    "revision": 32,
+    "app_version": "2.0.1",
     "view": {
       "romaji": false
     }
@@ -166,7 +166,91 @@
           "lemma_kana": "うたう"
         }
       ],
-      "translation_zh": "太阳升起，天空的颜色在歌唱"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "陽",
+            "lemma": "陽",
+            "kana": "ひ",
+            "lemma_kana": null,
+            "romaji": "hi",
+            "pos": "名词",
+            "zh": "太阳；阳光",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "昇る",
+            "lemma": "昇る",
+            "kana": "のぼる",
+            "lemma_kana": null,
+            "romaji": "noboru",
+            "pos": "动词",
+            "zh": "升起；上升",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "空色",
+            "lemma": "空色",
+            "kana": "そらいろ",
+            "lemma_kana": null,
+            "romaji": "sorairo",
+            "pos": "名词",
+            "zh": "天空的颜色；天蓝色",
+            "jlpt": null,
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "歌う",
+            "lemma": "歌う",
+            "kana": "うたう",
+            "lemma_kana": null,
+            "romaji": "utau",
+            "pos": "动词",
+            "zh": "唱歌；歌唱",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2",
+          "wx3"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "太阳升起　天空的颜色在歌唱"
     },
     {
       "id": 1,
@@ -341,7 +425,76 @@
           "lemma_kana": "とかす"
         }
       ],
-      "translation_zh": "昨日的迷惘在晨光中融化"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "昨日",
+            "lemma": "昨日",
+            "kana": "きのう",
+            "lemma_kana": null,
+            "romaji": "kinou",
+            "pos": "名词",
+            "zh": "昨天",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "迷い",
+            "lemma": "迷い",
+            "kana": "まよい",
+            "lemma_kana": null,
+            "romaji": "mayoi",
+            "pos": "名词",
+            "zh": "迷惘；犹豫",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "溶かす",
+            "lemma": "溶かす",
+            "kana": "とかす",
+            "lemma_kana": null,
+            "romaji": "tokasu",
+            "pos": "动词",
+            "zh": "融化；消除",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "昨日的迷茫融化在清晨里"
     },
     {
       "id": 2,
@@ -540,7 +693,93 @@
           "romaji": "te"
         }
       ],
-      "translation_zh": "随风而去，乘着节奏"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "風",
+            "lemma": "風",
+            "kana": "かぜ",
+            "lemma_kana": null,
+            "romaji": "kaze",
+            "pos": "名词",
+            "zh": "风",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "まかせて",
+            "lemma": "任せる",
+            "kana": "まかせて",
+            "lemma_kana": "まかせる",
+            "romaji": "makasete",
+            "pos": "动词",
+            "zh": "交给；任凭",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "乗って",
+            "lemma": "乗る",
+            "kana": "のって",
+            "lemma_kana": "のる",
+            "romaji": "notte",
+            "pos": "动词",
+            "zh": "乘；乘着（节奏）",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "リズム",
+            "lemma": "リズム",
+            "kana": "リズム",
+            "lemma_kana": null,
+            "romaji": "rizumu",
+            "pos": "名词",
+            "zh": "节奏；韵律",
+            "jlpt": null,
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2",
+          "wx3"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "交给风　跟上节奏"
     },
     {
       "id": 3,
@@ -731,6 +970,57 @@
           "romaji": "bouquet"
         }
       ],
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "咲かす",
+            "lemma": "咲かす",
+            "kana": "さかす",
+            "lemma_kana": null,
+            "romaji": "sakasu",
+            "pos": "动词",
+            "zh": "使开花；让绽放",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "感情",
+            "lemma": "感情",
+            "kana": "かんじょう",
+            "lemma_kana": null,
+            "romaji": "kanjou",
+            "pos": "名词",
+            "zh": "感情；情感",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
       "translation_zh": "绽放的情感是 freestyle bouquet"
     },
     {
@@ -918,7 +1208,62 @@
           "at": 2
         }
       ],
-      "translation_zh": "像花一样绽放，然后 fade"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "花",
+            "lemma": "花",
+            "kana": "はな",
+            "lemma_kana": null,
+            "romaji": "hana",
+            "pos": "名词",
+            "zh": "花",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "咲いて",
+            "lemma": "咲く",
+            "kana": "さいて",
+            "lemma_kana": "さく",
+            "romaji": "saite",
+            "pos": "动词",
+            "zh": "开花；绽放",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [
+          "you-ni"
+        ],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "像花一样盛开　然后凋零"
     },
     {
       "id": 5,
@@ -1118,7 +1463,44 @@
           "romaji": "shade"
         }
       ],
-      "translation_zh": "但那份美丽 never shade"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "美しさ",
+            "lemma": "美しさ",
+            "kana": "うつくしさ",
+            "lemma_kana": null,
+            "romaji": "utsukushisa",
+            "pos": "名词",
+            "zh": "美；美丽",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "可那份美丽　never shade"
     },
     {
       "id": 6,
@@ -1337,7 +1719,64 @@
           "at": 5
         }
       ],
-      "translation_zh": "即使有时凋零，也有它的意义"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "散っても",
+            "lemma": "散る",
+            "kana": "ちっても",
+            "lemma_kana": "ちる",
+            "romaji": "chittemo",
+            "pos": "动词",
+            "zh": "凋谢；散去",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "意味",
+            "lemma": "意味",
+            "kana": "いみ",
+            "lemma_kana": null,
+            "romaji": "imi",
+            "pos": "名词",
+            "zh": "意义；意思",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [
+          "temo"
+        ],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "就算有时凋落　也自有意义"
     },
     {
       "id": 7,
@@ -1503,6 +1942,90 @@
           "lemma_kana": "しるし"
         }
       ],
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "一瞬",
+            "lemma": "一瞬",
+            "kana": "いっしゅん",
+            "lemma_kana": null,
+            "romaji": "isshun",
+            "pos": "名词",
+            "zh": "一瞬间",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "きらめき",
+            "lemma": "きらめき",
+            "kana": "きらめき",
+            "lemma_kana": null,
+            "romaji": "kirameki",
+            "pos": "名词",
+            "zh": "闪耀；光辉",
+            "jlpt": null,
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "生きる",
+            "lemma": "生きる",
+            "kana": "いきる",
+            "lemma_kana": null,
+            "romaji": "ikiru",
+            "pos": "动词",
+            "zh": "活着；生存",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "証",
+            "lemma": "証",
+            "kana": "あかし",
+            "lemma_kana": null,
+            "romaji": "akashi",
+            "pos": "名词",
+            "zh": "证据；证明",
+            "jlpt": "N1",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2",
+          "wx3"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
       "translation_zh": "一瞬间的闪耀就是活着的证明"
     },
     {
@@ -1690,7 +2213,63 @@
           "at": 2
         }
       ],
-      "translation_zh": "如果能像鸟一样飞翔"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "飛べた",
+            "lemma": "飛ぶ",
+            "kana": "とべた",
+            "lemma_kana": "とぶ",
+            "romaji": "tobeta",
+            "pos": "动词",
+            "zh": "能飞（原形：飞）",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "鳥",
+            "lemma": "鳥",
+            "kana": "とり",
+            "lemma_kana": null,
+            "romaji": "tori",
+            "pos": "名词",
+            "zh": "鸟",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [
+          "nara",
+          "you-ni"
+        ],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "如果能像鸟儿一样飞翔"
     },
     {
       "id": 9,
@@ -1911,7 +2490,78 @@
           "lemma_kana": "ない"
         }
       ],
-      "translation_zh": "就算是没有地图的天空，也不是梦"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "地図",
+            "lemma": "地図",
+            "kana": "ちず",
+            "lemma_kana": null,
+            "romaji": "chizu",
+            "pos": "名词",
+            "zh": "地图",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "空",
+            "lemma": "空",
+            "kana": "そら",
+            "lemma_kana": null,
+            "romaji": "sora",
+            "pos": "名词",
+            "zh": "天空",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "夢",
+            "lemma": "夢",
+            "kana": "ゆめ",
+            "lemma_kana": null,
+            "romaji": "yume",
+            "pos": "名词",
+            "zh": "梦，梦想",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "地图上没有的天空　也不是梦"
     },
     {
       "id": 10,
@@ -2101,7 +2751,77 @@
           "romaji": ""
         }
       ],
-      "translation_zh": "界限线，是谁决定的？"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "限界線",
+            "lemma": "限界線",
+            "kana": "げんかいせん",
+            "lemma_kana": null,
+            "romaji": "genkaisen",
+            "pos": "名词",
+            "zh": "界限之线，极限线",
+            "jlpt": null,
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "決めた",
+            "lemma": "決める",
+            "kana": "きめた",
+            "lemma_kana": "きめる",
+            "romaji": "kimeta",
+            "pos": "动词",
+            "zh": "决定",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "誰",
+            "lemma": "誰",
+            "kana": "だれ",
+            "lemma_kana": null,
+            "romaji": "dare",
+            "pos": "代词",
+            "zh": "谁",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "那条界线　是谁定下的？"
     },
     {
       "id": 11,
@@ -2332,7 +3052,62 @@
           "lemma_kana": "テーマ"
         }
       ],
-      "translation_zh": "my sky, my vibe，自由就是主题"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "自由",
+            "lemma": "自由",
+            "kana": "じゆう",
+            "lemma_kana": null,
+            "romaji": "jiyuu",
+            "pos": "名词/形容动词",
+            "zh": "自由",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "テーマ",
+            "lemma": "テーマ",
+            "kana": "てーま",
+            "lemma_kana": null,
+            "romaji": "teema",
+            "pos": "名词",
+            "zh": "主题",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "my sky, my vibe, 自由就是主题"
     },
     {
       "id": 12,
@@ -2553,7 +3328,78 @@
           "romaji": "mo"
         }
       ],
-      "translation_zh": "即使快要被流转的季节抛下"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "置いてかれ",
+            "lemma": "置いてかれる",
+            "kana": "おいてかれ",
+            "lemma_kana": "おいてかれる",
+            "romaji": "oitekare",
+            "pos": "动词",
+            "zh": "被抛下，被落在后面",
+            "jlpt": null,
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "季節",
+            "lemma": "季節",
+            "kana": "きせつ",
+            "lemma_kana": null,
+            "romaji": "kisetsu",
+            "pos": "名词",
+            "zh": "季节",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "回る",
+            "lemma": "回る",
+            "kana": "まわる",
+            "lemma_kana": null,
+            "romaji": "mawaru",
+            "pos": "动词",
+            "zh": "旋转，循环",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "就算快要被流转的季节落下"
     },
     {
       "id": 13,
@@ -2774,7 +3620,96 @@
           "at": 8
         }
       ],
-      "translation_zh": "同一片天空，你也在看就好了"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "同じ",
+            "lemma": "同じ",
+            "kana": "おなじ",
+            "lemma_kana": null,
+            "romaji": "onaji",
+            "pos": "连体词/形容动词",
+            "zh": "相同的",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "君",
+            "lemma": "君",
+            "kana": "きみ",
+            "lemma_kana": null,
+            "romaji": "kimi",
+            "pos": "代词",
+            "zh": "你",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "空",
+            "lemma": "空",
+            "kana": "そら",
+            "lemma_kana": null,
+            "romaji": "sora",
+            "pos": "名词",
+            "zh": "天空",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "見てたら",
+            "lemma": "見る",
+            "kana": "みてたら",
+            "lemma_kana": "みる",
+            "romaji": "mitetara",
+            "pos": "动词",
+            "zh": "看着的话（原形：看）",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2",
+          "wx3"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [
+          "tara"
+        ],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "同一片天空　你也看着就好了"
     },
     {
       "id": 14,
@@ -2942,7 +3877,61 @@
           "at": 6
         }
       ],
-      "translation_zh": "如果总有一天能笑出来，那现在"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "笑える",
+            "lemma": "笑う",
+            "kana": "わらえる",
+            "lemma_kana": "わらう",
+            "romaji": "waraeru",
+            "pos": "动词",
+            "zh": "能笑（原形：笑）",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "いつか",
+            "lemma": "いつか",
+            "kana": "いつか",
+            "lemma_kana": null,
+            "romaji": "itsuka",
+            "pos": "副词",
+            "zh": "总有一天",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [
+          "nara"
+        ],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "只要有一天能笑　就从现在"
     },
     {
       "id": 15,
@@ -3083,7 +4072,58 @@
           "lemma_kana": "いい"
         }
       ],
-      "translation_zh": "稍微有点害怕也没关系"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "ビビってた",
+            "lemma": "ビビる",
+            "kana": "びびってた",
+            "lemma_kana": "びびる",
+            "romaji": "bibitteta",
+            "pos": "动词",
+            "zh": "胆怯，害怕",
+            "jlpt": null,
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "少し",
+            "lemma": "少し",
+            "kana": "すこし",
+            "lemma_kana": null,
+            "romaji": "sukoshi",
+            "pos": "副词",
+            "zh": "一点，稍微",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "有点胆怯也没关系"
     },
     {
       "id": 16,
@@ -3276,7 +4316,93 @@
           "romaji": "te"
         }
       ],
-      "translation_zh": "花瓣飞舞，心也跃动"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "花びら",
+            "lemma": "花びら",
+            "kana": "はなびら",
+            "lemma_kana": null,
+            "romaji": "hanabira",
+            "pos": "名词",
+            "zh": "花瓣",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "舞って",
+            "lemma": "舞う",
+            "kana": "まって",
+            "lemma_kana": "まう",
+            "romaji": "matte",
+            "pos": "动词",
+            "zh": "飘舞；飞舞",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "心",
+            "lemma": "心",
+            "kana": "こころ",
+            "lemma_kana": null,
+            "romaji": "kokoro",
+            "pos": "名词",
+            "zh": "心，心灵",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "跳ねて",
+            "lemma": "跳ねる",
+            "kana": "はねて",
+            "lemma_kana": "はねる",
+            "romaji": "hanete",
+            "pos": "动词",
+            "zh": "跳，跃动",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2",
+          "wx3"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "花瓣飞舞，心也跟着雀跃"
     },
     {
       "id": 17,
@@ -3455,7 +4581,92 @@
           "romaji": "merou"
         }
       ],
-      "translation_zh": "天空渐高的午后，旋律温柔"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "空",
+            "lemma": "空",
+            "kana": "そら",
+            "lemma_kana": null,
+            "romaji": "sora",
+            "pos": "名词",
+            "zh": "天空",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "午後",
+            "lemma": "午後",
+            "kana": "ごご",
+            "lemma_kana": null,
+            "romaji": "gogo",
+            "pos": "名词",
+            "zh": "下午，午后",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "高くなる",
+            "lemma": "高くなる",
+            "kana": "たかくなる",
+            "lemma_kana": null,
+            "romaji": "takaku naru",
+            "pos": "动词",
+            "zh": "变高，升高",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "メロウ",
+            "lemma": "メロウ",
+            "kana": "めろう",
+            "lemma_kana": null,
+            "romaji": "merou",
+            "pos": "形容词",
+            "zh": "柔和的，温润的",
+            "jlpt": null,
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2",
+          "wx3"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "天空渐高的午后，慵懒柔和"
     },
     {
       "id": 18,
@@ -3657,6 +4868,93 @@
           "romaji": "te"
         }
       ],
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "鳥",
+            "lemma": "鳥",
+            "kana": "とり",
+            "lemma_kana": null,
+            "romaji": "tori",
+            "pos": "名词",
+            "zh": "鸟",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "歌って",
+            "lemma": "歌う",
+            "kana": "うたって",
+            "lemma_kana": "うたう",
+            "romaji": "utatte",
+            "pos": "动词",
+            "zh": "唱歌",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "風",
+            "lemma": "風",
+            "kana": "かぜ",
+            "lemma_kana": null,
+            "romaji": "kaze",
+            "pos": "名词",
+            "zh": "风",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "笑って",
+            "lemma": "笑う",
+            "kana": "わらって",
+            "lemma_kana": "わらう",
+            "romaji": "waratte",
+            "pos": "动词",
+            "zh": "笑",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2",
+          "wx3"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
       "translation_zh": "鸟儿歌唱，风儿欢笑"
     },
     {
@@ -3846,7 +5144,60 @@
           "romaji": "hello"
         }
       ],
-      "translation_zh": "向快要遗忘的梦想 say hello"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "忘れかけてた",
+            "lemma": "忘れかける",
+            "kana": "わすれかけてた",
+            "lemma_kana": "わすれかける",
+            "romaji": "wasurekaketeta",
+            "pos": "动词",
+            "zh": "快要忘记，渐忘",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "夢",
+            "lemma": "夢",
+            "kana": "ゆめ",
+            "lemma_kana": null,
+            "romaji": "yume",
+            "pos": "名词",
+            "zh": "梦，梦想",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "向几乎遗忘的梦说声 say hello"
     },
     {
       "id": 20,
@@ -4056,7 +5407,24 @@
           "romaji": "plays"
         }
       ],
-      "translation_zh": "Sunshine days, Moonlight plays"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "replace": {},
+        "extra": [],
+        "order": []
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "阳光灿烂的日子，月光下轻舞"
     },
     {
       "id": 21,
@@ -4217,7 +5585,75 @@
           "lemma_kana": "そめる"
         }
       ],
-      "translation_zh": "这一步会染上明天的颜色"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "一歩",
+            "lemma": "一歩",
+            "kana": "いっぽ",
+            "lemma_kana": null,
+            "romaji": "ippo",
+            "pos": "名词",
+            "zh": "一步",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "明日",
+            "lemma": "明日",
+            "kana": "あした",
+            "lemma_kana": null,
+            "romaji": "ashita",
+            "pos": "名词",
+            "zh": "明天",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "染める",
+            "lemma": "染める",
+            "kana": "そめる",
+            "lemma_kana": null,
+            "romaji": "someru",
+            "pos": "动词",
+            "zh": "染色；渲染",
+            "jlpt": "N1",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "这一步，将染亮明天"
     },
     {
       "id": 22,
@@ -4362,7 +5798,60 @@
           "at": 7
         }
       ],
-      "translation_zh": "花鸟风月，如同描绘一般"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "花鳥風月",
+            "lemma": "花鳥風月",
+            "kana": "かちょうふうげつ",
+            "lemma_kana": null,
+            "romaji": "kachoufuugetsu",
+            "pos": "名词",
+            "zh": "花鸟风月（自然之美）",
+            "jlpt": "N1",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "描く",
+            "lemma": "描く",
+            "kana": "えがく",
+            "lemma_kana": null,
+            "romaji": "egaku",
+            "pos": "动词",
+            "zh": "描绘",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [
+          "you-ni"
+        ],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "如同描绘花鸟风月"
     },
     {
       "id": 23,
@@ -4570,7 +6059,61 @@
           "romaji": "story"
         }
       ],
-      "translation_zh": "活在当下，那就是 my story"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "今",
+            "lemma": "今",
+            "kana": "いま",
+            "lemma_kana": null,
+            "romaji": "ima",
+            "pos": "名词",
+            "zh": "现在，当下",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "生きる",
+            "lemma": "生きる",
+            "kana": "いきる",
+            "lemma_kana": null,
+            "romaji": "ikiru",
+            "pos": "动词",
+            "zh": "活着；生存",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "活在当下，这就是我的故事"
     },
     {
       "id": 24,
@@ -4740,7 +6283,92 @@
           "lemma_kana": "いみ"
         }
       ],
-      "translation_zh": "月光照出的影子也有意义"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "照らす",
+            "lemma": "照らす",
+            "kana": "てらす",
+            "lemma_kana": null,
+            "romaji": "terasu",
+            "pos": "动词",
+            "zh": "照亮；照射",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "影",
+            "lemma": "影",
+            "kana": "かげ",
+            "lemma_kana": null,
+            "romaji": "kage",
+            "pos": "名词",
+            "zh": "影子；身影",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "意味",
+            "lemma": "意味",
+            "kana": "いみ",
+            "lemma_kana": null,
+            "romaji": "imi",
+            "pos": "名词",
+            "zh": "意义；意思",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "月",
+            "lemma": "月",
+            "kana": "つき",
+            "lemma_kana": null,
+            "romaji": "tsuki",
+            "pos": "名词",
+            "zh": "月亮；月",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2",
+          "wx3"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "月光洒下的影子也自有意义"
     },
     {
       "id": 25,
@@ -4898,7 +6526,91 @@
           "romaji": "riariti"
         }
       ],
-      "translation_zh": "在黑暗中绽放的光才是现实"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "闇",
+            "lemma": "闇",
+            "kana": "やみ",
+            "lemma_kana": null,
+            "romaji": "yami",
+            "pos": "名词",
+            "zh": "黑暗；暗处",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "咲く",
+            "lemma": "咲く",
+            "kana": "さく",
+            "lemma_kana": null,
+            "romaji": "saku",
+            "pos": "动词",
+            "zh": "开花；绽放",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "光",
+            "lemma": "光",
+            "kana": "ひかり",
+            "lemma_kana": null,
+            "romaji": "hikari",
+            "pos": "名词",
+            "zh": "光；光芒",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "リアリティ",
+            "lemma": "リアリティ",
+            "kana": "りありてぃ",
+            "lemma_kana": null,
+            "romaji": "riariti",
+            "pos": "名词",
+            "zh": "现实；真实感",
+            "jlpt": null,
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2",
+          "wx3"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "黑暗中绽放的光如此真实"
     },
     {
       "id": 26,
@@ -5081,7 +6793,76 @@
           "romaji": "te"
         }
       ],
-      "translation_zh": "越是没有意义的夜晚，越深深渗入心里"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "夜",
+            "lemma": "夜",
+            "kana": "よる",
+            "lemma_kana": null,
+            "romaji": "yoru",
+            "pos": "名词",
+            "zh": "夜晚",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "深く",
+            "lemma": "深い",
+            "kana": "ふかく",
+            "lemma_kana": "ふかい",
+            "romaji": "fukaku",
+            "pos": "形容词",
+            "zh": "深深地；深沉地",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "染みて",
+            "lemma": "染みる",
+            "kana": "しみて",
+            "lemma_kana": "しみる",
+            "romaji": "shimite",
+            "pos": "动词",
+            "zh": "渗透；沁入；（深受）感染",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "越是无意义的夜，越渗入心底"
     },
     {
       "id": 27,
@@ -5215,7 +6996,59 @@
           "at": 2
         }
       ],
-      "translation_zh": "连沉默也成了 poetry"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "沈黙",
+            "lemma": "沈黙",
+            "kana": "ちんもく",
+            "lemma_kana": null,
+            "romaji": "chinmoku",
+            "pos": "名词",
+            "zh": "沉默；寂静",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "poetry",
+            "lemma": "poetry",
+            "kana": "ぽえとりー",
+            "lemma_kana": null,
+            "romaji": "poetry",
+            "pos": "名词",
+            "zh": "诗；诗意",
+            "jlpt": null,
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [
+          "sae"
+        ],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "连沉默都是诗"
     },
     {
       "id": 28,
@@ -5398,7 +7231,76 @@
           "lemma_kana": "ない"
         }
       ],
-      "translation_zh": "下雪的夜晚，我并不孤单"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "雪",
+            "lemma": "雪",
+            "kana": "ゆき",
+            "lemma_kana": null,
+            "romaji": "yuki",
+            "pos": "名词",
+            "zh": "雪",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "降る",
+            "lemma": "降る",
+            "kana": "ふる",
+            "lemma_kana": null,
+            "romaji": "furu",
+            "pos": "动词",
+            "zh": "（雨雪）降下",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "ひとり",
+            "lemma": "ひとり",
+            "kana": "ひとり",
+            "lemma_kana": null,
+            "romaji": "hitori",
+            "pos": "名词",
+            "zh": "一个人；独自",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "飘雪的夜里，我并不孤单"
     },
     {
       "id": 29,
@@ -5564,6 +7466,90 @@
           "lemma_kana": "かわる"
         }
       ],
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "積もる",
+            "lemma": "積もる",
+            "kana": "つもる",
+            "lemma_kana": null,
+            "romaji": "tsumoru",
+            "pos": "动词",
+            "zh": "堆积；积攒",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "想い",
+            "lemma": "想い",
+            "kana": "おもい",
+            "lemma_kana": null,
+            "romaji": "omoi",
+            "pos": "名词",
+            "zh": "思念；感情",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "景色",
+            "lemma": "景色",
+            "kana": "けしき",
+            "lemma_kana": null,
+            "romaji": "keshiki",
+            "pos": "名词",
+            "zh": "景色；风景",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "変わる",
+            "lemma": "変わる",
+            "kana": "かわる",
+            "lemma_kana": null,
+            "romaji": "kawaru",
+            "pos": "动词",
+            "zh": "变化；改变",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2",
+          "wx3"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
       "translation_zh": "堆积的思念化作风景"
     },
     {
@@ -5737,7 +7723,92 @@
           "lemma_kana": "ためす"
         }
       ],
-      "translation_zh": "季节轮回，考验着我们"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "季節",
+            "lemma": "季節",
+            "kana": "きせつ",
+            "lemma_kana": null,
+            "romaji": "kisetsu",
+            "pos": "名词",
+            "zh": "季节",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "巡り",
+            "lemma": "巡る",
+            "kana": "めぐり",
+            "lemma_kana": "めぐる",
+            "romaji": "meguri",
+            "pos": "动词",
+            "zh": "循环；巡回；流转",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "試す",
+            "lemma": "試す",
+            "kana": "ためす",
+            "lemma_kana": null,
+            "romaji": "tamesu",
+            "pos": "动词",
+            "zh": "试；考验",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "僕ら",
+            "lemma": "僕ら",
+            "kana": "ぼくら",
+            "lemma_kana": null,
+            "romaji": "bokura",
+            "pos": "名词",
+            "zh": "我们",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2",
+          "wx3"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "四季轮回，考验着我们"
     },
     {
       "id": 31,
@@ -5920,7 +7991,60 @@
           "lemma_kana": "ある"
         }
       ],
-      "translation_zh": "但我有不会认输的 rhyme"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "負けない",
+            "lemma": "負ける",
+            "kana": "まけない",
+            "lemma_kana": "まける",
+            "romaji": "makenai",
+            "pos": "动词",
+            "zh": "不输；不认输",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "rhyme",
+            "lemma": "rhyme",
+            "kana": "らいむ",
+            "lemma_kana": null,
+            "romaji": "rhyme",
+            "pos": "名词",
+            "zh": "韵脚；押韵",
+            "jlpt": null,
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "可我仍有不屈的韵律"
     },
     {
       "id": 32,
@@ -6101,7 +8225,59 @@
           "romaji": "te"
         }
       ],
-      "translation_zh": "穿过多少个 morning"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "くぐり抜けて",
+            "lemma": "くぐり抜ける",
+            "kana": "くぐりぬけて",
+            "lemma_kana": "くぐりぬける",
+            "romaji": "kugurinukete",
+            "pos": "动词",
+            "zh": "闯过，渡过（困境）",
+            "jlpt": "N1",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "いくつ",
+            "lemma": "幾つ",
+            "kana": "いくつ",
+            "lemma_kana": null,
+            "romaji": "ikutsu",
+            "pos": "名词",
+            "zh": "几个，多少个",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "穿过多少个清晨"
     },
     {
       "id": 33,
@@ -6336,7 +8512,63 @@
           "romaji": "”"
         }
       ],
-      "translation_zh": "终于说出口了 “I’m okay”"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "ようやく",
+            "lemma": "ようやく",
+            "kana": "ようやく",
+            "lemma_kana": null,
+            "romaji": "youyaku",
+            "pos": "副词",
+            "zh": "终于，总算",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "言えた",
+            "lemma": "言える",
+            "kana": "いえた",
+            "lemma_kana": "いえる",
+            "romaji": "ieta",
+            "pos": "动词",
+            "zh": "能说出口，说得出来",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "终于能说出口 \"I'm okay\""
     },
     {
       "id": 34,
@@ -6531,6 +8763,62 @@
           "at": 8
         }
       ],
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "道",
+            "lemma": "道",
+            "kana": "みち",
+            "lemma_kana": null,
+            "romaji": "michi",
+            "pos": "名词",
+            "zh": "道路，路",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "来た",
+            "lemma": "来る",
+            "kana": "きた",
+            "lemma_kana": "くる",
+            "romaji": "kita",
+            "pos": "动词",
+            "zh": "来到，走来",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [
+          "uede"
+        ],
+        "replace": {},
+        "extra": []
+      },
       "translation_zh": "在走到这里的路上"
     },
     {
@@ -6724,7 +9012,78 @@
           "at": 11
         }
       ],
-      "translation_zh": "萌芽的希望仍在发光"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "芽吹いた",
+            "lemma": "芽吹く",
+            "kana": "めぶいた",
+            "lemma_kana": "めぶく",
+            "romaji": "mebuita",
+            "pos": "动词",
+            "zh": "发芽，萌发",
+            "jlpt": "N1",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "希望",
+            "lemma": "希望",
+            "kana": "きぼう",
+            "lemma_kana": null,
+            "romaji": "kibou",
+            "pos": "名词",
+            "zh": "希望",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "光ってる",
+            "lemma": "光る",
+            "kana": "ひかってる",
+            "lemma_kana": "ひかる",
+            "romaji": "hikatteru",
+            "pos": "动词",
+            "zh": "发光，闪耀",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [
+          "teru"
+        ],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "萌芽的希望仍在闪耀"
     },
     {
       "id": 36,
@@ -6894,6 +9253,91 @@
           "romaji": "mo"
         }
       ],
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "答え",
+            "lemma": "答え",
+            "kana": "こたえ",
+            "lemma_kana": null,
+            "romaji": "kotae",
+            "pos": "名词",
+            "zh": "答案，回答",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "探す",
+            "lemma": "探す",
+            "kana": "さがす",
+            "lemma_kana": null,
+            "romaji": "sagasu",
+            "pos": "动词",
+            "zh": "寻找",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "旅",
+            "lemma": "旅",
+            "kana": "たび",
+            "lemma_kana": null,
+            "romaji": "tabi",
+            "pos": "名词",
+            "zh": "旅行，旅程",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "途中",
+            "lemma": "途中",
+            "kana": "とちゅう",
+            "lemma_kana": null,
+            "romaji": "tochuu",
+            "pos": "名词",
+            "zh": "途中，半路",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2",
+          "wx3"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
       "translation_zh": "即使在寻找答案的旅途中"
     },
     {
@@ -7065,7 +9509,61 @@
           "at": 9
         }
       ],
-      "translation_zh": "只要有能一起欢笑的你"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "笑い合える",
+            "lemma": "笑い合う",
+            "kana": "わらいあえる",
+            "lemma_kana": "わらいあう",
+            "romaji": "waraiaeru",
+            "pos": "动词",
+            "zh": "相视而笑，彼此微笑",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "君",
+            "lemma": "君",
+            "kana": "きみ",
+            "lemma_kana": null,
+            "romaji": "kimi",
+            "pos": "名词",
+            "zh": "你",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [
+          "dake-de"
+        ],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "只要有能相视而笑的你在"
     },
     {
       "id": 38,
@@ -7188,6 +9686,41 @@
           "romaji": "yo"
         }
       ],
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "不確か",
+            "lemma": "不確か",
+            "kana": "ふたしか",
+            "lemma_kana": null,
+            "romaji": "futashika",
+            "pos": "形容动词",
+            "zh": "不确定，模糊",
+            "jlpt": "N1",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
       "translation_zh": "不确定也没关系"
     },
     {
@@ -7365,7 +9898,240 @@
           "at": 4
         }
       ],
-      "translation_zh": "连那份不安也一起拥抱吧"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "不安",
+            "lemma": "不安",
+            "kana": "ふあん",
+            "lemma_kana": null,
+            "romaji": "fuan",
+            "pos": "名词",
+            "zh": "不安，忧虑",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "抱いていこう",
+            "lemma": "抱く",
+            "kana": "だく",
+            "lemma_kana": "だく",
+            "romaji": "daiteikou",
+            "pos": "动词",
+            "zh": "怀着，拥抱（走下去）",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [
+          "sae"
+        ],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "就连那份不安也一起拥抱吧",
+      "lyric_override": {
+        "text": "その不安さえ[抱](da)いていこう",
+        "words": [
+          {
+            "text": "その",
+            "lemma": "その",
+            "pos": "连体词",
+            "pos1": "連体詞",
+            "start": 121.34,
+            "end": 121.743,
+            "score": 1.0,
+            "chars": [
+              {
+                "ch": "そ",
+                "start": 121.34,
+                "end": 121.541
+              },
+              {
+                "ch": "の",
+                "start": 121.541,
+                "end": 121.743
+              }
+            ],
+            "content": true,
+            "kana": "その",
+            "romaji": "sono",
+            "romaji_literal": "sono",
+            "kana_literal": "その",
+            "pron": "その",
+            "zh": "那个",
+            "jlpt": "N5",
+            "lemma_kana": "その"
+          },
+          {
+            "text": "不安",
+            "lemma": "不安",
+            "pos": "名词",
+            "pos1": "名詞",
+            "start": 121.743,
+            "end": 122.347,
+            "score": 1.0,
+            "chars": [
+              {
+                "ch": "不",
+                "start": 121.743,
+                "end": 122.045
+              },
+              {
+                "ch": "安",
+                "start": 122.045,
+                "end": 122.347
+              }
+            ],
+            "content": true,
+            "kana": "ふあん",
+            "romaji": "fuan",
+            "romaji_literal": "fuan",
+            "kana_literal": "ふあん",
+            "pron": "ふあん",
+            "zh": "不安",
+            "jlpt": "N3",
+            "lemma_kana": "ふあん"
+          },
+          {
+            "text": "さえ",
+            "lemma": "さえ",
+            "pos": "助词·副助詞",
+            "pos1": "助詞",
+            "start": 122.347,
+            "end": 122.749,
+            "score": 1.0,
+            "chars": [
+              {
+                "ch": "さ",
+                "start": 122.347,
+                "end": 122.548
+              },
+              {
+                "ch": "え",
+                "start": 122.548,
+                "end": 122.749
+              }
+            ],
+            "content": false,
+            "kana": "さえ",
+            "romaji": "sae",
+            "romaji_literal": "sae",
+            "kana_literal": "さえ",
+            "pron": "さえ"
+          },
+          {
+            "text": "抱い",
+            "lemma": "抱く",
+            "pos": "动词",
+            "pos1": "動詞",
+            "start": 122.749,
+            "end": 123.152,
+            "score": 1.0,
+            "chars": [
+              {
+                "ch": "抱",
+                "start": 122.749,
+                "end": 122.95
+              },
+              {
+                "ch": "い",
+                "start": 122.95,
+                "end": 123.152
+              }
+            ],
+            "content": true,
+            "kana": "だい",
+            "romaji": "dai",
+            "romaji_literal": "dai",
+            "kana_literal": "だい",
+            "pron": "だい",
+            "zh": "怀抱",
+            "jlpt": "N2",
+            "lemma_kana": "だく"
+          },
+          {
+            "text": "て",
+            "lemma": "て",
+            "pos": "助词·接続助詞",
+            "pos1": "助詞",
+            "start": 123.152,
+            "end": 123.353,
+            "score": 1.0,
+            "chars": [
+              {
+                "ch": "て",
+                "start": 123.152,
+                "end": 123.353
+              }
+            ],
+            "content": false,
+            "kana": "て",
+            "romaji": "te",
+            "romaji_literal": "te",
+            "kana_literal": "て",
+            "pron": "て"
+          },
+          {
+            "text": "いこう",
+            "lemma": "いこう",
+            "pos": "副词",
+            "pos1": "動詞",
+            "start": 123.353,
+            "end": 123.957,
+            "score": 1.0,
+            "chars": [
+              {
+                "ch": "い",
+                "start": 123.353,
+                "end": 123.554
+              },
+              {
+                "ch": "こ",
+                "start": 123.554,
+                "end": 123.756
+              },
+              {
+                "ch": "う",
+                "start": 123.756,
+                "end": 123.957
+              }
+            ],
+            "content": false,
+            "kana": "いこう",
+            "romaji": "ikou",
+            "romaji_literal": "ikou",
+            "kana_literal": "いこう",
+            "pron": "いこう",
+            "zh": "以后；从……起",
+            "jlpt": "N2",
+            "lemma_kana": "いこう"
+          }
+        ]
+      }
     },
     {
       "id": 40,
@@ -7567,7 +10333,94 @@
           "romaji": "te"
         }
       ],
-      "translation_zh": "樱花飘散，泪水闪耀"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "桜",
+            "lemma": "桜",
+            "kana": "さくら",
+            "lemma_kana": null,
+            "romaji": "sakura",
+            "pos": "名词",
+            "zh": "樱花",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "散って",
+            "lemma": "散る",
+            "kana": "ちって",
+            "lemma_kana": "ちる",
+            "romaji": "chitte",
+            "pos": "动词",
+            "zh": "凋谢，飘落",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "涙",
+            "lemma": "涙",
+            "kana": "なみだ",
+            "lemma_kana": null,
+            "romaji": "namida",
+            "pos": "名词",
+            "zh": "眼泪",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "光って",
+            "lemma": "光る",
+            "kana": "ひかって",
+            "lemma_kana": "ひかる",
+            "romaji": "hikatte",
+            "pos": "动词",
+            "zh": "发光，闪耀",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2",
+          "wx3"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "樱花飘落，泪水闪烁"
     },
     {
       "id": 41,
@@ -7767,7 +10620,62 @@
           "at": 8
         }
       ],
-      "translation_zh": "即使如此也要继续向前"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "前",
+            "lemma": "前",
+            "kana": "まえ",
+            "lemma_kana": null,
+            "romaji": "mae",
+            "pos": "名词",
+            "zh": "前面，前方",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "向いていく",
+            "lemma": "向いていく",
+            "kana": "むいていく",
+            "romaji": "muiteiku",
+            "pos": "动词",
+            "zh": "向前走，朝着……前进",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [
+          "te-iku"
+        ],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "即便如此仍要向前走"
     },
     {
       "id": 42,
@@ -7969,7 +10877,94 @@
           "romaji": "te"
         }
       ],
-      "translation_zh": "风吹过，云流走"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "風",
+            "lemma": "風",
+            "kana": "かぜ",
+            "lemma_kana": null,
+            "romaji": "kaze",
+            "pos": "名词",
+            "zh": "风",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "吹いて",
+            "lemma": "吹く",
+            "kana": "ふいて",
+            "lemma_kana": "ふく",
+            "romaji": "fuite",
+            "pos": "动词",
+            "zh": "吹，刮",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "雲",
+            "lemma": "雲",
+            "kana": "くも",
+            "lemma_kana": null,
+            "romaji": "kumo",
+            "pos": "名词",
+            "zh": "云",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "流れて",
+            "lemma": "流れる",
+            "kana": "ながれて",
+            "lemma_kana": "ながれる",
+            "romaji": "nagarete",
+            "pos": "动词",
+            "zh": "流动，飘过",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2",
+          "wx3"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "风吹起，云飘过"
     },
     {
       "id": 43,
@@ -8142,7 +11137,59 @@
           "romaji": "groove"
         }
       ],
-      "translation_zh": "把明天带来的 my groove"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "明日",
+            "lemma": "明日",
+            "kana": "あした",
+            "lemma_kana": null,
+            "romaji": "ashita",
+            "pos": "名词",
+            "zh": "明天",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "運んでく",
+            "lemma": "運ぶ",
+            "kana": "はこんでく",
+            "lemma_kana": "はこぶ",
+            "romaji": "hakondeku",
+            "pos": "动词",
+            "zh": "运来，带来",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "带来明天 my groove"
     },
     {
       "id": 44,
@@ -8317,6 +11364,23 @@
           "romaji": "ways"
         }
       ],
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "replace": {},
+        "extra": [],
+        "order": []
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
       "translation_zh": "Sunny days, cloudy ways"
     },
     {
@@ -8453,7 +11517,74 @@
           "lemma_kana": "すすめ"
         }
       ],
-      "translation_zh": "拥抱一切，继续前进"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "全部",
+            "lemma": "全部",
+            "kana": "ぜんぶ",
+            "lemma_kana": null,
+            "romaji": "zenbu",
+            "pos": "名词",
+            "zh": "全部，一切",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "抱きしめて",
+            "lemma": "抱きしめる",
+            "kana": "だきしめて",
+            "lemma_kana": "だきしめる",
+            "romaji": "dakishimete",
+            "pos": "动词",
+            "zh": "紧紧拥抱",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "進め",
+            "lemma": "進む",
+            "kana": "すすめ",
+            "lemma_kana": "すすむ",
+            "romaji": "susume",
+            "pos": "动词",
+            "zh": "前进",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "拥抱这一切继续前行"
     },
     {
       "id": 46,
@@ -8611,7 +11742,75 @@
           "romaji": "de"
         }
       ],
-      "translation_zh": "花鸟风月，各自不同的色彩"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "花鳥風月",
+            "lemma": "花鳥風月",
+            "kana": "かちょうふうげつ",
+            "lemma_kana": null,
+            "romaji": "kachoufuugetsu",
+            "pos": "名词",
+            "zh": "花鸟风月（自然景物与风雅之美）",
+            "jlpt": "N1",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "それぞれ",
+            "lemma": "それぞれ",
+            "kana": "それぞれ",
+            "lemma_kana": null,
+            "romaji": "sorezore",
+            "pos": "副词",
+            "zh": "各自，分别",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "色",
+            "lemma": "色",
+            "kana": "いろ",
+            "lemma_kana": null,
+            "romaji": "iro",
+            "pos": "名词",
+            "zh": "颜色，色彩",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "花鸟风月，各展其色"
     },
     {
       "id": 47,
@@ -8772,7 +11971,58 @@
           "lemma_kana": "メッセージ"
         }
       ],
-      "translation_zh": "继续描绘吧，这份 message"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "描き続けよう",
+            "lemma": "描き続ける",
+            "kana": "えがきつづけよう",
+            "lemma_kana": "えがきつづける",
+            "romaji": "egakitsuzukeyou",
+            "pos": "动词",
+            "zh": "继续描绘，继续书写",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "メッセージ",
+            "lemma": "メッセージ",
+            "kana": "めっせーじ",
+            "lemma_kana": null,
+            "romaji": "messeeji",
+            "pos": "名词",
+            "zh": "信息，留言",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "继续描绘吧，这份讯息"
     },
     {
       "id": 48,
@@ -8905,7 +12155,58 @@
           "lemma_kana": "びがく"
         }
       ],
-      "translation_zh": "一切都是瞬间的美学"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "一瞬",
+            "lemma": "一瞬",
+            "kana": "いっしゅん",
+            "lemma_kana": null,
+            "romaji": "isshun",
+            "pos": "名词",
+            "zh": "一瞬间",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "美学",
+            "lemma": "美学",
+            "kana": "びがく",
+            "lemma_kana": null,
+            "romaji": "bigaku",
+            "pos": "名词",
+            "zh": "美学",
+            "jlpt": "N1",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "一切都在瞬间成诗"
     },
     {
       "id": 49,
@@ -9051,7 +12352,74 @@
           "romaji": "gurafikku"
         }
       ],
-      "translation_zh": "过去和未来都是 graphic"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "過去",
+            "lemma": "過去",
+            "kana": "かこ",
+            "lemma_kana": null,
+            "romaji": "kako",
+            "pos": "名词",
+            "zh": "过去",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "未来",
+            "lemma": "未来",
+            "kana": "みらい",
+            "lemma_kana": null,
+            "romaji": "mirai",
+            "pos": "名词",
+            "zh": "未来",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "グラフィック",
+            "lemma": "グラフィック",
+            "kana": "ぐらふぃっく",
+            "lemma_kana": null,
+            "romaji": "gurafikku",
+            "pos": "名词",
+            "zh": "图形、画面",
+            "jlpt": null,
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "过去与未来都如画一般"
     },
     {
       "id": 50,
@@ -9194,7 +12562,75 @@
           "romaji": "ga"
         }
       ],
-      "translation_zh": "和你一起描绘的风景"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "描いた",
+            "lemma": "描く",
+            "kana": "えがいた",
+            "lemma_kana": "えがく",
+            "romaji": "egaita",
+            "pos": "动词",
+            "zh": "描绘、画出",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "風景",
+            "lemma": "風景",
+            "kana": "ふうけい",
+            "lemma_kana": null,
+            "romaji": "fuukei",
+            "pos": "名词",
+            "zh": "风景",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "君",
+            "lemma": "君",
+            "kana": "きみ",
+            "lemma_kana": null,
+            "romaji": "kimi",
+            "pos": "名词",
+            "zh": "你",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "与你共绘的那片风景"
     },
     {
       "id": 51,
@@ -9356,7 +12792,77 @@
           "at": 7
         }
       ],
-      "translation_zh": "在记忆深处成为永远"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "記憶",
+            "lemma": "記憶",
+            "kana": "きおく",
+            "lemma_kana": null,
+            "romaji": "kioku",
+            "pos": "名词",
+            "zh": "记忆",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "奥",
+            "lemma": "奥",
+            "kana": "おく",
+            "lemma_kana": null,
+            "romaji": "oku",
+            "pos": "名词",
+            "zh": "深处、里面",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "永遠",
+            "lemma": "永遠",
+            "kana": "えいえん",
+            "lemma_kana": null,
+            "romaji": "eien",
+            "pos": "名词",
+            "zh": "永远",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [
+          "ni-naru"
+        ],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "在记忆深处化作永恒"
     },
     {
       "id": 52,
@@ -9549,7 +13055,93 @@
           "romaji": "te"
         }
       ],
-      "translation_zh": "花瓣飞舞，心也跃动"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "花びら",
+            "lemma": "花びら",
+            "kana": "はなびら",
+            "lemma_kana": null,
+            "romaji": "hanabira",
+            "pos": "名词",
+            "zh": "花瓣",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "舞って",
+            "lemma": "舞う",
+            "kana": "まって",
+            "lemma_kana": "まう",
+            "romaji": "matte",
+            "pos": "动词",
+            "zh": "飘舞、飞舞",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "跳ねて",
+            "lemma": "跳ねる",
+            "kana": "はねて",
+            "lemma_kana": "はねる",
+            "romaji": "hanete",
+            "pos": "动词",
+            "zh": "跳动、跳跃",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "心",
+            "lemma": "心",
+            "kana": "こころ",
+            "lemma_kana": null,
+            "romaji": "kokoro",
+            "pos": "名词",
+            "zh": "心、内心",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2",
+          "wx3"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "花瓣飞舞，心也跟着雀跃"
     },
     {
       "id": 53,
@@ -9697,7 +13289,74 @@
           "lemma_kana": "しよう"
         }
       ],
-      "translation_zh": "祝福那些逝去的日子"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "過ぎ去る",
+            "lemma": "過ぎ去る",
+            "kana": "すぎさる",
+            "lemma_kana": null,
+            "romaji": "sugisaru",
+            "pos": "动词",
+            "zh": "逝去、过去",
+            "jlpt": "N1",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "日々",
+            "lemma": "日々",
+            "kana": "ひび",
+            "lemma_kana": null,
+            "romaji": "hibi",
+            "pos": "名词",
+            "zh": "每一天、日子",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "祝福しよう",
+            "lemma": "祝福する",
+            "kana": "しゅくふくしよう",
+            "lemma_kana": "しゅくふくする",
+            "romaji": "shukufukushiyou",
+            "pos": "动词",
+            "zh": "祝福",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "为逝去的日子献上祝福吧"
     },
     {
       "id": 54,
@@ -9899,6 +13558,93 @@
           "romaji": "te"
         }
       ],
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "鳥",
+            "lemma": "鳥",
+            "kana": "とり",
+            "lemma_kana": null,
+            "romaji": "tori",
+            "pos": "名词",
+            "zh": "鸟",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "歌って",
+            "lemma": "歌う",
+            "kana": "うたって",
+            "lemma_kana": "うたう",
+            "romaji": "utatte",
+            "pos": "动词",
+            "zh": "歌唱",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "風",
+            "lemma": "風",
+            "kana": "かぜ",
+            "lemma_kana": null,
+            "romaji": "kaze",
+            "pos": "名词",
+            "zh": "风",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "笑って",
+            "lemma": "笑う",
+            "kana": "わらって",
+            "lemma_kana": "わらう",
+            "romaji": "waratte",
+            "pos": "动词",
+            "zh": "笑",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2",
+          "wx3"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
       "translation_zh": "鸟儿歌唱，风儿欢笑"
     },
     {
@@ -10043,7 +13789,74 @@
           "romaji": "habatakou"
         }
       ],
-      "translation_zh": "就在此刻此地展翅吧"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "場所",
+            "lemma": "場所",
+            "kana": "ばしょ",
+            "lemma_kana": null,
+            "romaji": "basho",
+            "pos": "名词",
+            "zh": "地点、地方",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "羽ばたこう",
+            "lemma": "羽ばたく",
+            "kana": "はばたこう",
+            "lemma_kana": "はばたく",
+            "romaji": "habatakou",
+            "pos": "动词",
+            "zh": "振翅、展翅高飞",
+            "jlpt": "N1",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "今",
+            "lemma": "今",
+            "kana": "いま",
+            "lemma_kana": null,
+            "romaji": "ima",
+            "pos": "名词",
+            "zh": "现在",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "就在此刻此地展翅高飞"
     },
     {
       "id": 56,
@@ -10249,6 +14062,25 @@
           "romaji": "ways"
         }
       ],
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "replace": {},
+        "extra": [],
+        "order": []
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
       "translation_zh": "All my days, all your ways"
     },
     {
@@ -10380,7 +14212,74 @@
           "lemma_kana": "かぎり"
         }
       ],
-      "translation_zh": "只要那声音还在回响"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "響く",
+            "lemma": "響く",
+            "kana": "ひびく",
+            "lemma_kana": null,
+            "romaji": "hibiku",
+            "pos": "动词",
+            "zh": "回响，响彻",
+            "jlpt": "N2",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "限り",
+            "lemma": "限り",
+            "kana": "かぎり",
+            "lemma_kana": null,
+            "romaji": "kagiri",
+            "pos": "名词",
+            "zh": "限度；只要…就…",
+            "jlpt": "N3",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "声",
+            "lemma": "声",
+            "kana": "こえ",
+            "lemma_kana": null,
+            "romaji": "koe",
+            "pos": "名词",
+            "zh": "声音，嗓音",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "只要那歌声还在回响"
     },
     {
       "id": 58,
@@ -10538,7 +14437,75 @@
           "romaji": "de"
         }
       ],
-      "translation_zh": "花鸟风月，用永不结束的歌"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "花鳥風月",
+            "lemma": "花鳥風月",
+            "kana": "かちょうふうげつ",
+            "lemma_kana": null,
+            "romaji": "kachoufuugetsu",
+            "pos": "名词",
+            "zh": "花鸟风月；自然风雅之美",
+            "jlpt": "N1",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "終わらない",
+            "lemma": "終わる",
+            "kana": "おわらない",
+            "lemma_kana": "おわる",
+            "romaji": "owaranai",
+            "pos": "动词",
+            "zh": "不结束，没有尽头",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "歌",
+            "lemma": "歌",
+            "kana": "うた",
+            "lemma_kana": null,
+            "romaji": "uta",
+            "pos": "名词",
+            "zh": "歌，歌曲",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1",
+          "wx2"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "花鸟风月　唱不完的歌"
     },
     {
       "id": 59,
@@ -10728,7 +14695,60 @@
           "romaji": "glory"
         }
       ],
-      "translation_zh": "活过今天，那就是 glory"
+      "vocab_override": {
+        "hide": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "replace": {},
+        "extra": [
+          {
+            "text": "生きる",
+            "lemma": "生きる",
+            "kana": "いきる",
+            "lemma_kana": null,
+            "romaji": "ikiru",
+            "pos": "动词",
+            "zh": "活着，生存",
+            "jlpt": "N4",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          },
+          {
+            "text": "今日",
+            "lemma": "今日",
+            "kana": "きょう",
+            "lemma_kana": null,
+            "romaji": "kyou",
+            "pos": "名词",
+            "zh": "今天，今日",
+            "jlpt": "N5",
+            "content": true,
+            "start": 0,
+            "end": 0,
+            "score": 0,
+            "llm": true
+          }
+        ],
+        "order": [
+          "wx0",
+          "wx1"
+        ]
+      },
+      "grammar_extra": {
+        "remove": [],
+        "replace": {},
+        "extra": []
+      },
+      "translation_zh": "活在今天，那就是荣耀"
     }
   ]
 }

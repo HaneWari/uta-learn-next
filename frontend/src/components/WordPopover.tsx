@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { api } from "../api";
 import type { Segment, WordTiming } from "../types";
+import { cardHead } from "./cardEdit";
 
 /**
  * Click-a-word lookup: reading, dictionary form, POS, JLPT and gloss — all of
@@ -36,6 +37,7 @@ export function WordPopover({
   const [err, setErr] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const { word, segment } = hit;
+  const { head, kana, isLemma } = cardHead(word);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -84,13 +86,11 @@ export function WordPopover({
       className="wordpop"
       style={{ left, top }}
       role="dialog"
-      aria-label={`${word.text} 的词条`}
+      aria-label={`${head} 的词条`}
     >
       <header className="wordpop-head">
-        <span className="wordpop-word" lang="ja">{word.lemma ?? word.text}</span>
-        {word.kana && word.kana !== (word.lemma ?? word.text) && (
-          <span className="wordpop-kana" lang="ja">{word.kana}</span>
-        )}
+        <span className="wordpop-word" lang="ja">{head}</span>
+        {kana && <span className="wordpop-kana" lang="ja">{kana}</span>}
         {word.jlpt && <span className="wordpop-tag">{word.jlpt}</span>}
       </header>
       {word.romaji && <span className="wordpop-romaji">{word.romaji}</span>}
@@ -98,7 +98,7 @@ export function WordPopover({
         {word.pos && <span className="wordpop-pos">{word.pos}</span>}
         <span className="wordpop-zh">{word.zh || "（这个词没有释义）"}</span>
       </div>
-      {word.lemma && word.lemma !== word.text && (
+      {isLemma && (
         <p className="wordpop-used">歌中形：<span lang="ja">{word.text}</span></p>
       )}
       {err && <p className="wordpop-err">{err}</p>}

@@ -60,28 +60,15 @@ function charsOf(word: WordLike): KanaChar[] {
 export function rubyGroups(word: WordLike): RubyGroup[] {
   const chars = charsOf(word);
   const surface = chars.map((c) => c.ch).join("");
-  const reading = word.kana ?? "";
+  const readingRaw = word.kana ?? "";
 
   const plain = (): RubyGroup[] => chars.map((c) => ({ chars: [c] }));
 
-  if (!reading || ![...surface].some(isKanji)) return plain();
+  if (!readingRaw || ![...surface].some(isKanji)) return plain();
 
-  // Strip the kana that surface and reading share at both ends; what is left
-  // is the reading of the kanji run(s) alone.
-  const s = [...surface];
-  let lo = 0;
-  let rlo = 0;
-  while (lo < s.length && rlo < reading.length && s[lo] === reading[rlo]) {
-    lo += 1;
-    rlo += 1;
-  }
-  let hi = s.length;
-  let rhi = reading.length;
-  while (hi > lo && rhi > rlo && s[hi - 1] === reading[rhi - 1]) {
-    hi -= 1;
-    rhi -= 1;
-  }
-  const core = reading.slice(rlo, rhi);
+  // 词形里常混着片假名(空きカン),读音却统一写成平假名(あきかん)。注音
+  // 锚点必须按同一个假名体系比较,否则「カン」在读音里永远找不到。
+  const reading = toHiragana(readingRaw);
 
   // Maximal runs of "kanji" and "not kanji".
   const drafts: Draft[] = [];
@@ -94,35 +81,50 @@ export function rubyGroups(word: WordLike): RubyGroup[] {
     i = j;
   }
 
-  const kanjiRuns = drafts.filter((d) => d.kanji);
-  if (!kanjiRuns.length || !core) return plain();
-
-  if (kanjiRuns.length === 1) {
-    kanjiRuns[0].reading = core;
-    return drafts.map((d) => ({ chars: d.chars, reading: d.reading }));
+  // 平假名/片假名是词里唯一可靠的锚点:把它们按顺序对到 reading 上,两个
+  // 锚点之间的 reading 就是前一段汉字的读音。例如 投げ捨て / なげすて:
+  // 「げ」对到第 1 个音、「て」对到最后一个音,于是 投=な、捨=す,而不会
+  // 像旧算法那样把「て」当成共享词尾后只给 投げ捨 塞一个「なげす」。
+  const anchors = new Map<number, { start: number; end: number }>();
+  let cursor = 0;
+  for (let ri = 0; ri < drafts.length; ri++) {
+    const draft = drafts[ri];
+    if (draft.kanji) continue;
+    const text = toHiragana(draft.chars.map((c) => c.ch).join(""));
+    if (!text) return plain();
+    const at =
+      ri === drafts.length - 1
+        ? reading.lastIndexOf(text, reading.length - text.length)
+        : reading.indexOf(text, cursor);
+    if (at < cursor || at + text.length > reading.length) return plain();
+    anchors.set(ri, { start: at, end: at + text.length });
+    cursor = at + text.length;
   }
 
-  // Several kanji runs (話し合い, 打ち合わせ, 食べ物). Splitting the reading
-  // between them by character count is guesswork and gets it wrong: 話し合い
-  // would hand しあ to 合 when 合 is only あ. Merge the whole span from the
-  // first to the last kanji into one group — the reading really does cover
-  // exactly that span, so it is coarse but never wrong.
-  const first = drafts.findIndex((d) => d.kanji);
-  let last = drafts.length - 1;
-  while (last > first && !drafts[last].kanji) last -= 1;
-
-  const merged: Draft = {
-    kanji: true,
-    reading: core,
-    chars: drafts.slice(first, last + 1).flatMap((d) => d.chars),
-  };
-
-  const out: RubyGroup[] = drafts
-    .slice(0, first)
-    .map((d) => ({ chars: d.chars, reading: d.reading }));
-  out.push({ chars: merged.chars, reading: merged.reading });
-  out.push(
-    ...drafts.slice(last + 1).map((d) => ({ chars: d.chars, reading: d.reading })),
-  );
+  const out: RubyGroup[] = [];
+  let previousEnd = 0;
+  for (let ri = 0; ri < drafts.length; ri++) {
+    const draft = drafts[ri];
+    if (!draft.kanji) {
+      const anchor = anchors.get(ri);
+      if (!anchor) return plain();
+      out.push({ chars: draft.chars });
+      previousEnd = anchor.end;
+      continue;
+    }
+    const next = anchors.get(ri + 1);
+    const end = next ? next.start : reading.length;
+    const part = readingRaw.slice(previousEnd, end);
+    if (!part) return plain();
+    out.push({ chars: draft.chars, reading: part });
+    previousEnd = end;
+  }
   return out;
+}
+
+/** 片假名→平假名。读音比较时两种假名是同一个音,长度也一一对应。 */
+function toHiragana(text: string): string {
+  return text.replace(/[\u30a1-\u30f6]/g, (ch) =>
+    String.fromCharCode(ch.charCodeAt(0) - 0x60),
+  );
 }

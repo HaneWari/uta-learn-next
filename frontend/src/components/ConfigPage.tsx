@@ -627,7 +627,6 @@ export function ConfigPage({ songs, onRefresh, onPlay, onDeleted }: Props) {
                 <textarea
                   value={lyrics}
                   onChange={(e) => setLyrics(e.target.value)}
-                  placeholder={"つかめ描いた夢を\nまもれ大事な友を\nたくましい自分になれるさ"}
                   spellCheck={false}
                 />
                 <span className="lyric-reading-hint">
