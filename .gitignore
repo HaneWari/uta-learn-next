@@ -19,6 +19,7 @@ dist-*/
 localdata/
 exports/
 tools/_source/
+tmp/
 
 # ---- 环境与密钥 ----
 .env

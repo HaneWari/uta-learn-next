@@ -350,7 +350,13 @@ python tools/build_portable.py --custom-pack   # 只出自定义歌词扩展包
 python tools/build_portable.py --no-zip        # 只生成文件夹
 python tools/build_portable.py --out D:/build  # 换构建目录（磁盘空间不够时用）
 python tools/build_portable.py --patch-from 2.0.0   # 顺带产出自动更新补丁
+python tools/build_portable.py --cache-dir D:/cache # 指定下载缓存目录
+python tools/build_portable.py --addon-dir D:/packs # 指定扩展包输出目录
 ```
+
+构建下载缓存（Python 嵌入包、get-pip 等）只用于打包，不会打进应用 ZIP，可以随时删除或
+用 `--cache-dir` 移出构建目录；若构建目录旁存在 `static/`，脚本会默认复用
+`static/cache`、`static/ffmpeg` 并把扩展包输出到 `static/`。
 
 ffmpeg 用的是 **essentials（精简）构建**：静态链接、单个约 104 MB（全量版要 218 MB），
 仍包含本应用需要的 `libx264`、`aac`、常见音频解码器与 `fps/setpts/tpad` 滤镜。

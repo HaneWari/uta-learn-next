@@ -23,6 +23,10 @@ Usage:
   python tools/build_portable.py --out D:/x      # build elsewhere (space!)
   python tools/build_portable.py --ffmpeg-dir C:/ffmpeg/bin
 
+When the build directory's parent has a `static/` folder (the release layout
+under D:/uta-build), downloads go to `static/cache`, pack zips go to `static`,
+and an existing `static/ffmpeg/ffmpeg.exe` is reused automatically.
+
 Python deps come from `backend/requirements.lock` (uv export, hashes pinned), so
 the same lock always installs the same wheels. Download inputs are pinned in
 `tools/build_manifest.json`; a hash mismatch aborts the build.
@@ -124,13 +128,13 @@ def download(url: str, dest: Path, sha256: str | None = None) -> Path:
     return dest
 
 
-def build_python(base: Path) -> Path:
+def build_python(base: Path, cache_dir: Path) -> Path:
     py = base / "python"
     if (py / "python.exe").exists():
         say("python/ 已存在，跳过")
         return py
     py.mkdir(parents=True, exist_ok=True)
-    zpath = download(PY_ZIP, base.parent / "cache" / "python-embed.zip", PY_ZIP_SHA)
+    zpath = download(PY_ZIP, cache_dir / "python-embed.zip", PY_ZIP_SHA)
     with zipfile.ZipFile(zpath) as z:
         z.extractall(py)
 
@@ -146,7 +150,7 @@ def build_python(base: Path) -> Path:
     return py
 
 
-def install_packages(py: Path, base: Path) -> None:
+def install_packages(py: Path, cache_dir: Path) -> None:
     exe = py / "python.exe"
     if (py / "Lib" / "site-packages" / "fastapi").exists():
         say("依赖已安装，跳过")
@@ -157,7 +161,7 @@ def install_packages(py: Path, base: Path) -> None:
             "  cd backend && uv lock && uv export --frozen --no-dev "
             "--extra speech --extra export --extra desktop --no-emit-project --format requirements-txt "
             "--hashes -o requirements.lock")
-    pip_boot = download(GET_PIP, base.parent / "cache" / "get-pip.py", GET_PIP_SHA)
+    pip_boot = download(GET_PIP, cache_dir / "get-pip.py", GET_PIP_SHA)
     say("安装 pip …")
     subprocess.run([str(exe), str(pip_boot), "--no-warn-script-location", "-q"], check=True)
     # unidic-lite ships as sdist only, so the embedded interpreter needs a
@@ -170,7 +174,7 @@ def install_packages(py: Path, base: Path) -> None:
                     "-r", str(REQUIREMENTS_LOCK)], check=True)
 
 
-def fetch_ffmpeg(base: Path, explicit: Path | None) -> Path:
+def fetch_ffmpeg(base: Path, explicit: Path | None, cache_dir: Path) -> Path:
     """Return a folder holding ffmpeg.exe (slim build unless given one)."""
     bin_dir = base / "bin"
     bin_dir.mkdir(parents=True, exist_ok=True)
@@ -190,7 +194,7 @@ def fetch_ffmpeg(base: Path, explicit: Path | None) -> Path:
         return bin_dir
 
     zpath = download(
-        FFMPEG_ZIP, base.parent / "cache" / "ffmpeg-essentials.zip", FFMPEG_SHA)
+        FFMPEG_ZIP, cache_dir / "ffmpeg-essentials.zip", FFMPEG_SHA)
     say("解压 ffmpeg（精简版）…")
     with zipfile.ZipFile(zpath) as z:
         for member in z.namelist():
@@ -753,6 +757,10 @@ def main() -> int:
     ap.add_argument("--notes", default="", help="update.json 里的更新说明")
     ap.add_argument("--patch-from", default="",
                     help="补丁可覆盖的最旧版本,如 2.0.0;留空则不出补丁")
+    ap.add_argument("--cache-dir", default=None,
+                    help="下载缓存目录（默认优先构建目录旁 static/cache）")
+    ap.add_argument("--addon-dir", default=None,
+                    help="版本无关扩展包输出目录（默认优先构建目录旁 static）")
     ap.add_argument("--ci", action="store_true",
                     help="CI 冒烟：只生成目录，不装 Chromium、不打 zip")
     args = ap.parse_args()
@@ -761,16 +769,26 @@ def main() -> int:
         args.no_chromium = True
         args.no_zip = True
 
+    out_root = Path(args.out).resolve()
+    static_candidate = out_root.parent / "static"
+    static_root = static_candidate if static_candidate.is_dir() else None
+
     if args.custom_pack:
-        zip_root = Path(args.zip_out).resolve() if args.zip_out else Path(args.out).resolve()
-        make_custom_lyrics_zip(zip_root / "UtaLearnNext-custom-lyrics.zip")
+        if args.zip_out:
+            pack_root = Path(args.zip_out).resolve()
+        elif args.addon_dir:
+            pack_root = Path(args.addon_dir).resolve()
+        elif static_root is not None:
+            pack_root = static_root
+        else:
+            pack_root = out_root
+        make_custom_lyrics_zip(pack_root / "UtaLearnNext-custom-lyrics.zip")
         return 0
 
     if not (ROOT / "frontend" / "dist" / "index.html").exists():
         say("frontend/dist 不存在，请先 npm run build")
         return 2
 
-    out_root = Path(args.out).resolve()
     base = out_root / "UtaLearnNext"
     say(f"输出目录 {base}")
 
@@ -808,9 +826,18 @@ def main() -> int:
     shutil.copy2(ROOT / "tools" / "assets" / "app.ico", base / "app.ico")
     say("已复制代码与前端产物")
 
-    py = build_python(base)
-    install_packages(py, base)
-    bin_dir = fetch_ffmpeg(base, Path(args.ffmpeg_dir) if args.ffmpeg_dir else None)
+    cache_dir = (
+        Path(args.cache_dir).resolve() if args.cache_dir else
+        (static_root / "cache" if static_root is not None else out_root / "cache")
+    )
+    ffmpeg_dir = Path(args.ffmpeg_dir).resolve() if args.ffmpeg_dir else None
+    if ffmpeg_dir is None and static_root is not None:
+        candidate = static_root / "ffmpeg"
+        if (candidate / "ffmpeg.exe").exists():
+            ffmpeg_dir = candidate
+    py = build_python(base, cache_dir)
+    install_packages(py, cache_dir)
+    bin_dir = fetch_ffmpeg(base, ffmpeg_dir, cache_dir)
     write_build_info(base, ffmpeg_version(bin_dir), args.patch_from)
     prune_site_packages(base)
     write_launcher(base)
@@ -840,11 +867,15 @@ def main() -> int:
 
     if not args.no_chromium:
         bdir = Path(args.browsers_dir).resolve() if args.browsers_dir else None
-        browsers = install_chromium(py, base, bdir)
-        # standalone add-on: only the browsers/ tree, wrapped so it unzips
-        # into the app folder as UtaLearnNext/browsers/. Version-free name —
-        # a browser binary works with any app version.
-        make_addon_zip(browsers, zip_root / "UtaLearnNext-chromium.zip")
+        addon_root = (
+            Path(args.addon_dir).resolve() if args.addon_dir else
+            (static_root if static_root is not None else zip_root)
+        )
+        browsers = install_chromium(py, base, bdir or (addon_root / "browsers"))
+        # Standalone add-on: only the browsers/ tree at archive root so it
+        # drops straight into the app folder. Version-free name — a browser
+        # binary works with any app version.
+        make_addon_zip(browsers, addon_root / "UtaLearnNext-chromium.zip")
     return 0
 
 

@@ -38,19 +38,25 @@ learning app (FastAPI backend + React/Vite frontend, packaged as a no-install po
   skipped (`make_zip(keep_localdata=…)`).
   Extension packs are version-independent (`models/` and `browsers/` at archive
   root). The app downloads them from `releases/latest/download/<asset>`, so every
-  release must include both `UtaLearnNext-custom-lyrics.zip` and
+  GitHub release must attach both `UtaLearnNext-custom-lyrics.zip` and
   `UtaLearnNext-chromium.zip` (reuse the existing files unless a model/browser
   changed), plus `update.json`, the core zip, and `auto-update-patch.zip` when
   applicable. Rebuild the Chromium pack only when needed (`--no-chromium` skips
   it for app-only builds). When packs are built, `--custom-pack` re-quantises
   whisper to int8 (~237 MB) and the Chromium pack omits Playwright's
-  `chrome-headless-shell` (~209 MB). On this workstation, release build folders
-  live under `D:\uta-build\release-v<version>` and never inside the repo.
+  `chrome-headless-shell` (~209 MB).
+  On this workstation, builds live under `D:\uta-build`:
+  `D:\uta-build\static` holds the two reusable extension packs, `cache/`
+  (download cache such as `python-embed.zip`/`get-pip.py`) and
+  `ffmpeg\ffmpeg.exe`; `D:\uta-build\release-v<version>` holds only the app
+  folder, core zip, `update.json` and patch (no extension packs or cache). The
+  build script automatically reuses `static/cache` and `static/ffmpeg`, and
+  writes pack zips to `static/` when that sibling directory exists.
 
 ## How to run
 
 ```bash
-# Backend (hot reload) — needs ffmpeg on PATH or the /api/songs probe returns 500
+# Backend (hot reload) — needs ffmpeg on PATH for audio probing/transcoding
 cd backend && python -m uvicorn main:app --reload --port 8000
 
 # Frontend (vite dev server, proxies API to :8000)
@@ -65,6 +71,10 @@ cd frontend && npx eslint src && npx tsc --noEmit && npx vitest run && npm run b
 ```
 
 `dev.cmd` / `dev.sh` are the one-shot launchers for source checkouts.
+
+Keep scratch files (screenshots, ad-hoc test scripts, probe data, logs) under
+`E:\agent-space\utalearn\tmp/` (gitignored). Don't scatter them in the repo root
+or `D:\uta-build`.
 
 ## Conventions
 
@@ -128,7 +138,7 @@ cd frontend && npx eslint src && npx tsc --noEmit && npx vitest run && npm run b
 
 - **ffmpeg on PATH** — dev audio probing/transcoding needs `ffmpeg` (ffprobe is
   optional); the portable build bundles `bin/ffmpeg.exe`. Set
-  `PATH=D:\uta-build\ffmpeg-slim;...` when debugging locally.
+  `PATH=D:\uta-build\static\ffmpeg;...` when debugging locally.
 - **Vocab row layout** — cards are `flex: 0 0 calc((100% - 3*gap)/4)` on purpose
   (fixed 4-up width). Don't add `flex:1`/`wrap` — it regressed to two rows before.
 - **Right-click zone** — `.vocab` has `overflow-y:auto`, so a `::before` bleed for a
